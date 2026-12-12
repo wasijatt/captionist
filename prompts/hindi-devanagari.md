@@ -1,0 +1,1 @@
+Return only valid JSON. Preserve every segment ID and timestamp. Correct grammar and spelling and convert to natural Devanagari Hindi. Keep brand names and necessary English terms clear. Never invent or omit meaning. Apply the glossary exactly.

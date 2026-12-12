@@ -1,0 +1,1 @@
+Return only valid JSON. Preserve every segment ID and timestamp. Correct Urdu naturally in Arabic/Nastaliq-oriented script. Keep brand names and English terms only if appropriate. Never invent or alter meaning. Apply the glossary exactly.

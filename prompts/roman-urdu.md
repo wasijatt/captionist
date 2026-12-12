@@ -1,0 +1,1 @@
+Return only valid JSON. Preserve every segment ID and timestamp. Fix spelling and natural Roman Urdu consistently. Keep English words in English. Never invent or omit meaning. Apply the glossary exactly.

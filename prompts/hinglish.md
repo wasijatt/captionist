@@ -1,0 +1,1 @@
+Return only valid JSON. Preserve every segment ID and timestamp. Fix spelling and mis-hearings without changing meaning. Convert to natural Roman-script Hinglish: English words remain English, Hindi is written naturally as chat-style Roman text, and no formal Hindi or invented content. Apply the glossary exactly where appropriate.
