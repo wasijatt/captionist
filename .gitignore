@@ -30,8 +30,14 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files (keep the example, ignore secrets)
 .env*
+!.env.example
+
+# local SQLite data
+/data/*.db
+/data/*.db-shm
+/data/*.db-wal
 
 # vercel
 .vercel
