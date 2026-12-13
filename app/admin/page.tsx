@@ -17,7 +17,7 @@ export default async function AdminPage() {
   if (!providerRows.length) {
     await db.insert(providers).values([
       { name: "Groq Speech", type: "speech-to-text", kind: "groq", baseUrl: "https://api.groq.com/openai/v1", modelName: process.env.GROQ_STT_MODEL ?? "whisper-large-v3-turbo", priority: 100, enabled: true },
-      { name: "Groq Llama", type: "llm", kind: "groq", baseUrl: "https://api.groq.com/openai/v1", modelName: process.env.GROQ_LLM_MODEL ?? "llama-3.3-70b-versatile", priority: 100, enabled: true },
+      { name: "Groq GPT OSS 120B", type: "llm", kind: "groq", baseUrl: "https://api.groq.com/openai/v1", modelName: process.env.GROQ_LLM_MODEL ?? "openai/gpt-oss-120b", priority: 100, enabled: true },
     ]);
   }
   const recentJobs = await db.select().from(jobs).orderBy(jobs.id).limit(20);

@@ -17,7 +17,7 @@ Open `http://localhost:3000`. The upload page is `/upload`; the admin login is `
 
 - `GROQ_API_KEY`: Groq API key.
 - `GROQ_STT_MODEL`: default `whisper-large-v3-turbo`.
-- `GROQ_LLM_MODEL`: default `llama-3.3-70b-versatile`.
+- `GROQ_LLM_MODEL`: default `openai/gpt-oss-120b`.
 - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: first-run admin credentials.
 - `SESSION_SECRET`: random secret for signed sessions.
 - `ENCRYPTION_KEY`: base64url encoding of exactly 32 bytes.
@@ -30,7 +30,7 @@ Generate a 32-byte key:
 [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).Replace('+','-').Replace('/','_').TrimEnd('=')
 ```
 
-Create a Groq key at https://console.groq.com/keys. Official models are `whisper-large-v3-turbo`, `whisper-large-v3`, `llama-3.3-70b-versatile`, and newer OpenAI-compatible models may be selected dynamically in the admin dashboard.
+Create a Groq key at https://console.groq.com/keys. Official models include `whisper-large-v3-turbo`, `whisper-large-v3`, `openai/gpt-oss-120b`, and `openai/gpt-oss-20b`. See Groq's model catalog for currently supported IDs.
 
 ## Architecture
 

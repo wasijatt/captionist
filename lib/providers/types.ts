@@ -6,6 +6,7 @@ export interface SpeechToTextOptions {
   model: string;
   apiKey: string;
   baseUrl?: string;
+  temperature?: number;
 }
 
 export interface LlmOptions {

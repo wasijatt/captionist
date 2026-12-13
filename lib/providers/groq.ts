@@ -1,6 +1,19 @@
 import type { CaptionSegment } from "@/lib/captions/types";
 import type { LlmProvider, SpeechToTextProvider, SpeechToTextOptions, LlmOptions } from "./types";
 
+/**
+ * Convert Whisper segment log-probability and no-speech probability into a 0..1 confidence score.
+ */
+export function computeWhisperConfidence(avgLogprob?: number, noSpeechProb?: number): number {
+  const prob = typeof avgLogprob === "number" && Number.isFinite(avgLogprob)
+    ? Math.exp(Math.max(-5, Math.min(0, avgLogprob)))
+    : 0.75;
+  const speechPenalty = typeof noSpeechProb === "number" && Number.isFinite(noSpeechProb)
+    ? 1 - Math.min(0.95, Math.max(0, noSpeechProb)) * 0.85
+    : 1;
+  return Number(Math.max(0, Math.min(1, prob * speechPenalty)).toFixed(3));
+}
+
 export class GroqSpeechProvider implements SpeechToTextProvider {
   name = "Groq Speech";
 
@@ -10,21 +23,36 @@ export class GroqSpeechProvider implements SpeechToTextProvider {
     form.set("model", options.model);
     form.set("response_format", "verbose_json");
     form.set("timestamp_granularities[]", "segment");
-    form.set("temperature", "0");
+    form.set("temperature", String(options.temperature ?? 0));
     if (options.languageHint) form.set("language", options.languageHint);
-    if (options.prompt) form.set("prompt", options.prompt.slice(0, 224));
+    if (options.prompt) form.set("prompt", options.prompt.slice(0, 700));
 
     const response = await fetch(`${options.baseUrl ?? "https://api.groq.com/openai/v1"}/audio/transcriptions`, {
       method: "POST",
       headers: { Authorization: `Bearer ${options.apiKey}` },
       body: form,
-      signal: AbortSignal.timeout(9_000),
+      signal: AbortSignal.timeout(45_000),
     });
     if (!response.ok) throw new Error(`Groq transcription failed: ${response.status} ${await response.text()}`);
 
-    const data = await response.json() as { segments?: Array<{ id?: number; start: number; end: number; text: string }> };
+    const data = await response.json() as {
+      segments?: Array<{
+        id?: number;
+        start: number;
+        end: number;
+        text: string;
+        avg_logprob?: number;
+        no_speech_prob?: number;
+      }>;
+    };
     return (data.segments ?? []).map((segment, index) => ({
-      id: String(segment.id ?? index), start: segment.start, end: segment.end, text: segment.text.trim(),
+      id: String(segment.id ?? index),
+      start: segment.start,
+      end: segment.end,
+      text: segment.text.trim(),
+      avgLogprob: segment.avg_logprob,
+      noSpeechProb: segment.no_speech_prob,
+      confidence: computeWhisperConfidence(segment.avg_logprob, segment.no_speech_prob),
     }));
   }
 }
@@ -37,7 +65,7 @@ export class GroqLlmProvider implements LlmProvider {
       method: "POST",
       headers: { Authorization: `Bearer ${options.apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ model: options.model, messages, temperature: options.temperature ?? 0 }),
-      signal: AbortSignal.timeout(9_000),
+      signal: AbortSignal.timeout(45_000),
     });
     if (!response.ok) throw new Error(`Groq LLM failed: ${response.status} ${await response.text()}`);
     const data = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
