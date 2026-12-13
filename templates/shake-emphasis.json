@@ -1,0 +1,40 @@
+{
+  "fontFamily": "Poppins",
+  "fontWeight": 700,
+  "fontSize": 58,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#EF4444",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#000000"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0.72,
+  "outlineWidth": 3,
+  "shadow": 2,
+  "boxPadding": 10,
+  "boxRadius": 8,
+  "position": {
+    "x": 50,
+    "y": 80,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 3,
+  "uppercase": true,
+  "animation": {
+    "type": "shake",
+    "speed": 1,
+    "intensity": 1.2,
+    "fallback": "ass"
+  },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": false,
+  "featured": false,
+  "italic": false,
+  "letterSpacing": 0,
+  "id": "shake-emphasis",
+  "name": "Shake Emphasis",
+  "category": "Bold"
+}

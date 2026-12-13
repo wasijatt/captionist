@@ -6,11 +6,19 @@ import { GroqLlmProvider } from "@/lib/providers/groq";
 import { parsePostprocessJson, validateAndMergePostprocess } from "@/lib/captions/postprocess";
 import type { CaptionSegment } from "@/lib/captions/types";
 
+const wordSchema = z.object({
+  text: z.string(),
+  start: z.number(),
+  end: z.number(),
+  emphasized: z.boolean().optional(),
+});
+
 const segmentSchema = z.object({
   id: z.string(),
   start: z.number(),
   end: z.number(),
   text: z.string(),
+  words: z.array(wordSchema).optional(),
   confidence: z.number().optional(),
   avgLogprob: z.number().optional(),
   noSpeechProb: z.number().optional(),
@@ -20,8 +28,10 @@ const segmentSchema = z.object({
 
 const schema = z.object({
   segments: z.array(segmentSchema).max(500),
-  outputScript: z.enum(["roman", "devanagari", "urdu", "english"]),
+  outputScript: z.enum(["roman-urdu", "roman", "devanagari", "urdu", "english"]),
+  inputLanguage: z.enum(["roman-urdu", "hinglish", "urdu", "hindi", "punjabi", "english"]).optional(),
   glossary: z.array(z.string()).max(200).optional(),
+  suggestEmojis: z.boolean().optional().default(false),
 });
 
 const BATCH_SIZE = 35;
@@ -29,26 +39,35 @@ const BATCH_SIZE = 35;
 export async function POST(request: Request) {
   try {
     const body = schema.parse(await request.json());
-    const promptFiles = {
-      roman: "hinglish.md",
-      devanagari: "hindi-devanagari.md",
-      urdu: "urdu-script.md",
-      english: "english.md",
-    } as const;
+    const promptFile =
+      body.outputScript === "roman-urdu" ||
+      (body.outputScript === "roman" && (body.inputLanguage === "roman-urdu" || body.inputLanguage === "urdu"))
+        ? "roman-urdu.md"
+        : ({
+            "roman-urdu": "roman-urdu.md",
+            roman: "hinglish.md",
+            devanagari: "hindi-devanagari.md",
+            urdu: "urdu-script.md",
+            english: "english.md",
+          } as const)[body.outputScript];
 
     const scriptInstruction = await readFile(
-      path.join(process.cwd(), "prompts", promptFiles[body.outputScript]),
+      path.join(process.cwd(), "prompts", promptFile),
       "utf8"
     );
     const glossary = body.glossary?.length
       ? `Glossary (use these exact spellings): ${body.glossary.join(", ")}`
       : "Glossary: none";
+    const emojiNote = body.suggestEmojis
+      ? "Optional: you may add at most one relevant emoji at the end of key emotional or action segments."
+      : "Do NOT add any emojis.";
+
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) return NextResponse.json({ error: "GROQ_API_KEY is not configured" }, { status: 503 });
 
     const provider = new GroqLlmProvider();
     const model = process.env.GROQ_LLM_MODEL ?? "llama-3.3-70b-versatile";
-    const systemPrompt = `${scriptInstruction}\n\n${glossary}\nReturn ONLY a JSON array of objects with keys id, start, end, text. Keep EVERY id and timestamp identical, and keep every segment's word count within +/-15% of its input.`;
+    const systemPrompt = `${scriptInstruction}\n\n${glossary}\n${emojiNote}\nReturn ONLY a JSON array of objects with keys id, start, end, text. Keep EVERY id and timestamp identical, and keep every segment's word count within +/-15% of its input.`;
 
     const finalSegments: CaptionSegment[] = [];
     const revertedIds: string[] = [];
@@ -82,12 +101,8 @@ export async function POST(request: Request) {
           validation = validateAndMergePostprocess(batch, parsed);
           if (validation.validAll) break;
           lastFailureReason = validation.reasons.slice(0, 3).join("; ");
-          console.warn("[CaptionForge][postprocess] Validation failed on attempt", attempt + 1, {
-            reasons: validation.reasons,
-          });
         } catch (err) {
           lastFailureReason = err instanceof Error ? err.message : "Invalid JSON response";
-          console.warn("[CaptionForge][postprocess] Parse/call error on attempt", attempt + 1, lastFailureReason);
         }
       }
 
@@ -95,14 +110,9 @@ export async function POST(request: Request) {
         finalSegments.push(...validation.segments);
         revertedIds.push(...validation.revertedIds);
       } else {
-        // Both attempts threw before producing parseable output: keep original segments safely.
         finalSegments.push(...batch);
         revertedIds.push(...batch.map((seg) => seg.id));
       }
-    }
-
-    if (revertedIds.length > 0) {
-      console.info("[CaptionForge][postprocess] Reverted segments to original text", { revertedIds });
     }
 
     return NextResponse.json({

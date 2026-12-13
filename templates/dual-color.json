@@ -1,0 +1,40 @@
+{
+  "fontFamily": "Poppins",
+  "fontWeight": 700,
+  "fontSize": 52,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#4ADE80",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#000000"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0.72,
+  "outlineWidth": 3,
+  "shadow": 2,
+  "boxPadding": 10,
+  "boxRadius": 8,
+  "position": {
+    "x": 50,
+    "y": 80,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 4,
+  "uppercase": false,
+  "animation": {
+    "type": "dual-color",
+    "speed": 1,
+    "intensity": 1,
+    "fallback": "ass"
+  },
+  "rtl": false,
+  "urduFriendly": true,
+  "exportsViaCanvas": false,
+  "featured": false,
+  "italic": false,
+  "letterSpacing": 0,
+  "id": "dual-color",
+  "name": "Dual Colour Alternating",
+  "category": "Creator"
+}

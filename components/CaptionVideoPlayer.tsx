@@ -1,14 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Maximize2, Pause, Play, RefreshCw, Shield, Volume2, VolumeX } from "lucide-react";
 import type { CaptionSegment, CaptionStyle } from "@/lib/captions/types";
 import { toVtt } from "@/lib/captions/formats";
+import type { CaptionTemplate } from "@/lib/templates/schema";
+import { computePreviewFrameState } from "@/lib/templates/renderer";
 
 interface CaptionVideoPlayerProps {
   file: File | null;
   captions: CaptionSegment[];
+  template: CaptionTemplate;
   captionStyle: CaptionStyle;
   seekRequest: { time: number; seq: number } | null;
+  onTimeUpdate?: (time: number, duration: number) => void;
+  onReplaceFile?: () => void;
 }
 
 type VideoWithRVFC = HTMLVideoElement & {
@@ -16,45 +22,78 @@ type VideoWithRVFC = HTMLVideoElement & {
   cancelVideoFrameCallback?: (handle: number) => void;
 };
 
+function hexToRgba(hexColor: string, opacity: number): string {
+  const hex = hexColor.replace("#", "");
+  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return `rgba(0, 0, 0, ${opacity})`;
+  const r = parseInt(hex.slice(0, 2), 16);
+  const g = parseInt(hex.slice(2, 4), 16);
+  const b = parseInt(hex.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+}
+
+function formatClock(seconds: number): string {
+  const safe = Math.max(0, seconds);
+  const mins = Math.floor(safe / 60);
+  const secs = Math.floor(safe % 60);
+  const cs = Math.floor((safe - Math.floor(safe)) * 100);
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
+}
+
 export default function CaptionVideoPlayer({
   file,
   captions,
+  template,
   captionStyle,
   seekRequest,
+  onTimeUpdate,
+  onReplaceFile,
 }: CaptionVideoPlayerProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<VideoWithRVFC | null>(null);
+  const trackRef = useRef<HTMLTrackElement | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [showSafeZone, setShowSafeZone] = useState(false);
+  const [mediaError, setMediaError] = useState<string | null>(null);
   const [stageHeight, setStageHeight] = useState(360);
 
-  // Create object URL only when `file` identity changes and revoke it on cleanup.
-  const mediaUrl = useMemo(() => {
-    if (!file || typeof URL === "undefined") return null;
-    return URL.createObjectURL(file);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!file || !video) return;
+
+    const url = URL.createObjectURL(file);
+    video.src = url;
+    video.load();
+
+    return () => {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      URL.revokeObjectURL(url);
+    };
   }, [file]);
 
   useEffect(() => {
-    return () => {
-      if (mediaUrl) URL.revokeObjectURL(mediaUrl);
-    };
-  }, [mediaUrl]);
+    const track = trackRef.current;
+    if (!track || !file || !captions.length) {
+      if (track) track.removeAttribute("src");
+      return;
+    }
 
-  // Keep a WebVTT track synced as an accessible fallback track on the <video> element.
-  const vttUrl = useMemo(() => {
-    if (!captions.length || typeof URL === "undefined") return null;
     const blob = new Blob([toVtt(captions)], { type: "text/vtt;charset=utf-8" });
-    return URL.createObjectURL(blob);
-  }, [captions]);
+    const url = URL.createObjectURL(blob);
+    track.src = url;
 
-  useEffect(() => {
     return () => {
-      if (vttUrl) URL.revokeObjectURL(vttUrl);
+      track.removeAttribute("src");
+      URL.revokeObjectURL(url);
     };
-  }, [vttUrl]);
+  }, [captions, file]);
 
-  // Measure rendered stage height so preview font sizes match 1080p ASS burn-in proportionally.
   useEffect(() => {
-    const el = containerRef.current;
+    const el = stageRef.current;
     if (!el) return;
 
     const updateSize = () => {
@@ -78,12 +117,11 @@ export default function CaptionVideoPlayer({
       observer.disconnect();
       video?.removeEventListener("loadedmetadata", updateSize);
     };
-  }, [mediaUrl]);
+  }, [file]);
 
-  // Synchronize overlay time with requestVideoFrameCallback (fallback: 60fps requestAnimationFrame + timeupdate).
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !mediaUrl) return;
+    if (!video || !file) return;
 
     let rafId: number | null = null;
     let rvfcId: number | null = null;
@@ -91,7 +129,11 @@ export default function CaptionVideoPlayer({
 
     const syncNow = () => {
       if (!cancelled && videoRef.current) {
-        setCurrentTime(videoRef.current.currentTime);
+        const t = videoRef.current.currentTime;
+        const d = Number.isFinite(videoRef.current.duration) ? videoRef.current.duration : 0;
+        setCurrentTime(t);
+        setDuration(d);
+        onTimeUpdate?.(t, d);
       }
     };
 
@@ -116,6 +158,7 @@ export default function CaptionVideoPlayer({
     };
 
     const onPlay = () => {
+      setPlaying(true);
       if (typeof video.requestVideoFrameCallback === "function") {
         scheduleRvfc();
       } else {
@@ -124,6 +167,7 @@ export default function CaptionVideoPlayer({
     };
 
     const onPauseOrSeek = () => {
+      setPlaying(false);
       syncNow();
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
@@ -135,12 +179,17 @@ export default function CaptionVideoPlayer({
       }
     };
 
+    const onLoadedData = () => {
+      setMediaError(null);
+      syncNow();
+    };
+
     video.addEventListener("play", onPlay);
     video.addEventListener("pause", onPauseOrSeek);
     video.addEventListener("ended", onPauseOrSeek);
     video.addEventListener("seeked", syncNow);
     video.addEventListener("timeupdate", syncNow);
-    video.addEventListener("loadedmetadata", syncNow);
+    video.addEventListener("loadedmetadata", onLoadedData);
 
     if (!video.paused && !video.ended) onPlay();
 
@@ -152,15 +201,48 @@ export default function CaptionVideoPlayer({
       video.removeEventListener("ended", onPauseOrSeek);
       video.removeEventListener("seeked", syncNow);
       video.removeEventListener("timeupdate", syncNow);
-      video.removeEventListener("loadedmetadata", syncNow);
+      video.removeEventListener("loadedmetadata", onLoadedData);
     };
-  }, [mediaUrl]);
+  }, [file, onTimeUpdate]);
 
-  // Handle click-to-seek from the caption editor list; `seeked`/`timeupdate` syncs `currentTime`.
   useEffect(() => {
     if (!seekRequest || !videoRef.current) return;
-    videoRef.current.currentTime = Math.max(0, seekRequest.time);
+    try {
+      videoRef.current.currentTime = Math.max(0, seekRequest.time);
+    } catch {
+      // Ignore seek before metadata is loaded.
+    }
   }, [seekRequest]);
+
+  const togglePlay = () => {
+    const video = videoRef.current;
+    if (!video || !file) return;
+    if (video.paused || video.ended) {
+      video.play().catch((err) => {
+        console.warn("[CaptionForge][player] Playback failed", err);
+        setPlaying(false);
+      });
+    } else {
+      video.pause();
+    }
+  };
+
+  const toggleMute = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = !video.muted;
+    setMuted(video.muted);
+  };
+
+  const toggleFullscreen = () => {
+    const el = stageRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+    } else {
+      void el.requestFullscreen?.();
+    }
+  };
 
   const activeCaptions = useMemo(
     () =>
@@ -173,80 +255,182 @@ export default function CaptionVideoPlayer({
     [captions, currentTime]
   );
 
-  const scaledFontPx = Math.max(12, Math.round((stageHeight / 1080) * captionStyle.fontSize));
-  const scaledPaddingY = Math.max(3, Math.round((stageHeight / 1080) * 8));
-  const scaledPaddingX = Math.max(6, Math.round((stageHeight / 1080) * 14));
-
-  const positionClass =
-    captionStyle.position === "top"
-      ? "top-[5%]"
-      : captionStyle.position === "middle"
-        ? "top-1/2 -translate-y-1/2"
-        : "bottom-[10%]";
+  const scaleFactor = stageHeight / 1080;
+  const scaledFontPx = Math.max(12, Math.round(scaleFactor * captionStyle.fontSize));
+  const scaledPaddingY = Math.max(3, Math.round(scaleFactor * (template.boxPadding * 0.6)));
+  const scaledPaddingX = Math.max(6, Math.round(scaleFactor * template.boxPadding));
+  const textAlign = captionStyle.alignment;
+  const outlineShadow =
+    captionStyle.background || (captionStyle.outlineWidth === 0 && captionStyle.shadowDepth === 0)
+      ? "none"
+      : `0 ${Math.max(1, captionStyle.shadowDepth)}px ${Math.max(2, captionStyle.outlineWidth * 2)}px ${template.colors.outline || "#000000"}, 0 0 ${Math.max(1, captionStyle.outlineWidth)}px ${template.colors.outline || "#000000"}`;
 
   return (
-    <div
-      ref={containerRef}
-      className="relative aspect-video overflow-hidden rounded-xl bg-black"
-    >
-      {mediaUrl ? (
-        <>
-          <video
-            ref={videoRef}
-            src={mediaUrl}
-            controls
-            playsInline
-            className="h-full w-full object-contain"
+    <div className="flex h-full flex-col gap-2">
+      <div
+        ref={stageRef}
+        className="relative flex-1 min-h-[280px] overflow-hidden rounded-xl bg-black"
+      >
+        {onReplaceFile && (
+          <button
+            type="button"
+            onClick={onReplaceFile}
+            className="absolute left-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-lg bg-black/65 px-2.5 py-1.5 text-xs font-semibold text-white backdrop-blur hover:bg-black/85"
           >
-            {vttUrl && (
-              <track
-                kind="captions"
-                src={vttUrl}
-                srcLang="en"
-                label="Captions"
-              />
-            )}
-          </video>
+            <RefreshCw size={12} /> Replace
+          </button>
+        )}
 
-          {activeCaptions.length > 0 && (
-            <div
-              data-testid="live-caption-overlay"
-              className={`pointer-events-none absolute inset-x-0 z-10 flex flex-col items-center gap-1 px-[5%] text-center ${positionClass}`}
+        <button
+          type="button"
+          onClick={() => setShowSafeZone((v) => !v)}
+          className={`absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold backdrop-blur ${
+            showSafeZone
+              ? "bg-emerald-500/80 text-slate-950"
+              : "bg-black/65 text-white hover:bg-black/85"
+          }`}
+        >
+          <Shield size={12} /> 9:16 Safe zone
+        </button>
+
+        {showSafeZone && (
+          <div className="pointer-events-none absolute inset-x-[12%] inset-y-[10%] z-10 rounded-lg border border-dashed border-emerald-400/75">
+            <span className="absolute right-2 top-1 text-[10px] font-bold text-emerald-300">
+              9:16 Safe Area
+            </span>
+          </div>
+        )}
+
+        {file ? (
+          <>
+            <video
+              ref={videoRef}
+              onClick={togglePlay}
+              onError={() =>
+                setMediaError("Browser preview could not decode this format directly, but Generate & MP4 export still work.")
+              }
+              playsInline
+              className="h-full w-full cursor-pointer object-contain"
             >
-              {activeCaptions.map((segment) => (
-                <div
-                  key={segment.id}
-                  dir={captionStyle.rtl ? "rtl" : "ltr"}
-                  style={{
-                    fontFamily: `"${captionStyle.fontFamily}", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif`,
-                    fontSize: `${scaledFontPx}px`,
-                    lineHeight: 1.25,
-                    color: captionStyle.color,
-                    backgroundColor: captionStyle.background
-                      ? "rgba(0, 0, 0, 0.67)"
-                      : "transparent",
-                    padding: captionStyle.background
-                      ? `${scaledPaddingY}px ${scaledPaddingX}px`
-                      : "0px 4px",
-                    borderRadius: captionStyle.background ? "4px" : "0px",
-                    textShadow: captionStyle.background
-                      ? "none"
-                      : "0 2px 4px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.95)",
-                    whiteSpace: "pre-line",
-                    maxWidth: "90%",
-                  }}
-                >
-                  {segment.text}
-                </div>
-              ))}
-            </div>
-          )}
-        </>
-      ) : (
-        <div className="grid h-full place-items-center text-slate-400">
-          Media preview
+              <track ref={trackRef} kind="captions" srcLang="en" label="Captions" />
+            </video>
+
+            {mediaError && (
+              <div className="pointer-events-none absolute inset-x-4 top-14 z-20 rounded-lg bg-amber-500/90 px-3 py-2 text-center text-xs font-semibold text-slate-950">
+                {mediaError}
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && (
+              <div
+                data-testid="live-caption-overlay"
+                style={{
+                  left: `${captionStyle.positionX}%`,
+                  top: `${captionStyle.positionY}%`,
+                  transform: "translate(-50%, -50%)",
+                  width: "88%",
+                  textAlign,
+                }}
+                className="pointer-events-none absolute z-10 flex flex-col items-center gap-1"
+              >
+                {activeCaptions.map((segment) => {
+                  const frame = computePreviewFrameState(segment, currentTime, template, captionStyle);
+                  return (
+                    <div
+                      key={segment.id}
+                      dir={captionStyle.rtl ? "rtl" : "ltr"}
+                      style={{
+                        fontFamily: `"${captionStyle.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif`,
+                        fontSize: `${scaledFontPx}px`,
+                        fontWeight: captionStyle.bold ? 700 : 400,
+                        fontStyle: captionStyle.italic ? "italic" : "normal",
+                        letterSpacing: template.letterSpacing ? `${template.letterSpacing}px` : undefined,
+                        lineHeight: 1.25,
+                        opacity: frame.containerOpacity,
+                        transform: `translateY(${frame.containerTranslateY}px)`,
+                        backgroundColor: captionStyle.background
+                          ? hexToRgba(captionStyle.backgroundColor, captionStyle.backgroundOpacity)
+                          : "transparent",
+                        padding: captionStyle.background
+                          ? `${scaledPaddingY}px ${scaledPaddingX}px`
+                          : "0px 4px",
+                        borderRadius: captionStyle.background ? `${template.boxRadius}px` : "0px",
+                        textShadow: outlineShadow,
+                        maxWidth: "100%",
+                      }}
+                    >
+                      {frame.lines.map((line, lIdx) => (
+                        <div key={lIdx} className="flex flex-wrap justify-center gap-x-[0.28em]">
+                          {line.words.map((w, wIdx) => (
+                            <span
+                              key={`${lIdx}-${wIdx}`}
+                              style={{
+                                display: "inline-block",
+                                color: w.color,
+                                opacity: w.opacity,
+                                transform: `translate(${w.translateX}px, ${w.translateY}px) scale(${w.scale})`,
+                                backgroundColor: w.pillBackground,
+                                padding: w.pillBackground ? "0.05em 0.28em" : undefined,
+                                borderRadius: w.pillBackground ? "6px" : undefined,
+                                borderBottom:
+                                  w.underlineProgress > 0
+                                    ? `3px solid ${captionStyle.activeWordColor}`
+                                    : undefined,
+                                transition: "transform 60ms linear, color 60ms linear",
+                              }}
+                            >
+                              {w.text}
+                            </span>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="grid h-full place-items-center text-sm text-slate-400">
+            Upload a video or audio file to preview
+          </div>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-800 dark:bg-zinc-900">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={togglePlay}
+            disabled={!file}
+            aria-label={playing ? "Pause" : "Play"}
+            className="grid h-7 w-7 place-items-center rounded-lg bg-emerald-500 text-slate-950 disabled:opacity-40"
+          >
+            {playing ? <Pause size={14} /> : <Play size={14} />}
+          </button>
+          <button
+            type="button"
+            onClick={toggleMute}
+            disabled={!file}
+            aria-label={muted ? "Unmute" : "Mute"}
+            className="grid h-7 w-7 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
+          >
+            {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+          </button>
+          <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
+            {formatClock(currentTime)} / {formatClock(duration)}
+          </span>
         </div>
-      )}
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          disabled={!file}
+          aria-label="Fullscreen"
+          className="grid h-7 w-7 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
+        >
+          <Maximize2 size={14} />
+        </button>
+      </div>
     </div>
   );
 }

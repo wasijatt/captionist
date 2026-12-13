@@ -1,17 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
-import { AlertTriangle, FileAudio, LoaderCircle, RotateCcw, Search, SkipBack, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  FileAudio,
+  Film,
+  LoaderCircle,
+  Merge,
+  RotateCcw,
+  Scissors,
+  Search,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import {
   CaptionSegment,
   CaptionStyle,
-  DEFAULT_CAPTION_STYLE,
   InputLanguage,
   OutputScript,
 } from "@/lib/captions/types";
-import { DroppedSegmentLog, mergeChunkSegments, resegment } from "@/lib/captions/merge";
-import { toAss, toSrt, toTxt, toVtt } from "@/lib/captions/formats";
+import {
+  alignWordsToText,
+  DroppedSegmentLog,
+  mergeAdjacentSegments,
+  mergeChunkSegments,
+  resegment,
+  splitSegment,
+} from "@/lib/captions/merge";
+import { toSrt, toTxt, toVtt } from "@/lib/captions/formats";
 import {
   detectSpeechRegions,
   parseSilenceDetectLogs,
@@ -23,15 +42,40 @@ import {
   annotateCoverageIssues,
   applyRecoverySegments,
 } from "@/lib/captions/coverage";
+import {
+  BUILTIN_TEMPLATES,
+  DEFAULT_TEMPLATE_ID,
+  getTemplateById,
+  loadCustomTemplates,
+  loadFavoriteTemplateIds,
+  loadFeaturedOverrideIds,
+  saveCustomTemplates,
+  saveFavoriteTemplateIds,
+  saveFeaturedOverrideIds,
+} from "@/lib/templates/registry";
+import { CaptionTemplate, templateToCaptionStyle } from "@/lib/templates/schema";
+import { renderTemplateToAss } from "@/lib/templates/renderer";
+import {
+  exportViaCanvasRecorder,
+  VerificationResult,
+  verifyExportedFrames,
+} from "@/lib/templates/exportVideo";
 import ThemeToggle from "@/components/ThemeToggle";
 import CaptionVideoPlayer from "@/components/CaptionVideoPlayer";
+import CaptionDesignPanel from "@/components/CaptionDesignPanel";
+import CaptionTimeline from "@/components/CaptionTimeline";
 import type { FFmpeg } from "@ffmpeg/ffmpeg";
 
 const FONT_FILES = [
+  { memfsPath: "/fonts/Poppins-Regular.ttf", url: "/fonts/Poppins-Regular.ttf" },
+  { memfsPath: "/fonts/Poppins-Bold.ttf", url: "/fonts/Poppins-Bold.ttf" },
+  { memfsPath: "/fonts/BebasNeue-Regular.ttf", url: "/fonts/BebasNeue-Regular.ttf" },
   { memfsPath: "/fonts/NotoSans-Regular.ttf", url: "/fonts/NotoSans-Regular.ttf" },
   { memfsPath: "/fonts/NotoSansDevanagari-Regular.ttf", url: "/fonts/NotoSansDevanagari-Regular.ttf" },
   { memfsPath: "/fonts/NotoSansArabic-Regular.ttf", url: "/fonts/NotoSansArabic-Regular.ttf" },
 ];
+
+type ExportResolution = "original" | "1080p" | "720p";
 
 export default function UploadPage() {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -42,9 +86,13 @@ export default function UploadPage() {
   const fontsLoadedRef = useRef(false);
 
   const [file, setFile] = useState<File | null>(null);
-  const [inputLanguage, setInputLanguage] = useState<InputLanguage>("hinglish");
-  const [outputScript, setOutputScript] = useState<OutputScript>("roman");
+  const [inputLanguage, setInputLanguage] = useState<InputLanguage>("roman-urdu");
+  const [outputScript, setOutputScript] = useState<OutputScript>("roman-urdu");
   const [glossary, setGlossary] = useState("");
+  const [autoCompare, setAutoCompare] = useState(false);
+  const [suggestEmojis, setSuggestEmojis] = useState(false);
+  const [exportResolution, setExportResolution] = useState<ExportResolution>("original");
+
   const [captions, setCaptions] = useState<CaptionSegment[]>([]);
   const [progress, setProgress] = useState(0);
   const [step, setStep] = useState("Waiting for a file");
@@ -52,11 +100,35 @@ export default function UploadPage() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [replace, setReplace] = useState("");
+  const [showSearch, setShowSearch] = useState(false);
   const [history, setHistory] = useState<CaptionSegment[][]>([]);
   const [undoIndex, setUndoIndex] = useState(-1);
   const [seekRequest, setSeekRequest] = useState<{ time: number; seq: number } | null>(null);
-  const [captionStyle, setCaptionStyle] = useState<CaptionStyle>(DEFAULT_CAPTION_STYLE);
-  const [coverageSummary, setCoverageSummary] = useState<string>("");
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [pcmSamples, setPcmSamples] = useState<Float32Array | undefined>(undefined);
+  const [coverageSummary, setCoverageSummary] = useState("");
+  const [verification, setVerification] = useState<VerificationResult | null>(null);
+
+  const [customTemplates, setCustomTemplates] = useState<CaptionTemplate[]>([]);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const [featuredIds, setFeaturedIds] = useState<string[]>([]);
+  const [activeTemplateId, setActiveTemplateId] = useState<string>(DEFAULT_TEMPLATE_ID);
+  const [captionStyle, setCaptionStyle] = useState<CaptionStyle>(() =>
+    templateToCaptionStyle(BUILTIN_TEMPLATES[0])
+  );
+
+  useEffect(() => {
+    setCustomTemplates(loadCustomTemplates());
+    setFavoriteIds(loadFavoriteTemplateIds());
+    setFeaturedIds(loadFeaturedOverrideIds());
+  }, []);
+
+  const activeTemplate = useMemo(
+    () => getTemplateById(activeTemplateId, customTemplates),
+    [activeTemplateId, customTemplates]
+  );
 
   const effectiveStyle = useMemo<CaptionStyle>(() => {
     const fontFamily =
@@ -68,9 +140,96 @@ export default function UploadPage() {
     return {
       ...captionStyle,
       fontFamily,
-      rtl: outputScript === "urdu",
+      rtl: outputScript === "urdu" || activeTemplate.rtl,
     };
-  }, [captionStyle, outputScript]);
+  }, [captionStyle, outputScript, activeTemplate.rtl]);
+
+  const handlePlayerTime = useCallback((t: number, d: number) => {
+    setCurrentTime(t);
+    if (d > 0) setDuration(d);
+  }, []);
+
+  const handleSelectTemplate = (tpl: CaptionTemplate) => {
+    setActiveTemplateId(tpl.id);
+    setCaptionStyle(templateToCaptionStyle(tpl));
+  };
+
+  const handleSaveCustomTemplate = (name: string) => {
+    const nextTpl: CaptionTemplate = {
+      ...activeTemplate,
+      id: `custom-${Date.now()}`,
+      name,
+      fontFamily: captionStyle.fontFamily,
+      fontWeight: captionStyle.bold ? 700 : 400,
+      fontSize: captionStyle.fontSize,
+      colors: {
+        ...activeTemplate.colors,
+        text: captionStyle.color,
+        highlight: captionStyle.activeWordColor,
+        background: captionStyle.backgroundColor,
+      },
+      backgroundEnabled: captionStyle.background,
+      backgroundOpacity: captionStyle.backgroundOpacity,
+      outlineWidth: captionStyle.outlineWidth,
+      shadow: captionStyle.shadowDepth,
+      position: {
+        x: captionStyle.positionX,
+        y: captionStyle.positionY,
+        alignment: captionStyle.alignment,
+      },
+      maxWordsPerLine: captionStyle.maxWordsPerLine,
+      uppercase: captionStyle.uppercase,
+      italic: captionStyle.italic,
+      rtl: captionStyle.rtl,
+      animation: {
+        ...activeTemplate.animation,
+        speed: captionStyle.animationSpeed,
+        intensity: captionStyle.animationIntensity,
+      },
+    };
+    const nextList = [nextTpl, ...customTemplates];
+    setCustomTemplates(nextList);
+    saveCustomTemplates(nextList);
+    setActiveTemplateId(nextTpl.id);
+  };
+
+  const handleDuplicateTemplate = (tpl: CaptionTemplate) => {
+    const copy: CaptionTemplate = {
+      ...tpl,
+      id: `custom-${Date.now()}`,
+      name: `${tpl.name} Copy`,
+      featured: false,
+    };
+    const nextList = [copy, ...customTemplates];
+    setCustomTemplates(nextList);
+    saveCustomTemplates(nextList);
+    handleSelectTemplate(copy);
+  };
+
+  const handleDeleteCustomTemplate = (id: string) => {
+    const nextList = customTemplates.filter((t) => t.id !== id);
+    setCustomTemplates(nextList);
+    saveCustomTemplates(nextList);
+    if (activeTemplateId === id) {
+      handleSelectTemplate(BUILTIN_TEMPLATES[0]);
+    }
+  };
+
+  const toggleFavorite = (id: string) => {
+    const next = favoriteIds.includes(id)
+      ? favoriteIds.filter((x) => x !== id)
+      : [...favoriteIds, id];
+    setFavoriteIds(next);
+    saveFavoriteTemplateIds(next);
+  };
+
+  const toggleFeatured = (id: string) => {
+    const next = featuredIds.includes(id)
+      ? featuredIds.filter((x) => x !== id)
+      : [...featuredIds, id];
+    setFeaturedIds(next);
+    saveFeaturedOverrideIds(next);
+  };
 
   const loadFfmpeg = async () => {
     if (ffmpegRef.current) return ffmpegRef.current;
@@ -135,7 +294,14 @@ export default function UploadPage() {
   };
 
   const updateCaption = (id: string, patch: Partial<CaptionSegment>) => {
-    const next = captions.map((caption) => (caption.id === id ? { ...caption, ...patch } : caption));
+    const next = captions.map((caption) => {
+      if (caption.id !== id) return caption;
+      const merged = { ...caption, ...patch };
+      if (typeof patch.text === "string" || typeof patch.start === "number" || typeof patch.end === "number") {
+        merged.words = alignWordsToText(merged.text, merged.start, merged.end, caption.words);
+      }
+      return merged;
+    });
     setCaptions(next);
     pushHistory(next);
   };
@@ -156,18 +322,67 @@ export default function UploadPage() {
     }
   };
 
+  const seekToTime = (time: number) => {
+    setSeekRequest((prev) => ({ time, seq: (prev?.seq ?? 0) + 1 }));
+    setCurrentTime(time);
+  };
+
+  const handleAddLine = () => {
+    const start = Number(currentTime.toFixed(2));
+    const end = Number((start + 2.5).toFixed(2));
+    const newSeg: CaptionSegment = {
+      id: `manual-${Date.now()}`,
+      start,
+      end,
+      text: "New caption line",
+      words: alignWordsToText("New caption line", start, end),
+      confidence: 1,
+    };
+    const next = [...captions, newSeg].sort((a, b) => a.start - b.start);
+    setCaptions(next);
+    setSelectedId(newSeg.id);
+    pushHistory(next);
+  };
+
+  const handleSplitById = (id: string) => {
+    const index = captions.findIndex((c) => c.id === id);
+    if (index < 0) return;
+    const parts = splitSegment(captions[index]);
+    if (!parts) return;
+    const next = [...captions.slice(0, index), parts[0], parts[1], ...captions.slice(index + 1)];
+    setCaptions(next);
+    setSelectedId(parts[0].id);
+    pushHistory(next);
+  };
+
+  const handleMergeWithNext = (id: string) => {
+    const index = captions.findIndex((c) => c.id === id);
+    if (index < 0 || index >= captions.length - 1) return;
+    const combined = mergeAdjacentSegments(captions[index], captions[index + 1]);
+    const next = [...captions.slice(0, index), combined, ...captions.slice(index + 2)];
+    setCaptions(next);
+    setSelectedId(combined.id);
+    pushHistory(next);
+  };
+
   const transcribeWindow = async (
     ffmpeg: FFmpeg,
     start: number,
     end: number,
     chunkTag: string,
-    opts: { previousText?: string; temperature?: number; model?: string } = {}
-  ): Promise<CaptionSegment[]> => {
-    const duration = Math.max(0.4, end - start);
+    opts: {
+      previousText?: string;
+      temperature?: number;
+      model?: string;
+      autoCompare?: boolean;
+      languageOverride?: "ur" | "hi";
+    } = {}
+  ): Promise<{ segments: CaptionSegment[]; winner?: "ur" | "hi" }> => {
+    const chunkDuration = Math.max(0.4, end - start);
     const outName = `${chunkTag}.flac`;
     await execFfmpeg(
       ffmpeg,
-      ["-ss", String(start), "-t", String(duration), "-i", "master.flac", "-ac", "1", "-ar", "16000", "-c:a", "flac", outName],
+      ["-ss", String(start), "-t", String(chunkDuration), "-i", "master.flac", "-ac", "1", "-ar", "16000", "-c:a", "flac", outName],
       `Could not prepare audio chunk ${chunkTag}`
     );
     const chunkBytes = (await ffmpeg.readFile(outName)) as Uint8Array;
@@ -187,8 +402,10 @@ export default function UploadPage() {
       offset: String(start),
       glossary,
       temperature: String(opts.temperature ?? 0),
+      autoCompare: opts.autoCompare ? "true" : "false",
     });
     if (opts.model) params.set("model", opts.model);
+    if (opts.languageOverride) params.set("languageOverride", opts.languageOverride);
 
     const response = await fetch(`/api/transcribe?${params.toString()}`, {
       method: "POST",
@@ -199,8 +416,11 @@ export default function UploadPage() {
       const payload = (await response.json().catch(() => ({}))) as { error?: string };
       throw new Error(payload.error ?? "Transcription request failed");
     }
-    const data = (await response.json()) as { segments: CaptionSegment[] };
-    return data.segments ?? [];
+    const data = (await response.json()) as {
+      segments: CaptionSegment[];
+      autoCompareWinner?: "ur" | "hi";
+    };
+    return { segments: data.segments ?? [], winner: data.autoCompareWinner };
   };
 
   const runPipeline = async () => {
@@ -212,8 +432,9 @@ export default function UploadPage() {
     setError("");
     setCaptions([]);
     setCoverageSummary("");
+    setVerification(null);
     setProgress(2);
-    setStep("Preparing normalized audio in your browser");
+    setStep("Preparing speech-filtered & normalized audio");
 
     try {
       const ffmpeg = await loadFfmpeg();
@@ -224,11 +445,23 @@ export default function UploadPage() {
       try {
         await execFfmpeg(
           ffmpeg,
-          ["-i", "input", "-vn", "-ac", "1", "-ar", "16000", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "flac", "master.flac"],
+          [
+            "-i",
+            "input",
+            "-vn",
+            "-ac",
+            "1",
+            "-ar",
+            "16000",
+            "-af",
+            "highpass=f=80,lowpass=f=7800,loudnorm=I=-16:TP=-1.5:LRA=11",
+            "-c:a",
+            "flac",
+            "master.flac",
+          ],
           "Could not extract normalized audio"
         );
-      } catch (normErr) {
-        console.warn("[CaptionForge] loudnorm fallback triggered", normErr);
+      } catch {
         await execFfmpeg(
           ffmpeg,
           ["-i", "input", "-vn", "-ac", "1", "-ar", "16000", "-c:a", "flac", "master.flac"],
@@ -246,45 +479,50 @@ export default function UploadPage() {
       );
 
       let audioDuration = await getDuration(file);
-      let pcmSamples: Float32Array | undefined;
+      let decodedSamples: Float32Array | undefined;
       let sampleRate = 16000;
       let speechRegions: SpeechRegion[] = [];
 
       const decoded = await decodeFlacSamples(masterBytes);
       if (decoded) {
         audioDuration = decoded.duration;
-        pcmSamples = decoded.samples;
+        decodedSamples = decoded.samples;
         sampleRate = decoded.sampleRate;
-        speechRegions = detectSpeechRegions(pcmSamples, sampleRate);
+        setPcmSamples(decodedSamples);
+        setDuration(audioDuration);
+        speechRegions = detectSpeechRegions(decodedSamples, sampleRate);
       }
 
       const silences = parseSilenceDetectLogs(silenceLogs, audioDuration);
-      const chunkPlans = planSilenceChunks(audioDuration, silences, pcmSamples, sampleRate, {
+      const chunkPlans = planSilenceChunks(audioDuration, silences, decodedSamples, sampleRate, {
         minDuration: 25,
         targetDuration: 32,
         maxDuration: 40,
         overlap: 3,
       });
 
-      console.info("[CaptionForge][audio-prep]", {
-        audioDuration,
-        silencesFound: silences.length,
-        speechRegions: speechRegions.length,
-        chunksPlanned: chunkPlans.length,
-      });
-
       const chunks: Array<{ offset: number; segments: CaptionSegment[] }> = [];
       let previousSentence = "";
+      let lockedCompareLang: "ur" | "hi" | undefined;
 
       for (let i = 0; i < chunkPlans.length; i++) {
         const plan = chunkPlans[i];
-        setStep(`Transcribing chunk ${i + 1} of ${chunkPlans.length} (${plan.splitReason})`);
-        const segments = await transcribeWindow(ffmpeg, plan.start, plan.end, `chunk-${i}`, {
+        setStep(
+          i === 0 && autoCompare
+            ? "Auto-comparing Urdu vs Hindi models..."
+            : `Transcribing chunk ${i + 1} of ${chunkPlans.length}`
+        );
+        const res = await transcribeWindow(ffmpeg, plan.start, plan.end, `chunk-${i}`, {
           previousText: previousSentence,
           temperature: 0,
+          autoCompare: i === 0 && autoCompare,
+          languageOverride: lockedCompareLang,
         });
-        chunks.push({ offset: plan.start, segments });
-        const lastText = segments.at(-1)?.text?.trim() ?? "";
+        if (i === 0 && res.winner) {
+          lockedCompareLang = res.winner;
+        }
+        chunks.push({ offset: plan.start, segments: res.segments });
+        const lastText = res.segments.at(-1)?.text?.trim() ?? "";
         if (lastText) previousSentence = lastText;
         setProgress(Math.round(12 + ((i + 1) / chunkPlans.length) * 53));
       }
@@ -292,7 +530,6 @@ export default function UploadPage() {
       const dropLog: DroppedSegmentLog[] = [];
       let merged = mergeChunkSegments(chunks, 3.0, dropLog);
 
-      // Coverage guarantee layer: detect missed speech regions or abnormal WPS and re-transcribe up to 2 times.
       if (speechRegions.length > 0) {
         setStep("Verifying speech coverage & quality");
         setProgress(70);
@@ -303,7 +540,7 @@ export default function UploadPage() {
           const target = retryTargets[t];
           const winStart = Math.max(0, target.start - 0.5);
           const winEnd = Math.min(audioDuration, target.end + 0.5);
-          const contextSeg = merged.findLast((s) => s.end <= winStart + 0.5);
+          const contextSeg = [...merged].reverse().find((s) => s.end <= winStart + 0.5);
 
           for (let attempt = 1; attempt <= 2; attempt++) {
             setStep(`Re-checking uncertain region ${t + 1}/${retryTargets.length} (attempt ${attempt}/2)`);
@@ -317,11 +554,12 @@ export default function UploadPage() {
                   previousText: contextSeg?.text,
                   temperature: 0.2,
                   model: attempt === 2 ? "whisper-large-v3-turbo" : undefined,
+                  languageOverride: lockedCompareLang,
                 }
               );
               const nextMerged = applyRecoverySegments(
                 merged,
-                recovered,
+                recovered.segments,
                 { start: target.start, end: target.end },
                 target.segmentId
               );
@@ -339,7 +577,7 @@ export default function UploadPage() {
         merged = annotateCoverageIssues(merged, coverage);
         const reviewCount = merged.filter((s) => s.needsReview).length;
         setCoverageSummary(
-          `Speech coverage ${Math.round(coverage.coverageRatio * 100)}%${reviewCount ? ` • ${reviewCount} need review` : ""}`
+          `Coverage ${Math.round(coverage.coverageRatio * 100)}%${reviewCount ? ` • ${reviewCount} review` : ""}`
         );
       }
 
@@ -353,6 +591,8 @@ export default function UploadPage() {
           body: JSON.stringify({
             segments: merged,
             outputScript,
+            inputLanguage,
+            suggestEmojis,
             glossary: glossary
               .split(/[;,]/)
               .map((item) => item.trim())
@@ -369,6 +609,7 @@ export default function UploadPage() {
       }
 
       setCaptions(merged);
+      setSelectedId(merged[0]?.id ?? null);
       setHistory([merged]);
       setUndoIndex(0);
       setProgress(100);
@@ -380,27 +621,68 @@ export default function UploadPage() {
     }
   };
 
-  const exportMp4 = async () => {
-    if (!file || !captions.length) return;
-    if (file.type.startsWith("audio/")) {
-      setError("MP4 caption burn-in requires a video file. Use SRT, VTT, ASS, or TXT for audio files.");
+  const triggerBlobDownload = (blob: Blob, filename: string) => {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportVideo = async (transparentOnly = false) => {
+    if (!captions.length) return;
+    if (!transparentOnly && (!file || file.type.startsWith("audio/"))) {
+      setError("Video export requires a video file. Use Transparent Captions or SRT/VTT/ASS for audio.");
       return;
     }
-    if (file.size > 500 * 1024 * 1024) {
-      setError("This file is over 500 MB. MP4 export may exceed browser memory; use SRT, VTT, or TXT instead.");
+    if (file && file.size > 500 * 1024 * 1024) {
+      setError("File exceeds 500 MB browser limit; use SRT, VTT, or ASS.");
       return;
     }
 
     setProcessing(true);
     setError("");
-    setStep("Preparing fonts and burning captions into MP4");
+    setVerification(null);
+
+    const targetHeight =
+      exportResolution === "1080p" ? 1080 : exportResolution === "720p" ? 720 : undefined;
 
     try {
+      if (transparentOnly || activeTemplate.exportsViaCanvas) {
+        setStep(
+          transparentOnly
+            ? "Rendering transparent captions overlay..."
+            : "Rendering canvas-animated captions..."
+        );
+        const out = await exportViaCanvasRecorder({
+          sourceFile: file,
+          captions,
+          template: activeTemplate,
+          style: effectiveStyle,
+          transparentOnly,
+          targetHeight,
+          durationSeconds: duration || undefined,
+          onProgress: (p) => setProgress(p),
+        });
+        triggerBlobDownload(
+          out.blob,
+          transparentOnly ? `captionforge-overlay.${out.extension}` : `captionforge.${out.extension}`
+        );
+        if (!transparentOnly && file) {
+          const check = await verifyExportedFrames(file, out.blob, captions);
+          if (check) setVerification(check);
+        }
+        setStep(transparentOnly ? "Transparent overlay exported" : "Canvas video export complete");
+        return;
+      }
+
+      setStep("Preparing fonts and burning ASS captions into MP4");
       const ffmpeg = await loadFfmpeg();
       const fetchFile = fetchFileRef.current;
-      if (!fetchFile) throw new Error("The video file reader is unavailable.");
+      if (!fetchFile || !file) throw new Error("The video file reader is unavailable.");
 
-      const assContent = toAss(captions, effectiveStyle);
+      const assContent = renderTemplateToAss(captions, activeTemplate, effectiveStyle);
       if (!assContent.includes("Dialogue:")) {
         throw new Error("No non-empty captions available to burn into MP4.");
       }
@@ -415,45 +697,71 @@ export default function UploadPage() {
       await ffmpeg.writeFile("source", await fetchFile(file));
       await ffmpeg.writeFile("captions.ass", assContent);
 
-      await execFfmpeg(
-        ffmpeg,
-        [
-          "-i",
-          "source",
-          "-vf",
-          "subtitles=captions.ass:fontsdir=/fonts",
-          "-c:v",
-          "libx264",
-          "-pix_fmt",
-          "yuv420p",
-          "-preset",
-          "ultrafast",
-          "-crf",
-          "23",
-          "-c:a",
-          "aac",
-          "-b:a",
-          "128k",
-          "-movflags",
-          "+faststart",
-          "captionforge.mp4",
-        ],
-        "MP4 caption burn-in failed"
-      );
+      const scaleExpr = targetHeight
+        ? `scale=-2:'min(ih,${targetHeight})'`
+        : "scale=trunc(iw/2)*2:trunc(ih/2)*2";
 
-      const data = (await ffmpeg.readFile("captionforge.mp4")) as Uint8Array;
-      if (!data.byteLength) {
-        throw new Error("FFmpeg produced an empty MP4 file.");
+      try {
+        await execFfmpeg(
+          ffmpeg,
+          [
+            "-i",
+            "source",
+            "-vsync",
+            "cfr",
+            "-vf",
+            `${scaleExpr},format=yuv420p,subtitles=captions.ass:fontsdir=/fonts,format=yuv420p`,
+            "-c:v",
+            "libx264",
+            "-preset",
+            "superfast",
+            "-crf",
+            "20",
+            "-g",
+            "30",
+            "-keyint_min",
+            "30",
+            "-profile:v",
+            "high",
+            "-level",
+            "4.1",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "128k",
+            "-movflags",
+            "+faststart",
+            "captionforge.mp4",
+          ],
+          "MP4 caption burn-in failed"
+        );
+
+        const data = (await ffmpeg.readFile("captionforge.mp4")) as Uint8Array;
+        if (!data.byteLength) throw new Error("FFmpeg produced an empty MP4 file.");
+        const mp4Blob = new Blob([new Uint8Array(data)], { type: "video/mp4" });
+        triggerBlobDownload(mp4Blob, "captionforge.mp4");
+        const check = await verifyExportedFrames(file, mp4Blob, captions);
+        if (check) setVerification(check);
+        setStep("MP4 export verified & complete");
+      } catch (ffmpegErr) {
+        console.warn("[CaptionForge] FFmpeg MP4 burn-in failed, using Canvas + MediaRecorder fallback", ffmpegErr);
+        setStep("Falling back to Canvas renderer...");
+        const out = await exportViaCanvasRecorder({
+          sourceFile: file,
+          captions,
+          template: activeTemplate,
+          style: effectiveStyle,
+          targetHeight,
+          durationSeconds: duration || undefined,
+          onProgress: (p) => setProgress(p),
+        });
+        triggerBlobDownload(out.blob, `captionforge.${out.extension}`);
+        const check = await verifyExportedFrames(file, out.blob, captions);
+        if (check) setVerification(check);
+        setStep("Fallback canvas export complete");
       }
-      const url = URL.createObjectURL(new Blob([new Uint8Array(data)], { type: "video/mp4" }));
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = "captionforge.mp4";
-      anchor.click();
-      URL.revokeObjectURL(url);
-      setStep("MP4 export complete");
     } catch (caught) {
-      setError(getErrorMessage(caught, "MP4 export failed"));
+      setError(getErrorMessage(caught, "Video export failed"));
     } finally {
       setProcessing(false);
     }
@@ -467,13 +775,8 @@ export default function UploadPage() {
           ? toVtt(captions)
           : kind === "txt"
             ? toTxt(captions)
-            : toAss(captions, effectiveStyle);
-    const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `captionforge.${kind}`;
-    anchor.click();
-    URL.revokeObjectURL(url);
+            : renderTemplateToAss(captions, activeTemplate, effectiveStyle);
+    triggerBlobDownload(new Blob([content], { type: "text/plain;charset=utf-8" }), `captionforge.${kind}`);
   };
 
   const searchReplace = () => {
@@ -486,341 +789,389 @@ export default function UploadPage() {
     pushHistory(next);
   };
 
-  const seekToCaption = (time: number) => {
-    setSeekRequest((prev) => ({ time, seq: (prev?.seq ?? 0) + 1 }));
-  };
-
   return (
-    <main className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b bg-white/80 px-5 py-3 backdrop-blur dark:border-slate-800 dark:bg-zinc-950/80">
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between">
-          <Link href="/" className="font-bold">
-            <span className="text-violet-600">Caption</span>Forge
-          </Link>
-          <div className="flex items-center gap-2">
+    <main className="flex min-h-screen flex-col bg-slate-50 dark:bg-[#090d14]">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur dark:border-slate-800 dark:bg-[#0e131d]/95">
+        <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link href="/" className="text-base font-black tracking-tight">
+              <span className="text-emerald-500">Caption</span>Forge
+            </Link>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold hover:border-emerald-500 dark:border-slate-700"
+            >
+              <FileAudio size={14} className="text-emerald-500" />
+              <span className="max-w-[170px] truncate">{file?.name ?? "Choose video / audio"}</span>
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="video/*,audio/*"
+              className="hidden"
+              onChange={(event) => {
+                setFile(event.target.files?.[0] ?? null);
+                setSeekRequest(null);
+                setPcmSamples(undefined);
+                setVerification(null);
+              }}
+            />
             {coverageSummary && (
-              <span className="hidden rounded-full border px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 sm:inline-block">
+              <span className="hidden rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 md:inline-block">
                 {coverageSummary}
               </span>
             )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
             <ThemeToggle />
-            <button
-              onClick={() => download("srt")}
-              disabled={!captions.length}
-              className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
+            <select
+              aria-label="Export resolution"
+              value={exportResolution}
+              onChange={(e) => setExportResolution(e.target.value as ExportResolution)}
+              className="rounded-lg border border-slate-200 bg-transparent px-2 py-1 text-xs font-semibold dark:border-slate-700"
             >
-              Export SRT
+              <option value="original">Original Res</option>
+              <option value="1080p">1080p</option>
+              <option value="720p">720p</option>
+            </select>
+            <button type="button" onClick={() => download("srt")} disabled={!captions.length} className="export-button disabled:opacity-40">
+              SRT
+            </button>
+            <button type="button" onClick={() => download("vtt")} disabled={!captions.length} className="export-button disabled:opacity-40">
+              VTT
+            </button>
+            <button type="button" onClick={() => download("ass")} disabled={!captions.length} className="export-button disabled:opacity-40">
+              ASS
+            </button>
+            <button type="button" onClick={() => download("txt")} disabled={!captions.length} className="export-button disabled:opacity-40">
+              TXT
+            </button>
+            <button
+              type="button"
+              onClick={() => exportVideo(true)}
+              disabled={!captions.length || processing}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold hover:border-emerald-500 disabled:opacity-40 dark:border-slate-700"
+              title="Export transparent WebM captions overlay"
+            >
+              <Film size={13} /> Alpha Overlay
+            </button>
+            <button
+              type="button"
+              onClick={() => exportVideo(false)}
+              disabled={!captions.length || processing}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-40"
+            >
+              <Download size={14} /> Export MP4
             </button>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1500px] gap-5 px-5 py-5 xl:grid-cols-[300px_1fr]">
-        <aside className="panel h-fit p-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">Source</h2>
-          <button
-            onClick={() => fileRef.current?.click()}
-            className="mt-3 flex w-full items-center gap-3 rounded-xl border p-3 text-left"
-          >
-            <FileAudio size={20} />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold">
-                {file?.name ?? "Choose file"}
-              </span>
-              <span className="text-xs text-slate-500">
-                {file ? `${(file.size / 1024 / 1024).toFixed(1)} MB` : "Video or audio"}
-              </span>
-            </span>
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="video/*,audio/*"
-            className="hidden"
-            onChange={(event) => {
-              setFile(event.target.files?.[0] ?? null);
-              setSeekRequest(null);
-            }}
-          />
-
-          <label className="mt-5 block text-xs font-bold">
-            INPUT LANGUAGE
-            <select
-              value={inputLanguage}
-              onChange={(event) => setInputLanguage(event.target.value as InputLanguage)}
-              className="mt-2 w-full rounded-lg border bg-transparent p-2"
-            >
-              <option value="hinglish">Hinglish (Roman)</option>
-              <option value="roman-urdu">Roman Urdu</option>
-              <option value="urdu">Urdu</option>
-              <option value="hindi">Hindi</option>
-              <option value="punjabi">Punjabi</option>
-              <option value="english">English</option>
-            </select>
-          </label>
-
-          <label className="mt-4 block text-xs font-bold">
-            OUTPUT SCRIPT
-            <select
-              value={outputScript}
-              onChange={(event) => setOutputScript(event.target.value as OutputScript)}
-              className="mt-2 w-full rounded-lg border bg-transparent p-2"
-            >
-              <option value="roman">Roman (Hinglish / Urdu)</option>
-              <option value="devanagari">Devanagari</option>
-              <option value="urdu">Urdu script</option>
-              <option value="english">English translation</option>
-            </select>
-          </label>
-
-          <label className="mt-4 block text-xs font-bold">
-            GLOSSARY
-            <textarea
-              value={glossary}
-              onChange={(event) => setGlossary(event.target.value)}
-              placeholder="Names, brands, slang..."
-              className="mt-2 h-20 w-full resize-none rounded-lg border bg-transparent p-2 text-sm"
-            />
-          </label>
-
-          <div className="mt-4 rounded-xl border p-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Caption Style (WYSIWYG)
-            </p>
-            <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
-              <label>
-                Position
+      <div className="mx-auto grid w-full max-w-[1680px] flex-1 gap-3 p-3 lg:grid-cols-[minmax(360px,1.15fr)_minmax(340px,1fr)_325px]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="panel space-y-2 p-3 text-xs">
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="min-w-[130px] flex-1">
+                <span className="text-[10px] font-bold uppercase text-slate-500">Language</span>
                 <select
-                  value={captionStyle.position}
-                  onChange={(e) =>
-                    setCaptionStyle((s) => ({
-                      ...s,
-                      position: e.target.value as CaptionStyle["position"],
-                    }))
-                  }
-                  className="mt-1 w-full rounded border bg-transparent p-1.5"
+                  value={inputLanguage}
+                  onChange={(event) => setInputLanguage(event.target.value as InputLanguage)}
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-1.5 dark:border-slate-700"
                 >
-                  <option value="bottom">Bottom</option>
-                  <option value="middle">Middle</option>
-                  <option value="top">Top</option>
+                  <option value="roman-urdu">Roman Urdu</option>
+                  <option value="hinglish">Hinglish (Roman)</option>
+                  <option value="urdu">Urdu</option>
+                  <option value="hindi">Hindi</option>
+                  <option value="punjabi">Punjabi</option>
+                  <option value="english">English</option>
                 </select>
               </label>
-              <label>
-                Size (1080p)
+
+              <label className="min-w-[130px] flex-1">
+                <span className="text-[10px] font-bold uppercase text-slate-500">Output Script</span>
                 <select
-                  value={captionStyle.fontSize}
-                  onChange={(e) =>
-                    setCaptionStyle((s) => ({ ...s, fontSize: Number(e.target.value) }))
-                  }
-                  className="mt-1 w-full rounded border bg-transparent p-1.5"
+                  value={outputScript}
+                  onChange={(event) => setOutputScript(event.target.value as OutputScript)}
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-1.5 dark:border-slate-700"
                 >
-                  <option value={36}>Small (36px)</option>
-                  <option value={48}>Medium (48px)</option>
-                  <option value={60}>Large (60px)</option>
+                  <option value="roman-urdu">Roman Urdu</option>
+                  <option value="roman">Hinglish (Roman)</option>
+                  <option value="urdu">Urdu script (Nastaliq)</option>
+                  <option value="devanagari">Devanagari</option>
+                  <option value="english">English translation</option>
                 </select>
               </label>
-              <label className="flex items-center justify-between gap-2 pt-1">
-                <span>Text color</span>
+
+              <label className="min-w-[140px] flex-[1.2]">
+                <span className="text-[10px] font-bold uppercase text-slate-500">Glossary</span>
                 <input
-                  type="color"
-                  value={captionStyle.color}
-                  onChange={(e) => setCaptionStyle((s) => ({ ...s, color: e.target.value }))}
-                  className="h-6 w-8 cursor-pointer rounded border bg-transparent"
+                  value={glossary}
+                  onChange={(event) => setGlossary(event.target.value)}
+                  placeholder="Names, brands..."
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent px-2 py-1.5 dark:border-slate-700"
                 />
               </label>
-              <label className="flex items-center justify-between gap-2 pt-1">
-                <span>Box bg</span>
+
+              <button
+                type="button"
+                onClick={runPipeline}
+                disabled={processing || !file}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-2 font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+              >
+                {processing ? <LoaderCircle className="animate-spin" size={14} /> : <Sparkles size={14} />}
+                {processing ? `${progress}%` : "Generate"}
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-600 dark:text-slate-300">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={captionStyle.background}
-                  onChange={(e) => setCaptionStyle((s) => ({ ...s, background: e.target.checked }))}
+                  checked={autoCompare}
+                  onChange={(e) => setAutoCompare(e.target.checked)}
+                  className="accent-emerald-500"
                 />
+                <span>Auto-compare ur/hi</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={suggestEmojis}
+                  onChange={(e) => setSuggestEmojis(e.target.checked)}
+                  className="accent-emerald-500"
+                />
+                <span>LLM emoji accents</span>
               </label>
             </div>
           </div>
 
-          <button
-            onClick={runPipeline}
-            disabled={processing || !file}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
-          >
-            {processing ? (
-              <LoaderCircle className="animate-spin" size={18} />
-            ) : (
-              <SkipBack size={18} />
-            )}{" "}
-            {processing ? "Processing" : "Generate captions"}
-          </button>
-
           {processing && (
-            <div className="mt-4">
-              <div className="mb-2 flex justify-between text-xs">
+            <div className="panel px-3 py-2">
+              <div className="mb-1 flex justify-between text-[11px] font-medium">
                 <span>{step}</span>
                 <span>{progress}%</span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-slate-200">
-                <div
-                  className="h-full bg-violet-600 transition-all"
-                  style={{ width: `${progress}%` }}
-                />
+              <div className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                <div className="h-full bg-emerald-500 transition-all" style={{ width: `${progress}%` }} />
               </div>
             </div>
           )}
 
           {error && (
             <button
+              type="button"
               onClick={runPipeline}
-              className="mt-4 w-full rounded-lg border border-red-300 p-3 text-left text-sm text-red-600"
+              className="w-full rounded-xl border border-red-400/60 bg-red-500/10 p-3 text-left text-xs text-red-600 dark:text-red-300"
             >
-              {error}
-              <span className="mt-1 block font-bold">Retry</span>
+              {error} <span className="ml-2 font-bold underline">Retry</span>
             </button>
           )}
-        </aside>
 
-        <section className="grid min-h-[680px] gap-5 lg:grid-cols-[minmax(320px,.75fr)_1fr]">
-          <div className="panel h-fit overflow-hidden p-3">
-            <CaptionVideoPlayer
-              key={file ? `${file.name}-${file.size}-${file.lastModified}` : "empty"}
-              file={file}
-              captions={captions}
-              captionStyle={effectiveStyle}
-              seekRequest={seekRequest}
-            />
-          </div>
+          {verification && (
+            <div className="panel flex items-center justify-between gap-3 p-3 text-xs">
+              <div>
+                <p className="inline-flex items-center gap-1.5 font-bold text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle2 size={14} /> Export Verification ({verification.diffPercent}% frame delta)
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  {verification.verified ? "Captions confirmed visible in exported video." : "Minimal visual difference detected."}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <img src={verification.beforeUrl} alt="Before captions" className="h-12 w-20 rounded border object-cover" />
+                <img src={verification.afterUrl} alt="After captions" className="h-12 w-20 rounded border border-emerald-500 object-cover" />
+              </div>
+            </div>
+          )}
 
-          <div className="panel flex min-h-[600px] flex-col p-4">
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <button onClick={undo} aria-label="Undo" className="rounded-lg border p-2">
-                <RotateCcw size={16} />
-              </button>
-              <button onClick={redo} aria-label="Redo" className="rounded-lg border p-2">
-                <RotateCcw className="rotate-180" size={16} />
-              </button>
-              <div className="ml-auto flex gap-2">
-                <input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search"
-                  className="w-28 rounded-lg border bg-transparent px-2 py-1 text-sm"
-                />
-                <input
-                  value={replace}
-                  onChange={(e) => setReplace(e.target.value)}
-                  placeholder="Replace"
-                  className="w-28 rounded-lg border bg-transparent px-2 py-1 text-sm"
-                />
-                <button
-                  onClick={searchReplace}
-                  className="rounded-lg border p-2"
-                  aria-label="Search and replace"
-                >
-                  <Search size={16} />
+          <div className="panel flex min-h-[320px] flex-1 flex-col p-3">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-bold">Captions</h2>
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  {captions.length}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button type="button" onClick={undo} aria-label="Undo" className="rounded-lg border border-slate-200 p-1.5 dark:border-slate-700">
+                  <RotateCcw size={14} />
+                </button>
+                <button type="button" onClick={redo} aria-label="Redo" className="rounded-lg border border-slate-200 p-1.5 dark:border-slate-700">
+                  <RotateCcw className="rotate-180" size={14} />
+                </button>
+                <button type="button" onClick={() => setShowSearch((s) => !s)} aria-label="Toggle search" className="rounded-lg border border-slate-200 p-1.5 dark:border-slate-700">
+                  <Search size={14} />
                 </button>
               </div>
             </div>
 
-            <div className="flex-1 space-y-2 overflow-y-auto pr-1">
-              {captions.map((caption) => {
-                const isLowConfidence =
-                  typeof caption.confidence === "number" && caption.confidence < 0.55;
-                const needsAttention = Boolean(caption.needsReview || isLowConfidence);
-                return (
-                  <div
-                    key={caption.id}
-                    onClick={() => seekToCaption(caption.start)}
-                    className={`caption-row cursor-pointer rounded-xl border p-2 ${
-                      needsAttention
-                        ? "border-amber-400 bg-amber-50/60 dark:border-amber-500/60 dark:bg-amber-950/20"
-                        : ""
-                    }`}
-                  >
-                    <div className="grid grid-cols-[74px_1fr_32px] items-start gap-2">
-                      <input
-                        value={caption.start.toFixed(2)}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) =>
-                          updateCaption(caption.id, { start: Number(e.target.value) })
-                        }
-                        className="w-full rounded bg-transparent px-1 text-xs"
-                      />
-                      <textarea
-                        value={caption.text}
-                        dir={outputScript === "urdu" ? "rtl" : "ltr"}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          seekToCaption(caption.start);
-                        }}
-                        onChange={(e) =>
-                          updateCaption(caption.id, {
-                            text: e.target.value,
-                            needsReview: false,
-                          })
-                        }
-                        className="min-h-[42px] resize-none rounded bg-transparent px-2 py-1 text-sm"
-                      />
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          const next = captions.filter((item) => item.id !== caption.id);
-                          setCaptions(next);
-                          pushHistory(next);
-                        }}
-                        className="p-2 text-slate-400 hover:text-red-500"
-                        aria-label="Delete caption"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                    {(needsAttention || typeof caption.confidence === "number") && (
-                      <div className="mt-1 flex flex-wrap items-center gap-2 px-1 text-[11px] text-slate-500">
-                        {typeof caption.confidence === "number" && (
-                          <span
-                            className={
-                              isLowConfidence ? "font-semibold text-amber-700 dark:text-amber-400" : ""
-                            }
-                          >
-                            Conf {Math.round(caption.confidence * 100)}%
-                          </span>
-                        )}
-                        {caption.needsReview && (
-                          <span
-                            title={caption.reviewReason}
-                            className="inline-flex items-center gap-1 rounded-full bg-amber-200/80 px-2 py-0.5 font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-300"
-                          >
-                            <AlertTriangle size={11} /> Needs review
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            {showSearch && (
+              <div className="mb-2.5 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 p-2 text-xs dark:border-slate-800">
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Find word..." className="min-w-[100px] flex-1 rounded border border-slate-200 bg-transparent px-2 py-1 dark:border-slate-700" />
+                <input value={replace} onChange={(e) => setReplace(e.target.value)} placeholder="Replace with..." className="min-w-[100px] flex-1 rounded border border-slate-200 bg-transparent px-2 py-1 dark:border-slate-700" />
+                <button type="button" onClick={searchReplace} className="rounded bg-emerald-500 px-2.5 py-1 font-bold text-slate-950">
+                  Replace all
+                </button>
+              </div>
+            )}
 
-            <div className="mt-3 flex flex-wrap gap-2 border-t pt-3">
-              <button onClick={() => download("srt")} disabled={!captions.length} className="export-button disabled:opacity-40">
-                SRT
-              </button>
-              <button onClick={() => download("vtt")} disabled={!captions.length} className="export-button disabled:opacity-40">
-                VTT
-              </button>
-              <button onClick={() => download("txt")} disabled={!captions.length} className="export-button disabled:opacity-40">
-                TXT
-              </button>
-              <button onClick={() => download("ass")} disabled={!captions.length} className="export-button disabled:opacity-40">
-                ASS
-              </button>
-              <button
-                onClick={exportMp4}
-                disabled={!captions.length || processing}
-                className="export-button bg-violet-600 text-white disabled:opacity-40"
-              >
-                MP4 + captions
-              </button>
+            <div className="max-h-[420px] flex-1 space-y-1.5 overflow-y-auto pr-1">
+              {captions.length === 0 ? (
+                <div className="grid h-48 place-items-center text-center text-xs text-slate-400">
+                  Upload a video or audio file and click <strong>Generate</strong> to edit captions here.
+                </div>
+              ) : (
+                captions.map((caption, index) => {
+                  const isActive = currentTime >= caption.start && currentTime <= caption.end;
+                  const isSelected = selectedId === caption.id;
+                  const isLowConfidence =
+                    typeof caption.confidence === "number" && caption.confidence < 0.55;
+                  const needsAttention = Boolean(caption.needsReview || isLowConfidence);
+
+                  return (
+                    <div
+                      key={caption.id}
+                      onClick={() => {
+                        setSelectedId(caption.id);
+                        seekToTime(caption.start);
+                      }}
+                      className={`caption-row cursor-pointer rounded-xl border p-2 transition-colors ${
+                        isActive || isSelected
+                          ? "border-emerald-500 bg-emerald-500/10"
+                          : needsAttention
+                            ? "border-amber-400 bg-amber-50/50 dark:border-amber-500/60 dark:bg-amber-950/20"
+                            : "border-slate-200 dark:border-slate-800"
+                      }`}
+                    >
+                      <div className="flex items-start gap-2">
+                        <span
+                          className={`mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold ${
+                            isActive || isSelected
+                              ? "bg-emerald-500 text-slate-950"
+                              : "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                          }`}
+                        >
+                          {index + 1}
+                        </span>
+
+                        <div className="min-w-0 flex-1">
+                          <textarea
+                            value={caption.text}
+                            rows={1}
+                            dir={outputScript === "urdu" ? "rtl" : "ltr"}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedId(caption.id);
+                              seekToTime(caption.start);
+                            }}
+                            onChange={(e) =>
+                              updateCaption(caption.id, { text: e.target.value, needsReview: false })
+                            }
+                            className="w-full resize-none rounded bg-transparent px-1 py-0.5 text-sm font-medium focus:outline-none"
+                          />
+
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
+                            <input
+                              type="number"
+                              step="0.1"
+                              value={caption.start.toFixed(2)}
+                              onClick={(e) => e.stopPropagation()}
+                              onChange={(e) =>
+                                updateCaption(caption.id, { start: Math.max(0, Number(e.target.value)) })
+                              }
+                              className="w-14 rounded border border-slate-200 bg-transparent px-1 py-0.5 font-mono dark:border-slate-800"
+                            />
+                            <span>→</span>
+                            <input
+                              type="number"
+                              step="0.1"
+                              value={caption.end.toFixed(2)}
+                              onClick={(e) => e.stopPropagation()}
+                              onChange={(e) =>
+                                updateCaption(caption.id, {
+                                  end: Math.max(caption.start + 0.1, Number(e.target.value)),
+                                })
+                              }
+                              className="w-14 rounded border border-slate-200 bg-transparent px-1 py-0.5 font-mono dark:border-slate-800"
+                            />
+                            {typeof caption.confidence === "number" && (
+                              <span className={isLowConfidence ? "font-bold text-amber-600 dark:text-amber-400" : ""}>
+                                {Math.round(caption.confidence * 100)}%
+                              </span>
+                            )}
+                            {caption.needsReview && (
+                              <span title={caption.reviewReason} className="inline-flex items-center gap-1 rounded-full bg-amber-200/80 px-1.5 py-0.5 font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-300">
+                                <AlertTriangle size={10} /> Review
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-0.5">
+                          <button type="button" title="Split line" onClick={(e) => { e.stopPropagation(); handleSplitById(caption.id); }} className="rounded p-1 text-slate-400 hover:text-emerald-500" aria-label="Split caption">
+                            <Scissors size={13} />
+                          </button>
+                          <button type="button" title="Merge with next" onClick={(e) => { e.stopPropagation(); handleMergeWithNext(caption.id); }} className="rounded p-1 text-slate-400 hover:text-emerald-500" aria-label="Merge caption">
+                            <Merge size={13} />
+                          </button>
+                          <button type="button" title="Delete line" onClick={(e) => { e.stopPropagation(); const next = captions.filter((item) => item.id !== caption.id); setCaptions(next); pushHistory(next); }} className="rounded p-1 text-slate-400 hover:text-red-500" aria-label="Delete caption">
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
-        </section>
+
+          <CaptionTimeline
+            captions={captions}
+            currentTime={currentTime}
+            duration={duration}
+            selectedId={selectedId}
+            pcmSamples={pcmSamples}
+            onSeek={seekToTime}
+            onSelectCaption={setSelectedId}
+            onAddSegment={handleAddLine}
+            onSplitSelected={() => selectedId && handleSplitById(selectedId)}
+            onMergeSelected={() => selectedId && handleMergeWithNext(selectedId)}
+          />
+        </div>
+
+        <div className="panel flex min-h-[480px] flex-col p-3">
+          <CaptionVideoPlayer
+            key={file ? `${file.name}-${file.size}-${file.lastModified}` : "empty"}
+            file={file}
+            captions={captions}
+            template={activeTemplate}
+            captionStyle={effectiveStyle}
+            seekRequest={seekRequest}
+            onTimeUpdate={handlePlayerTime}
+            onReplaceFile={() => fileRef.current?.click()}
+          />
+        </div>
+
+        <CaptionDesignPanel
+          activeTemplate={activeTemplate}
+          customTemplates={customTemplates}
+          favoriteIds={favoriteIds}
+          featuredIds={featuredIds}
+          style={captionStyle}
+          sampleText={captions[0]?.text ?? "meri web kafi had tak ban chuki hai"}
+          onSelectTemplate={handleSelectTemplate}
+          onResetToTemplate={() => setCaptionStyle(templateToCaptionStyle(activeTemplate))}
+          onSaveCustomTemplate={handleSaveCustomTemplate}
+          onDuplicateTemplate={handleDuplicateTemplate}
+          onDeleteCustomTemplate={handleDeleteCustomTemplate}
+          onToggleFavorite={toggleFavorite}
+          onToggleFeatured={toggleFeatured}
+          onChange={setCaptionStyle}
+        />
       </div>
     </main>
   );
@@ -850,8 +1201,7 @@ async function decodeFlacSamples(
       sampleRate: buffer.sampleRate,
       duration: buffer.duration,
     };
-  } catch (err) {
-    console.warn("[CaptionForge] AudioContext decodeAudioData failed, using metadata duration fallback", err);
+  } catch {
     return null;
   } finally {
     await ctx.close().catch(() => undefined);

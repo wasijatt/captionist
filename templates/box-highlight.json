@@ -1,0 +1,40 @@
+{
+  "fontFamily": "Poppins",
+  "fontWeight": 700,
+  "fontSize": 48,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#7C3AED",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#000000"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0.72,
+  "outlineWidth": 3,
+  "shadow": 2,
+  "boxPadding": 10,
+  "boxRadius": 8,
+  "position": {
+    "x": 50,
+    "y": 80,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 4,
+  "uppercase": false,
+  "animation": {
+    "type": "box-highlight",
+    "speed": 1,
+    "intensity": 1,
+    "fallback": "canvas"
+  },
+  "rtl": false,
+  "urduFriendly": true,
+  "exportsViaCanvas": true,
+  "featured": false,
+  "italic": false,
+  "letterSpacing": 0,
+  "id": "box-highlight",
+  "name": "Box Highlight",
+  "category": "Creator"
+}

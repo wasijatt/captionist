@@ -1,0 +1,40 @@
+{
+  "fontFamily": "Bebas Neue",
+  "fontWeight": 700,
+  "fontSize": 66,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#22D3EE",
+    "outline": "#0F172A",
+    "shadow": "#000000",
+    "background": "#000000"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0.72,
+  "outlineWidth": 5,
+  "shadow": 0,
+  "boxPadding": 10,
+  "boxRadius": 8,
+  "position": {
+    "x": 50,
+    "y": 80,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 4,
+  "uppercase": true,
+  "animation": {
+    "type": "word-highlight",
+    "speed": 1,
+    "intensity": 1,
+    "fallback": "ass"
+  },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": false,
+  "featured": false,
+  "italic": false,
+  "letterSpacing": 0,
+  "id": "outline-only",
+  "name": "Outline Only",
+  "category": "Bold"
+}

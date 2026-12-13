@@ -1,0 +1,40 @@
+{
+  "fontFamily": "Bebas Neue",
+  "fontWeight": 700,
+  "fontSize": 64,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#FACC15",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#000000"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0.72,
+  "outlineWidth": 4,
+  "shadow": 2,
+  "boxPadding": 10,
+  "boxRadius": 8,
+  "position": {
+    "x": 50,
+    "y": 80,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 3,
+  "uppercase": true,
+  "animation": {
+    "type": "word-highlight",
+    "speed": 1,
+    "intensity": 1,
+    "fallback": "ass"
+  },
+  "rtl": false,
+  "urduFriendly": true,
+  "exportsViaCanvas": false,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 0,
+  "id": "bold-highlight",
+  "name": "Bold Highlight",
+  "category": "Bold"
+}

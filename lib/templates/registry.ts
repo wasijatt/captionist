@@ -1,0 +1,123 @@
+import { captionTemplateSchema, type CaptionTemplate } from "./schema";
+
+import boldHighlight from "../../templates/bold-highlight.json";
+import bounce from "../../templates/bounce.json";
+import boxHighlight from "../../templates/box-highlight.json";
+import cinematic from "../../templates/cinematic.json";
+import classicSubtitle from "../../templates/classic-subtitle.json";
+import comicMeme from "../../templates/comic-meme.json";
+import dualColor from "../../templates/dual-color.json";
+import emojiAccent from "../../templates/emoji-accent.json";
+import gradientPop from "../../templates/gradient-pop.json";
+import karaokeFill from "../../templates/karaoke-fill.json";
+import minimalClean from "../../templates/minimal-clean.json";
+import neonGlow from "../../templates/neon-glow.json";
+import newsTicker from "../../templates/news-ticker.json";
+import outlineOnly from "../../templates/outline-only.json";
+import popWord from "../../templates/pop-word.json";
+import shakeEmphasis from "../../templates/shake-emphasis.json";
+import slideUp from "../../templates/slide-up.json";
+import socialStory from "../../templates/social-story.json";
+import typewriter from "../../templates/typewriter.json";
+import underlineSweep from "../../templates/underline-sweep.json";
+import urduGoldHighlight from "../../templates/urdu-gold-highlight.json";
+import urduNastaliqClassic from "../../templates/urdu-nastaliq-classic.json";
+
+const RAW_TEMPLATES: unknown[] = [
+  boldHighlight,
+  popWord,
+  karaokeFill,
+  boxHighlight,
+  minimalClean,
+  cinematic,
+  neonGlow,
+  gradientPop,
+  typewriter,
+  slideUp,
+  bounce,
+  shakeEmphasis,
+  underlineSweep,
+  outlineOnly,
+  socialStory,
+  newsTicker,
+  comicMeme,
+  dualColor,
+  emojiAccent,
+  classicSubtitle,
+  urduNastaliqClassic,
+  urduGoldHighlight,
+];
+
+export const BUILTIN_TEMPLATES: CaptionTemplate[] = RAW_TEMPLATES.map((raw) =>
+  captionTemplateSchema.parse(raw)
+);
+
+export const DEFAULT_TEMPLATE_ID = "bold-highlight";
+
+export function getTemplateById(
+  id: string,
+  customTemplates: CaptionTemplate[] = []
+): CaptionTemplate {
+  return (
+    customTemplates.find((t) => t.id === id) ??
+    BUILTIN_TEMPLATES.find((t) => t.id === id) ??
+    BUILTIN_TEMPLATES[0]
+  );
+}
+
+const CUSTOM_KEY = "captionforge-custom-templates";
+const FAVORITES_KEY = "captionforge-favorite-templates";
+const FEATURED_KEY = "captionforge-featured-templates";
+
+export function loadCustomTemplates(): CaptionTemplate[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((item) => captionTemplateSchema.safeParse(item))
+      .filter((r): r is { success: true; data: CaptionTemplate } => r.success)
+      .map((r) => r.data);
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomTemplates(list: CaptionTemplate[]) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(CUSTOM_KEY, JSON.stringify(list));
+}
+
+export function loadFavoriteTemplateIds(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(FAVORITES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveFavoriteTemplateIds(ids: string[]) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(ids));
+}
+
+export function loadFeaturedOverrideIds(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(FEATURED_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveFeaturedOverrideIds(ids: string[]) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(FEATURED_KEY, JSON.stringify(ids));
+}

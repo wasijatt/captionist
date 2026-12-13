@@ -1,0 +1,40 @@
+{
+  "fontFamily": "Poppins",
+  "fontWeight": 700,
+  "fontSize": 62,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#4ADE80",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#000000"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0.72,
+  "outlineWidth": 3,
+  "shadow": 2,
+  "boxPadding": 10,
+  "boxRadius": 8,
+  "position": {
+    "x": 50,
+    "y": 80,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 1,
+  "uppercase": true,
+  "animation": {
+    "type": "pop-word",
+    "speed": 1,
+    "intensity": 1.3,
+    "fallback": "ass"
+  },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": false,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 0,
+  "id": "pop-word",
+  "name": "Pop Word",
+  "category": "Kinetic"
+}

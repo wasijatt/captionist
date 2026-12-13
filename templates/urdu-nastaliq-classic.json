@@ -1,0 +1,40 @@
+{
+  "fontFamily": "Noto Sans Arabic",
+  "fontWeight": 400,
+  "fontSize": 48,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#4ADE80",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#090D14"
+  },
+  "backgroundEnabled": true,
+  "backgroundOpacity": 0.75,
+  "outlineWidth": 1,
+  "shadow": 1,
+  "boxPadding": 10,
+  "boxRadius": 8,
+  "position": {
+    "x": 50,
+    "y": 82,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 6,
+  "uppercase": false,
+  "animation": {
+    "type": "fade",
+    "speed": 1,
+    "intensity": 1,
+    "fallback": "ass"
+  },
+  "rtl": true,
+  "urduFriendly": true,
+  "exportsViaCanvas": false,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 0,
+  "id": "urdu-nastaliq-classic",
+  "name": "Urdu Nastaliq Classic",
+  "category": "Urdu & Roman"
+}

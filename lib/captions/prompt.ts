@@ -1,8 +1,8 @@
 import type { InputLanguage } from "./types";
 
 export const WHISPER_LANGUAGE_MAP: Record<InputLanguage, string> = {
-  hinglish: "hi",
   "roman-urdu": "ur",
+  hinglish: "hi",
   urdu: "ur",
   hindi: "hi",
   punjabi: "pa",
@@ -19,10 +19,10 @@ export function buildTranscribePrompt(options: {
 }): string {
   const parts: string[] = [];
 
-  if (options.language === "hinglish") {
-    parts.push("Hinglish Roman script: yaar ye video bohot mast hai, aaj hum log naya topic cover karenge.");
-  } else if (options.language === "roman-urdu") {
-    parts.push("Roman Urdu: yeh video bohat zabardast hai, aaj hum nayi cheez seekh rahe hain.");
+  if (options.language === "roman-urdu") {
+    parts.push("Roman Urdu: meri web kafi had tak ban chuki hai magar ab is mein ye language nahi aa rahi, kya aap ne video check ki hai.");
+  } else if (options.language === "hinglish") {
+    parts.push("Hinglish Roman script: me kahan jaa raha hn, duniya ka sabse intelligent species, wo sun rays ko block karna chaah raha hai, yaar ye video bohot mast hai.");
   } else if (options.language === "urdu") {
     parts.push("Urdu speech with natural English terms.");
   } else if (options.language === "hindi") {

@@ -1,4 +1,10 @@
-import type { CaptionSegment, CaptionStyle } from "./types";
+import type { CaptionAlignment, CaptionPosition, CaptionSegment, CaptionStyle } from "./types";
+
+function sortSegmentsChronologically(segments: CaptionSegment[]): CaptionSegment[] {
+  return [...segments]
+    .filter((s) => s.text.trim().length > 0)
+    .sort((a, b) => (a.start !== b.start ? a.start - b.start : a.end - b.end));
+}
 
 export function formatTimestamp(seconds: number, separator = ",") {
   const totalMillis = Math.round(Math.max(0, seconds) * 1000);
@@ -11,7 +17,7 @@ export function formatTimestamp(seconds: number, separator = ",") {
 
 export function toSrt(segments: CaptionSegment[]) {
   return (
-    segments
+    sortSegmentsChronologically(segments)
       .map(
         (segment, index) =>
           `${index + 1}\n${formatTimestamp(segment.start)} --> ${formatTimestamp(Math.max(segment.start + 0.1, segment.end))}\n${segment.text}`
@@ -23,7 +29,7 @@ export function toSrt(segments: CaptionSegment[]) {
 export function toVtt(segments: CaptionSegment[]) {
   return (
     "WEBVTT\n\n" +
-    segments
+    sortSegmentsChronologically(segments)
       .map(
         (segment) =>
           `${formatTimestamp(segment.start, ".")} --> ${formatTimestamp(Math.max(segment.start + 0.1, segment.end), ".")}\n${segment.text}`
@@ -34,7 +40,9 @@ export function toVtt(segments: CaptionSegment[]) {
 }
 
 export function toTxt(segments: CaptionSegment[]) {
-  return segments.map((segment) => segment.text).join("\n");
+  return sortSegmentsChronologically(segments)
+    .map((segment) => segment.text)
+    .join("\n");
 }
 
 /**
@@ -56,11 +64,55 @@ export function toAssColor(color: string, alphaHex = "00"): string {
   return `&H${alphaHex.toUpperCase()}FFFFFF`;
 }
 
-function sanitizeAssText(text: string): string {
-  return text
-    .replace(/\{/g, "\\{")
-    .replace(/\}/g, "\\}")
-    .replace(/\r?\n/g, "\\N");
+function opacityToAssAlphaHex(opacity: number): string {
+  const clamped = Math.max(0, Math.min(1, opacity));
+  // ASS alpha is inverted: 00 = fully opaque, FF = fully transparent.
+  const assAlpha = Math.round((1 - clamped) * 255);
+  return assAlpha.toString(16).padStart(2, "0").toUpperCase();
+}
+
+function getAssAlignment(position: CaptionPosition, alignment: CaptionAlignment): number {
+  const col = alignment === "left" ? 1 : alignment === "right" ? 3 : 2;
+  if (position === "bottom") return col; // 1, 2, 3
+  if (position === "middle") return col + 3; // 4, 5, 6
+  return col + 6; // 7, 8, 9
+}
+
+/**
+ * Inject ASS {\fn...} font-override tags around Arabic/Urdu, Devanagari, or Latin runs
+ * when they differ from the base font so libass in ffmpeg.wasm never renders empty boxes.
+ */
+export function formatAssTextWithScriptFonts(text: string, defaultFontFamily: string): string {
+  const escaped = text.replace(/\{/g, "\\{").replace(/\}/g, "\\}");
+  const lines = escaped.split(/\r?\n/);
+
+  const styledLines = lines.map((line) =>
+    line.replace(
+      /([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+(?:\s+[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*|[\u0900-\u097F]+(?:\s+[\u0900-\u097F]+)*|[A-Za-z]+(?:\s+[A-Za-z]+)*)/g,
+      (run) => {
+        const firstCode = run.charCodeAt(0);
+        if (firstCode >= 0x0600 && firstCode <= 0xfeff) {
+          return defaultFontFamily === "Noto Sans Arabic"
+            ? run
+            : `{\\fnNoto Sans Arabic}${run}{\\fn${defaultFontFamily}}`;
+        }
+        if (firstCode >= 0x0900 && firstCode <= 0x097f) {
+          return defaultFontFamily === "Noto Sans Devanagari"
+            ? run
+            : `{\\fnNoto Sans Devanagari}${run}{\\fn${defaultFontFamily}}`;
+        }
+        if (
+          defaultFontFamily === "Noto Sans Arabic" ||
+          defaultFontFamily === "Noto Sans Devanagari"
+        ) {
+          return `{\\fnNoto Sans}${run}{\\fn${defaultFontFamily}}`;
+        }
+        return run;
+      }
+    )
+  );
+
+  return styledLines.join("\\N");
 }
 
 export function toAss(
@@ -68,31 +120,46 @@ export function toAss(
   options: Partial<CaptionStyle> = {}
 ) {
   const position = options.position ?? "bottom";
-  const alignment = position === "top" ? 8 : position === "middle" ? 5 : 2;
-  const fontFamily = options.fontFamily ?? "Noto Sans";
+  const alignment = options.alignment ?? "center";
+  const assAlign = getAssAlignment(position, alignment);
+  const fontFamily = options.fontFamily ?? "Poppins";
   const fontSize = Math.max(16, Math.round(options.fontSize ?? 48));
+  const boldFlag = options.bold ? -1 : 0;
+  const italicFlag = options.italic ? -1 : 0;
   const primaryColour = toAssColor(options.color ?? "#FFFFFF", "00");
   const background = options.background ?? true;
+  const bgAlpha = opacityToAssAlphaHex(options.backgroundOpacity ?? 0.72);
+  const bgColor = toAssColor(options.backgroundColor ?? "#000000", bgAlpha);
 
-  // In ASS v4+, BorderStyle=3 draws an opaque/translucent box using OutlineColour/BackColour;
-  // BorderStyle=1 draws outlined text with a drop shadow.
   const borderStyle = background ? 3 : 1;
-  const outlineColour = background ? "&H55000000" : "&H00000000";
-  const backColour = background ? "&H55000000" : "&H80000000";
-  const outlineWidth = background ? 8 : 2;
-  const shadowDepth = background ? 0 : 2;
-  const marginV = position === "middle" ? 0 : 54;
+  const outlineColour = background ? bgColor : "&H00000000";
+  const backColour = background ? bgColor : "&H80000000";
+  const outlineWidth = background
+    ? Math.max(6, Math.round((options.outlineWidth ?? 2) + 6))
+    : Math.max(0, options.outlineWidth ?? 2);
+  const shadowDepth = background ? 0 : Math.max(0, options.shadowDepth ?? 1);
+  const marginV = position === "middle" ? 0 : Math.max(12, Math.round(options.marginV ?? 64));
 
-  const style = `Style: Default,${fontFamily},${fontSize},${primaryColour},&H000000FF,${outlineColour},${backColour},0,0,0,0,100,100,0,0,${borderStyle},${outlineWidth},${shadowDepth},${alignment},48,48,${marginV},1`;
+  const style = `Style: Default,${fontFamily},${fontSize},${primaryColour},&H000000FF,${outlineColour},${backColour},${boldFlag},${italicFlag},0,0,100,100,0,0,${borderStyle},${outlineWidth},${shadowDepth},${assAlign},56,56,${marginV},1`;
 
-  const events = segments
-    .filter((segment) => segment.text.trim().length > 0)
+  const hasCustomPos =
+    typeof options.positionX === "number" &&
+    typeof options.positionY === "number" &&
+    (options.positionX !== 50 || (position === "bottom" && options.positionY !== 82));
+  const posX = Math.round(((options.positionX ?? 50) / 100) * 1920);
+  const posY = Math.round(((options.positionY ?? 82) / 100) * 1080);
+
+  const ordered = sortSegmentsChronologically(segments);
+  const events = ordered
     .map((segment) => {
       const startSec = Math.max(0, segment.start);
       const endSec = Math.max(startSec + 0.1, segment.end);
       const start = assTime(startSec);
       const end = assTime(endSec);
-      return `Dialogue: 0,${start},${end},Default,,0,0,0,,${sanitizeAssText(segment.text)}`;
+      const rawText = options.uppercase ? segment.text.toUpperCase() : segment.text;
+      const styledText = formatAssTextWithScriptFonts(rawText, fontFamily);
+      const prefix = hasCustomPos ? `{\\pos(${posX},${posY})}` : "";
+      return `Dialogue: 0,${start},${end},Default,,0,0,0,,${prefix}${styledText}`;
     })
     .join("\n");
 

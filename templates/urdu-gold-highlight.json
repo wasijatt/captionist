@@ -1,0 +1,40 @@
+{
+  "fontFamily": "Noto Sans Arabic",
+  "fontWeight": 700,
+  "fontSize": 52,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#FACC15",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#000000"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0.72,
+  "outlineWidth": 3,
+  "shadow": 2,
+  "boxPadding": 10,
+  "boxRadius": 8,
+  "position": {
+    "x": 50,
+    "y": 80,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 5,
+  "uppercase": false,
+  "animation": {
+    "type": "word-highlight",
+    "speed": 1,
+    "intensity": 1,
+    "fallback": "ass"
+  },
+  "rtl": true,
+  "urduFriendly": true,
+  "exportsViaCanvas": false,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 0,
+  "id": "urdu-gold-highlight",
+  "name": "Urdu Gold Highlight",
+  "category": "Urdu & Roman"
+}

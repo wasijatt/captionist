@@ -1,0 +1,40 @@
+{
+  "fontFamily": "Noto Sans",
+  "fontWeight": 400,
+  "fontSize": 40,
+  "colors": {
+    "text": "#FEF08A",
+    "highlight": "#FFFFFF",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#000000"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0.72,
+  "outlineWidth": 1,
+  "shadow": 1,
+  "boxPadding": 10,
+  "boxRadius": 8,
+  "position": {
+    "x": 50,
+    "y": 86,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 7,
+  "uppercase": false,
+  "animation": {
+    "type": "fade",
+    "speed": 1,
+    "intensity": 1,
+    "fallback": "ass"
+  },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": false,
+  "featured": false,
+  "italic": false,
+  "letterSpacing": 2,
+  "id": "cinematic",
+  "name": "Cinematic",
+  "category": "Minimal"
+}

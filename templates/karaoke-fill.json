@@ -1,0 +1,40 @@
+{
+  "fontFamily": "Poppins",
+  "fontWeight": 700,
+  "fontSize": 50,
+  "colors": {
+    "text": "#E2E8F0",
+    "highlight": "#22D3EE",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#000000"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0.72,
+  "outlineWidth": 3,
+  "shadow": 2,
+  "boxPadding": 10,
+  "boxRadius": 8,
+  "position": {
+    "x": 50,
+    "y": 80,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 5,
+  "uppercase": false,
+  "animation": {
+    "type": "karaoke-fill",
+    "speed": 1,
+    "intensity": 1,
+    "fallback": "ass"
+  },
+  "rtl": false,
+  "urduFriendly": true,
+  "exportsViaCanvas": false,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 0,
+  "id": "karaoke-fill",
+  "name": "Karaoke Fill",
+  "category": "Creator"
+}

@@ -1,0 +1,40 @@
+{
+  "fontFamily": "Bebas Neue",
+  "fontWeight": 700,
+  "fontSize": 62,
+  "colors": {
+    "text": "#FACC15",
+    "highlight": "#FFFFFF",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#000000"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0.72,
+  "outlineWidth": 5,
+  "shadow": 3,
+  "boxPadding": 10,
+  "boxRadius": 8,
+  "position": {
+    "x": 50,
+    "y": 16,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 4,
+  "uppercase": true,
+  "animation": {
+    "type": "bounce",
+    "speed": 1,
+    "intensity": 1,
+    "fallback": "ass"
+  },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": false,
+  "featured": false,
+  "italic": false,
+  "letterSpacing": 0,
+  "id": "comic-meme",
+  "name": "Comic Meme",
+  "category": "Social"
+}

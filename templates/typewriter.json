@@ -1,0 +1,40 @@
+{
+  "fontFamily": "Noto Sans",
+  "fontWeight": 700,
+  "fontSize": 44,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#FACC15",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#000000"
+  },
+  "backgroundEnabled": true,
+  "backgroundOpacity": 0.78,
+  "outlineWidth": 0,
+  "shadow": 0,
+  "boxPadding": 10,
+  "boxRadius": 8,
+  "position": {
+    "x": 50,
+    "y": 80,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 5,
+  "uppercase": false,
+  "animation": {
+    "type": "typewriter",
+    "speed": 1,
+    "intensity": 1,
+    "fallback": "ass"
+  },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": false,
+  "featured": false,
+  "italic": false,
+  "letterSpacing": 0,
+  "id": "typewriter",
+  "name": "Typewriter",
+  "category": "Kinetic"
+}

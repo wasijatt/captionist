@@ -1,8 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { assTime, formatTimestamp, toAss, toAssColor } from "../lib/captions/formats";
-import { DroppedSegmentLog, mergeChunkSegments, resegment } from "../lib/captions/merge";
+import { assTime, formatAssTextWithScriptFonts, formatTimestamp, toAss, toAssColor } from "../lib/captions/formats";
+import {
+  alignWordsToText,
+  DroppedSegmentLog,
+  mergeAdjacentSegments,
+  mergeChunkSegments,
+  resegment,
+  splitSegment,
+} from "../lib/captions/merge";
 import { detectSpeechRegions, parseSilenceDetectLogs, planSilenceChunks } from "../lib/captions/vad";
 import {
   analyzeSpeechCoverage,
@@ -28,18 +35,25 @@ describe("ASS and timestamp formatting (P3)", () => {
     expect(toAssColor("#FF8800")).toBe("&H000088FF");
     const assWithBg = toAss(
       [{ id: "1", start: 0.5, end: 2.5, text: "Yaar ye mast hai" }],
-      { fontFamily: "Noto Sans", fontSize: 48, color: "#FFFFFF", background: true, position: "bottom" }
+      { fontFamily: "Noto Sans", fontSize: 48, color: "#FFFFFF", background: true, position: "bottom", alignment: "center", marginV: 64, outlineWidth: 2, shadowDepth: 1 }
     );
     expect(assWithBg).not.toContain("&H&H");
     expect(assWithBg).toContain("Style: Default,Noto Sans,48,&H00FFFFFF,");
-    expect(assWithBg).toContain(",3,8,0,2,48,48,54,1");
+    expect(assWithBg).toContain(",3,8,0,2,56,56,64,1");
     expect(assWithBg).toContain("Dialogue: 0,0:00:00.50,0:00:02.50,Default,,0,0,0,,Yaar ye mast hai");
 
     const assNoBg = toAss(
       [{ id: "1", start: 0, end: 1.5, text: "Top text" }],
-      { background: false, position: "top" }
+      { background: false, position: "top", alignment: "center", marginV: 64, outlineWidth: 2, shadowDepth: 2 }
     );
-    expect(assNoBg).toContain(",1,2,2,8,48,48,54,1");
+    expect(assNoBg).toContain(",1,2,2,8,56,56,64,1");
+  });
+
+  it("injects ASS font-override tags for mixed Urdu/Devanagari and English text", () => {
+    const mixedUrdu = formatAssTextWithScriptFonts("یہ ویڈیو YouTube پر ہے", "Noto Sans Arabic");
+    expect(mixedUrdu).toContain("{\\fnNoto Sans}YouTube{\\fnNoto Sans Arabic}");
+    const urduInLatin = formatAssTextWithScriptFonts("me kahan یہ ویڈیو", "Poppins");
+    expect(urduInLatin).toContain("{\\fnNoto Sans Arabic}یہ ویڈیو{\\fnPoppins}");
   });
 });
 
@@ -78,6 +92,28 @@ describe("Accuracy merge and non-truncating resegment (P1)", () => {
     const rejoined = cues.map((c) => c.text.replace(/\n/g, " ")).join(" ");
     expect(cues.length).toBeGreaterThan(1);
     expect(rejoined).toBe(longText);
+  });
+
+  it("supports split, merge, and word-timing alignment for editor rows", () => {
+    const seg = { id: "s1", start: 1, end: 5, text: "me kahan jaa raha hn" };
+    const split = splitSegment(seg);
+    expect(split).not.toBeNull();
+    if (split) {
+      expect(split[0].text).toBe("me kahan jaa");
+      expect(split[1].text).toBe("raha hn");
+      const mergedBack = mergeAdjacentSegments(split[0], split[1]);
+      expect(mergedBack.text).toBe("me kahan jaa raha hn");
+      expect(mergedBack.words?.length).toBe(5);
+    }
+    expect(alignWordsToText("aaj video mast hai", 0, 2).length).toBe(4);
+  });
+
+  it("emits ASS \\pos(x,y) when custom X/Y percentages are provided", () => {
+    const ass = toAss([{ id: "1", start: 0, end: 2, text: "Test" }], {
+      positionX: 50,
+      positionY: 70,
+    });
+    expect(ass).toContain("{\\pos(960,756)}Test");
   });
 });
 

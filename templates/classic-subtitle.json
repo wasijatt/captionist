@@ -1,0 +1,40 @@
+{
+  "fontFamily": "Noto Sans",
+  "fontWeight": 400,
+  "fontSize": 42,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#FACC15",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#000000"
+  },
+  "backgroundEnabled": true,
+  "backgroundOpacity": 0.65,
+  "outlineWidth": 1,
+  "shadow": 0,
+  "boxPadding": 10,
+  "boxRadius": 8,
+  "position": {
+    "x": 50,
+    "y": 86,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 7,
+  "uppercase": false,
+  "animation": {
+    "type": "none",
+    "speed": 1,
+    "intensity": 1,
+    "fallback": "ass"
+  },
+  "rtl": false,
+  "urduFriendly": true,
+  "exportsViaCanvas": false,
+  "featured": false,
+  "italic": false,
+  "letterSpacing": 0,
+  "id": "classic-subtitle",
+  "name": "Classic Subtitle",
+  "category": "Minimal"
+}

@@ -1,12 +1,26 @@
-export type OutputScript = "roman" | "devanagari" | "urdu" | "english";
-export type InputLanguage = "hinglish" | "roman-urdu" | "urdu" | "hindi" | "punjabi" | "english";
+export type OutputScript = "roman-urdu" | "roman" | "devanagari" | "urdu" | "english";
+export type InputLanguage = "roman-urdu" | "hinglish" | "urdu" | "hindi" | "punjabi" | "english";
 export type CaptionPosition = "top" | "middle" | "bottom";
+export type CaptionAlignment = "left" | "center" | "right";
+
+export interface WordTiming {
+  text: string;
+  start: number;
+  end: number;
+  emphasized?: boolean;
+}
+
+export interface CaptionLine {
+  words: WordTiming[];
+}
 
 export interface CaptionSegment {
   id: string;
   start: number;
   end: number;
   text: string;
+  words?: WordTiming[];
+  lines?: CaptionLine[];
   confidence?: number;
   avgLogprob?: number;
   noSpeechProb?: number;
@@ -17,17 +31,144 @@ export interface CaptionSegment {
 export interface CaptionStyle {
   fontFamily: string;
   fontSize: number;
+  bold: boolean;
+  italic: boolean;
+  uppercase: boolean;
   color: string;
+  activeWordHighlight: boolean;
+  activeWordColor: string;
   background: boolean;
+  backgroundColor: string;
+  backgroundOpacity: number;
+  outlineWidth: number;
+  shadowDepth: number;
   position: CaptionPosition;
+  alignment: CaptionAlignment;
+  marginV: number;
+  positionX: number;
+  positionY: number;
+  maxWordsPerLine: number;
+  animationEnabled: boolean;
+  animationSpeed: number;
+  animationIntensity: number;
+  autoEmphasis: boolean;
   rtl: boolean;
 }
 
 export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
-  fontFamily: "Noto Sans",
+  fontFamily: "Poppins",
   fontSize: 48,
+  bold: true,
+  italic: false,
+  uppercase: false,
   color: "#FFFFFF",
+  activeWordHighlight: true,
+  activeWordColor: "#FACC15",
   background: true,
+  backgroundColor: "#000000",
+  backgroundOpacity: 0.72,
+  outlineWidth: 2,
+  shadowDepth: 1,
   position: "bottom",
+  alignment: "center",
+  marginV: 64,
+  positionX: 50,
+  positionY: 82,
+  maxWordsPerLine: 4,
+  animationEnabled: true,
+  animationSpeed: 1,
+  animationIntensity: 1,
+  autoEmphasis: false,
   rtl: false,
 };
+
+export const CAPTION_STYLE_PRESETS: Array<{ name: string; style: Partial<CaptionStyle> }> = [
+  {
+    name: "Clean Creator",
+    style: {
+      fontFamily: "Poppins",
+      fontSize: 48,
+      bold: true,
+      italic: false,
+      uppercase: false,
+      color: "#FFFFFF",
+      activeWordHighlight: true,
+      activeWordColor: "#4ADE80",
+      background: true,
+      backgroundColor: "#000000",
+      backgroundOpacity: 0.72,
+      outlineWidth: 2,
+      shadowDepth: 1,
+      position: "bottom",
+      alignment: "center",
+      marginV: 64,
+      positionX: 50,
+      positionY: 82,
+    },
+  },
+  {
+    name: "Reels Bold Yellow",
+    style: {
+      fontFamily: "Bebas Neue",
+      fontSize: 60,
+      bold: false,
+      italic: false,
+      uppercase: true,
+      color: "#FACC15",
+      activeWordHighlight: true,
+      activeWordColor: "#FFFFFF",
+      background: false,
+      outlineWidth: 4,
+      shadowDepth: 3,
+      position: "bottom",
+      alignment: "center",
+      marginV: 90,
+      positionX: 50,
+      positionY: 78,
+    },
+  },
+  {
+    name: "Minimalist Pill",
+    style: {
+      fontFamily: "Noto Sans",
+      fontSize: 42,
+      bold: false,
+      italic: false,
+      uppercase: false,
+      color: "#FFFFFF",
+      activeWordHighlight: false,
+      activeWordColor: "#22D3EE",
+      background: true,
+      backgroundColor: "#0F172A",
+      backgroundOpacity: 0.85,
+      outlineWidth: 1,
+      shadowDepth: 0,
+      position: "bottom",
+      alignment: "center",
+      marginV: 56,
+      positionX: 50,
+      positionY: 84,
+    },
+  },
+  {
+    name: "Cinema Subtitle",
+    style: {
+      fontFamily: "Noto Sans",
+      fontSize: 44,
+      bold: false,
+      italic: false,
+      uppercase: false,
+      color: "#FEF08A",
+      activeWordHighlight: false,
+      activeWordColor: "#FFFFFF",
+      background: false,
+      outlineWidth: 3,
+      shadowDepth: 2,
+      position: "bottom",
+      alignment: "center",
+      marginV: 48,
+      positionX: 50,
+      positionY: 86,
+    },
+  },
+];

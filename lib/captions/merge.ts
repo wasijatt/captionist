@@ -1,4 +1,5 @@
-import type { CaptionSegment } from "./types";
+import type { CaptionSegment, WordTiming } from "./types";
+import { alignCleanedWordsDP, buildLinesFromWords } from "./align";
 
 export interface DroppedSegmentLog {
   chunkOffset: number;
@@ -8,8 +9,80 @@ export interface DroppedSegmentLog {
 }
 
 /**
- * Normalize a token for fuzzy overlap matching without mutating display text.
+ * Align display text tokens to existing word timings (or distribute evenly across [start, end]).
  */
+export function alignWordsToText(
+  text: string,
+  start: number,
+  end: number,
+  existingWords?: WordTiming[]
+): WordTiming[] {
+  return alignCleanedWordsDP(text, existingWords, start, end);
+}
+
+/**
+ * Split a caption segment cleanly into two segments at its midpoint or closest word boundary.
+ */
+export function splitSegment(segment: CaptionSegment): [CaptionSegment, CaptionSegment] | null {
+  const tokens = segment.text.trim().split(/\s+/).filter(Boolean);
+  if (tokens.length < 2) return null;
+
+  const words = alignWordsToText(segment.text, segment.start, segment.end, segment.words);
+  const splitIdx = Math.ceil(tokens.length / 2);
+  const leftWords = words.slice(0, splitIdx);
+  const rightWords = words.slice(splitIdx);
+  const splitTime = Number(
+    Math.max(
+      segment.start + 0.1,
+      Math.min(segment.end - 0.1, leftWords[leftWords.length - 1]?.end ?? (segment.start + segment.end) / 2)
+    ).toFixed(3)
+  );
+
+  const left: CaptionSegment = {
+    ...segment,
+    id: `${segment.id}-a`,
+    start: segment.start,
+    end: splitTime,
+    text: leftWords.map((w) => w.text).join(" "),
+    words: leftWords,
+    lines: buildLinesFromWords(leftWords),
+  };
+  const right: CaptionSegment = {
+    ...segment,
+    id: `${segment.id}-b`,
+    start: splitTime,
+    end: Math.max(splitTime + 0.1, segment.end),
+    text: rightWords.map((w) => w.text).join(" "),
+    words: rightWords,
+    lines: buildLinesFromWords(rightWords),
+  };
+  return [left, right];
+}
+
+/**
+ * Merge two adjacent caption segments into one combined segment.
+ */
+export function mergeAdjacentSegments(a: CaptionSegment, b: CaptionSegment): CaptionSegment {
+  const combinedText = `${a.text.trim()} ${b.text.trim()}`.trim();
+  const start = Math.min(a.start, b.start);
+  const end = Math.max(a.end, b.end);
+  const wordsA = a.words ?? alignWordsToText(a.text, a.start, a.end);
+  const wordsB = b.words ?? alignWordsToText(b.text, b.start, b.end);
+
+  return {
+    ...a,
+    start,
+    end,
+    text: combinedText,
+    words: [...wordsA, ...wordsB],
+    confidence:
+      typeof a.confidence === "number" && typeof b.confidence === "number"
+        ? Number(((a.confidence + b.confidence) / 2).toFixed(3))
+        : a.confidence ?? b.confidence,
+    needsReview: Boolean(a.needsReview || b.needsReview),
+  };
+}
+
 function normalizeToken(token: string): string {
   return token
     .toLowerCase()
@@ -45,9 +118,6 @@ function tokensFuzzyEqual(a: string, b: string): boolean {
   return false;
 }
 
-/**
- * Count how many leading words of `candidateText` overlap with the trailing words of `previousText`.
- */
 function countOverlappingPrefixWords(previousText: string, candidateText: string): number {
   const left = previousText.trim().split(/\s+/).filter(Boolean).slice(-12);
   const right = candidateText.trim().split(/\s+/).filter(Boolean);
@@ -67,9 +137,6 @@ function countOverlappingPrefixWords(previousText: string, candidateText: string
   return 0;
 }
 
-/**
- * Compute Jaccard word similarity between two segments for full-duplicate checks.
- */
 function fuzzyWordContainment(previousText: string, candidateText: string): number {
   const prevTokens = previousText.trim().split(/\s+/).map(normalizeToken).filter(Boolean);
   const candTokens = candidateText.trim().split(/\s+/).map(normalizeToken).filter(Boolean);
@@ -127,7 +194,6 @@ export function mergeChunkSegments(
       if (previous && candidate.start < previous.end + Math.min(0.5, overlap * 0.25)) {
         const overlappingTime = previous.end - candidate.start;
 
-        // Only drop an entire segment if it overlaps in time AND nearly all its words already exist in previous.
         if (overlappingTime > -0.25) {
           const containment = fuzzyWordContainment(previous.text, candidate.text);
           if (containment >= 0.85 && candidate.end <= previous.end + 0.5) {
@@ -150,13 +216,15 @@ export function mergeChunkSegments(
             continue;
           }
           candidate.text = remaining;
+          if (candidate.words && candidate.words.length === words.length) {
+            candidate.words = candidate.words.slice(matchedWords);
+          }
           if (candidate.start < previous.end) {
             candidate.start = Number(
               Math.min(Math.max(previous.end, candidate.start), Math.max(previous.end, candidate.end - 0.3)).toFixed(3)
             );
           }
         } else if (candidate.start < previous.end) {
-          // No clear fuzzy word match: keep all words, adjusting start slightly to preserve monotonic playback.
           if (candidate.end > previous.end + 0.2) {
             candidate.start = Number(previous.end.toFixed(3));
           }
@@ -171,12 +239,9 @@ export function mergeChunkSegments(
     }
   }
 
-  return merged;
+  return merged.sort((a, b) => (a.start !== b.start ? a.start - b.start : a.end - b.end));
 }
 
-/**
- * Wrap text into lines of at most `maxChars` characters without ever discarding words.
- */
 function wrapWords(words: string[], maxChars: number): string[] {
   const lines: string[] = [];
   let line = "";
@@ -195,7 +260,7 @@ function wrapWords(words: string[], maxChars: number): string[] {
 
 /**
  * Format captions into <= 2-line cues of `maxChars` per line, splitting long segments into
- * consecutive timed cues instead of truncating text.
+ * consecutive timed cues using word-level timings when available instead of truncating text.
  */
 export function resegment(segments: CaptionSegment[], maxChars = 42): CaptionSegment[] {
   const result: CaptionSegment[] = [];
@@ -206,51 +271,49 @@ export function resegment(segments: CaptionSegment[], maxChars = 42): CaptionSeg
 
     const lines = wrapWords(words, maxChars);
     const totalDuration = Math.max(0.5, segment.end - segment.start);
+    const alignedWords = alignWordsToText(segment.text, segment.start, segment.end, segment.words);
 
     if (lines.length <= 2 && totalDuration <= 7) {
       result.push({
         ...segment,
         text: lines.join("\n"),
+        words: alignedWords,
+        lines: buildLinesFromWords(alignedWords),
         start: Number(segment.start.toFixed(3)),
         end: Number(Math.max(segment.start + 0.5, segment.end).toFixed(3)),
       });
       continue;
     }
 
-    // Group lines into 2-line cues and distribute timestamps proportionally by character length.
     const lineGroups: string[][] = [];
     for (let i = 0; i < lines.length; i += 2) {
       lineGroups.push(lines.slice(i, i + 2));
     }
 
-    const totalChars = Math.max(
-      1,
-      lineGroups.reduce((sum, group) => sum + group.join(" ").length, 0)
-    );
-    let cursor = segment.start;
-
+    let wordCursor = 0;
     for (let idx = 0; idx < lineGroups.length; idx++) {
       const groupText = lineGroups[idx].join("\n");
-      const weight = Math.max(1, groupText.length) / totalChars;
-      const sliceDuration =
-        idx === lineGroups.length - 1
-          ? Math.max(0.5, segment.end - cursor)
-          : Math.max(0.5, totalDuration * weight);
+      const groupWordCount = groupText.split(/\s+/).filter(Boolean).length;
+      const sliceWords = alignedWords.slice(wordCursor, wordCursor + groupWordCount);
+      wordCursor += groupWordCount;
+
+      const start = sliceWords[0]?.start ?? segment.start;
       const end =
         idx === lineGroups.length - 1
-          ? Number(Math.max(cursor + 0.5, segment.end).toFixed(3))
-          : Number(Math.min(segment.end, cursor + sliceDuration).toFixed(3));
+          ? Math.max(start + 0.4, segment.end)
+          : Math.max(start + 0.4, sliceWords[sliceWords.length - 1]?.end ?? start + 0.5);
 
       result.push({
         ...segment,
         id: lineGroups.length === 1 ? segment.id : `${segment.id}-p${idx + 1}`,
-        start: Number(cursor.toFixed(3)),
-        end,
+        start: Number(start.toFixed(3)),
+        end: Number(end.toFixed(3)),
         text: groupText,
+        words: sliceWords,
+        lines: buildLinesFromWords(sliceWords),
       });
-      cursor = end;
     }
   }
 
-  return result;
+  return result.sort((a, b) => (a.start !== b.start ? a.start - b.start : a.end - b.end));
 }

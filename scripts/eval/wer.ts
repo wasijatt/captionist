@@ -1,20 +1,86 @@
 import fs from "node:fs";
 
-// Evaluation CLI placeholder: run against your own human-corrected SRT set.
-// This file is intentionally independent of provider API keys.
-console.log("WER evaluation CLI ready. Add --sample and --reference implementation samples to scripts/eval/samples.");
+const ROMAN_URDU_VARIANTS: Record<string, string> = {
+  hay: "hai",
+  hy: "hai",
+  nahin: "nahi",
+  nhi: "nahi",
+  nahee: "nahi",
+  me: "mein",
+  main: "mein",
+  kia: "kya",
+  kyu: "kyun",
+  kyunki: "kyunke",
+  thik: "theek",
+  achha: "acha",
+  bohot: "bohat",
+  yeh: "ye",
+  woh: "wo",
+  hun: "hoon",
+  hn: "hoon",
+};
 
-const args = process.argv.slice(2);
-const value = (name: string) => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : undefined; };
-const referencePath = value("--reference");
-const hypothesisPath = value("--hypothesis");
-if (!referencePath) { console.log("Usage: npm run eval:wer -- --reference reference.srt [--hypothesis hypothesis.srt]"); process.exit(0); }
+export function normalizeRomanUrduTokens(tokens: string[]): string[] {
+  return tokens.map((token) => ROMAN_URDU_VARIANTS[token] ?? token);
+}
 
-const stripSrt = (text: string) => text.replace(/^\d+\s*$/gm, "").replace(/^\d{2}:\d{2}:\d{2}[,.]\d{3}\s-->.*$/gm, " ").replace(/<[^>]+>/g, " ").replace(/\[[^\]]*\]/g, " ").replace(/[^\p{L}\p{N}'\-]+/gu, " ").trim().toLowerCase();
-const reference = stripSrt(fs.readFileSync(referencePath, "utf8")).split(/\s+/).filter(Boolean);
-const hypothesis = hypothesisPath ? stripSrt(fs.readFileSync(hypothesisPath, "utf8")).split(/\s+/).filter(Boolean) : [];
+export function stripSrt(text: string): string {
+  return text
+    .replace(/^\d+\s*$/gm, "")
+    .replace(/^\d{2}:\d{2}:\d{2}[,.]\d{3}\s-->.*$/gm, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/[^\p{L}\p{N}'\-]+/gu, " ")
+    .trim()
+    .toLowerCase();
+}
 
-const row = Array(hypothesis.length + 1).fill(0).map((_, i) => Array(reference.length + 1).fill(0).map((_, j) => i === 0 ? j : j === 0 ? i : 0));
-for (let i = 1; i <= hypothesis.length; i++) for (let j = 1; j <= reference.length; j++) row[i][j] = Math.min(row[i - 1][j] + 1, row[i][j - 1] + 1, row[i - 1][j - 1] + (hypothesis[i - 1] === reference[j - 1] ? 0 : 1));
-const wer = reference.length ? row[hypothesis.length][reference.length] / reference.length : 0;
-console.log(JSON.stringify({ referenceWords: reference.length, hypothesisWords: hypothesis.length, levenshteinDistance: row[hypothesis.length][reference.length], wer: Number(wer.toFixed(4)) }, null, 2));
+export function computeWer(referenceText: string, hypothesisText: string, normalizeRomanUrdu = true) {
+  const rawRef = stripSrt(referenceText).split(/\s+/).filter(Boolean);
+  const rawHyp = stripSrt(hypothesisText).split(/\s+/).filter(Boolean);
+  const reference = normalizeRomanUrdu ? normalizeRomanUrduTokens(rawRef) : rawRef;
+  const hypothesis = normalizeRomanUrdu ? normalizeRomanUrduTokens(rawHyp) : rawHyp;
+
+  const row = Array(hypothesis.length + 1)
+    .fill(0)
+    .map((_, i) =>
+      Array(reference.length + 1)
+        .fill(0)
+        .map((__, j) => (i === 0 ? j : j === 0 ? i : 0))
+    );
+  for (let i = 1; i <= hypothesis.length; i++) {
+    for (let j = 1; j <= reference.length; j++) {
+      row[i][j] = Math.min(
+        row[i - 1][j] + 1,
+        row[i][j - 1] + 1,
+        row[i - 1][j - 1] + (hypothesis[i - 1] === reference[j - 1] ? 0 : 1)
+      );
+    }
+  }
+  const distance = row[hypothesis.length][reference.length];
+  const wer = reference.length ? distance / reference.length : 0;
+  return {
+    referenceWords: reference.length,
+    hypothesisWords: hypothesis.length,
+    levenshteinDistance: distance,
+    wer: Number(wer.toFixed(4)),
+  };
+}
+
+if (typeof process !== "undefined" && process.argv[1]?.endsWith("wer.ts")) {
+  const args = process.argv.slice(2);
+  const value = (name: string) => {
+    const index = args.indexOf(name);
+    return index >= 0 ? args[index + 1] : undefined;
+  };
+  const referencePath = value("--reference");
+  const hypothesisPath = value("--hypothesis");
+  const mode = value("--normalize") ?? "roman-urdu";
+  if (!referencePath) {
+    console.log("Usage: npm run eval:wer -- --reference reference.srt [--hypothesis hypothesis.srt] [--normalize roman-urdu|none]");
+    process.exit(0);
+  }
+  const ref = fs.readFileSync(referencePath, "utf8");
+  const hyp = hypothesisPath ? fs.readFileSync(hypothesisPath, "utf8") : "";
+  console.log(JSON.stringify(computeWer(ref, hyp, mode !== "none"), null, 2));
+}

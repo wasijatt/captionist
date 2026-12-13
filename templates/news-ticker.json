@@ -1,0 +1,40 @@
+{
+  "fontFamily": "Poppins",
+  "fontWeight": 700,
+  "fontSize": 40,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#FACC15",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#DC2626"
+  },
+  "backgroundEnabled": true,
+  "backgroundOpacity": 0.92,
+  "outlineWidth": 0,
+  "shadow": 0,
+  "boxPadding": 10,
+  "boxRadius": 8,
+  "position": {
+    "x": 50,
+    "y": 88,
+    "alignment": "left"
+  },
+  "maxWordsPerLine": 7,
+  "uppercase": true,
+  "animation": {
+    "type": "slide-up",
+    "speed": 1,
+    "intensity": 1,
+    "fallback": "ass"
+  },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": false,
+  "featured": false,
+  "italic": false,
+  "letterSpacing": 0,
+  "id": "news-ticker",
+  "name": "News Ticker",
+  "category": "Social"
+}

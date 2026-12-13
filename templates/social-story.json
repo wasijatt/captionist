@@ -1,0 +1,40 @@
+{
+  "fontFamily": "Poppins",
+  "fontWeight": 700,
+  "fontSize": 44,
+  "colors": {
+    "text": "#0F172A",
+    "highlight": "#4F46E5",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#FFFFFF"
+  },
+  "backgroundEnabled": true,
+  "backgroundOpacity": 0.95,
+  "outlineWidth": 0,
+  "shadow": 0,
+  "boxPadding": 14,
+  "boxRadius": 14,
+  "position": {
+    "x": 50,
+    "y": 80,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 4,
+  "uppercase": false,
+  "animation": {
+    "type": "word-highlight",
+    "speed": 1,
+    "intensity": 1,
+    "fallback": "ass"
+  },
+  "rtl": false,
+  "urduFriendly": true,
+  "exportsViaCanvas": false,
+  "featured": false,
+  "italic": false,
+  "letterSpacing": 0,
+  "id": "social-story",
+  "name": "Social Story",
+  "category": "Social"
+}

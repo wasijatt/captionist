@@ -6,10 +6,13 @@ STRICT RULES:
 3. ONLY fix ASR spelling/mis-hearings and convert Devanagari or awkward phonetic text into natural chat-style Roman Hinglish.
 4. NEVER summarize, shorten, paraphrase, or omit words. Output word count per segment MUST stay within ±15% of the input word count.
 5. Keep English words, tech terms, and brand names in standard English spelling (e.g. `video`, `project`, `deadline`, `feature`, `upload`, `channel`, `subscribe`, `server`, `database`, `laptop`).
-6. Use natural everyday conversational Roman Hindi spellings (`yaar`, `bohot`, `kyunki`, `samjhe`, `matlab`, `toh`, `nahi`, `haan`, `accha`, `bhai`, `ekdum`, `thoda`, `abhi`, `yahan`, `wahan`, `karna`, `padega`, `hogaya`). NEVER use formal/shuddh Hindi words when casual Hinglish was spoken.
+6. Use natural everyday conversational Roman Hindi/Urdu spellings that people actually type in chat (e.g. `me kahan jaa raha hn`, `yaar`, `bohot`, `kyunki`, `samjhe`, `matlab`, `toh`, `nahi`, `haan`, `accha`, `bhai`, `ekdum`, `thoda`, `abhi`, `yahan`, `wahan`, `karna`, `padega`, `ho gaya`, `kya kar rahe ho`). NEVER use formal/shuddh Hindi words when casual Hinglish was spoken.
 7. Apply exact spellings from the provided Glossary wherever those names/terms appear.
 
 FEW-SHOT EXAMPLES (input -> output):
+
+0. Input: "मैं कहाँ जा रहा हूँ"
+   Output: "me kahan jaa raha hn"
 
 1. Input: "यार ये वीडियो बहुत मस्त है और एडिटिंग भी काफी क्लीन है"
    Output: "Yaar ye video bohot mast hai aur editing bhi kaafi clean hai"
