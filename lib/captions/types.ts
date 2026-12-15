@@ -1,5 +1,7 @@
-export type OutputScript = "roman-urdu" | "roman" | "devanagari" | "urdu" | "english";
-export type InputLanguage = "roman-urdu" | "hinglish" | "urdu" | "hindi" | "punjabi" | "english";
+import type { OutputScript, SourceLanguage } from "@/lib/languages";
+
+export type { OutputScript };
+export type InputLanguage = SourceLanguage;
 export type CaptionPosition = "top" | "middle" | "bottom";
 export type CaptionAlignment = "left" | "center" | "right";
 
@@ -26,6 +28,8 @@ export interface CaptionSegment {
   noSpeechProb?: number;
   needsReview?: boolean;
   reviewReason?: string;
+  sourceLanguage?: string;
+  outputScript?: string;
 }
 
 export interface CaptionStyle {

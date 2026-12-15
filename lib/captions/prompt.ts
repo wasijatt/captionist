@@ -1,13 +1,8 @@
-import type { InputLanguage } from "./types";
+import { getSourceLanguageConfig, SOURCE_LANGUAGE_CONFIG, type SourceLanguage } from "@/lib/languages";
 
-export const WHISPER_LANGUAGE_MAP: Record<InputLanguage, string> = {
-  "roman-urdu": "ur",
-  hinglish: "hi",
-  urdu: "ur",
-  hindi: "hi",
-  punjabi: "pa",
-  english: "en",
-};
+export const WHISPER_LANGUAGE_MAP = Object.fromEntries(
+  Object.entries(SOURCE_LANGUAGE_CONFIG).map(([id, config]) => [id, config.whisperLanguage])
+) as Record<SourceLanguage, string>;
 
 /**
  * Build a concise Whisper conditioning prompt with a language-style sample, glossary, and previous context.
@@ -19,17 +14,8 @@ export function buildTranscribePrompt(options: {
 }): string {
   const parts: string[] = [];
 
-  if (options.language === "roman-urdu") {
-    parts.push("Roman Urdu: meri web kafi had tak ban chuki hai magar ab is mein ye language nahi aa rahi, kya aap ne video check ki hai.");
-  } else if (options.language === "hinglish") {
-    parts.push("Hinglish Roman script: me kahan jaa raha hn, duniya ka sabse intelligent species, wo sun rays ko block karna chaah raha hai, yaar ye video bohot mast hai.");
-  } else if (options.language === "urdu") {
-    parts.push("Urdu speech with natural English terms.");
-  } else if (options.language === "hindi") {
-    parts.push("Hindi speech with natural technical and English terms.");
-  } else if (options.language === "punjabi") {
-    parts.push("Punjabi speech with natural conversational phrasing.");
-  }
+  const language = getSourceLanguageConfig(options.language);
+  parts.push(`${language.label === "Hinglish" ? "Hinglish Roman script" : language.label}: transcribe as spoken; do not translate. Sample: ${language.whisperSample}.`);
 
   const glossaryClean = options.glossary?.trim();
   if (glossaryClean) {

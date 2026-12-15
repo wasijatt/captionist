@@ -28,7 +28,7 @@ export class GroqSpeechProvider implements SpeechToTextProvider {
     if (options.languageHint) form.set("language", options.languageHint);
     if (options.prompt) form.set("prompt", options.prompt.slice(0, 700));
 
-    const response = await fetch(`${options.baseUrl ?? "https://api.groq.com/openai/v1"}/audio/transcriptions`, {
+    const response = await fetch(`${options.baseUrl ?? "https://api.groq.com/openai/v1"}/audio/${options.task ?? "transcriptions"}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${options.apiKey}` },
       body: form,

@@ -7,6 +7,7 @@ export interface SpeechToTextOptions {
   apiKey: string;
   baseUrl?: string;
   temperature?: number;
+  task?: "transcriptions" | "translations";
 }
 
 export interface LlmOptions {

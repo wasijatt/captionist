@@ -65,6 +65,7 @@ import CaptionVideoPlayer from "@/components/CaptionVideoPlayer";
 import CaptionDesignPanel from "@/components/CaptionDesignPanel";
 import CaptionTimeline from "@/components/CaptionTimeline";
 import type { FFmpeg } from "@ffmpeg/ffmpeg";
+import { getDefaultOutputScript, OUTPUT_FORMAT_CONFIG, OUTPUT_FORMAT_IDS, SOURCE_LANGUAGE_CONFIG, SOURCE_LANGUAGE_IDS } from "@/lib/languages";
 
 const FONT_FILES = [
   { memfsPath: "/fonts/Poppins-Regular.ttf", url: "/fonts/Poppins-Regular.ttf" },
@@ -109,6 +110,7 @@ export default function UploadPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pcmSamples, setPcmSamples] = useState<Float32Array | undefined>(undefined);
   const [coverageSummary, setCoverageSummary] = useState("");
+  const [transcriptionInfo, setTranscriptionInfo] = useState("");
   const [verification, setVerification] = useState<VerificationResult | null>(null);
 
   const [customTemplates, setCustomTemplates] = useState<CaptionTemplate[]>([]);
@@ -131,16 +133,11 @@ export default function UploadPage() {
   );
 
   const effectiveStyle = useMemo<CaptionStyle>(() => {
-    const fontFamily =
-      outputScript === "urdu"
-        ? "Noto Sans Arabic"
-        : outputScript === "devanagari"
-          ? "Noto Sans Devanagari"
-          : captionStyle.fontFamily;
+    const outputConfig = OUTPUT_FORMAT_CONFIG[outputScript];
     return {
       ...captionStyle,
-      fontFamily,
-      rtl: outputScript === "urdu" || activeTemplate.rtl,
+      fontFamily: outputConfig.fontFamily,
+      rtl: outputConfig.rtl || activeTemplate.rtl,
     };
   }, [captionStyle, outputScript, activeTemplate.rtl]);
 
@@ -148,6 +145,11 @@ export default function UploadPage() {
     setCurrentTime(t);
     if (d > 0) setDuration(d);
   }, []);
+
+  const handleLanguageChange = (lang: InputLanguage) => {
+    setInputLanguage(lang);
+    setOutputScript(getDefaultOutputScript(lang));
+  };
 
   const handleSelectTemplate = (tpl: CaptionTemplate) => {
     setActiveTemplateId(tpl.id);
@@ -376,8 +378,15 @@ export default function UploadPage() {
       model?: string;
       autoCompare?: boolean;
       languageOverride?: "ur" | "hi";
+      compareLanguageLocked?: boolean;
     } = {}
-  ): Promise<{ segments: CaptionSegment[]; winner?: "ur" | "hi" }> => {
+  ): Promise<{
+    segments: CaptionSegment[];
+    winner?: "ur" | "hi";
+    model?: string;
+    whisperLanguage?: string;
+    outputLabel?: string;
+  }> => {
     const chunkDuration = Math.max(0.4, end - start);
     const outName = `${chunkTag}.flac`;
     await execFfmpeg(
@@ -399,6 +408,7 @@ export default function UploadPage() {
 
     const params = new URLSearchParams({
       language: inputLanguage,
+      outputScript,
       offset: String(start),
       glossary,
       temperature: String(opts.temperature ?? 0),
@@ -406,6 +416,7 @@ export default function UploadPage() {
     });
     if (opts.model) params.set("model", opts.model);
     if (opts.languageOverride) params.set("languageOverride", opts.languageOverride);
+    if (opts.compareLanguageLocked) params.set("compareLanguageLocked", "true");
 
     const response = await fetch(`/api/transcribe?${params.toString()}`, {
       method: "POST",
@@ -419,8 +430,11 @@ export default function UploadPage() {
     const data = (await response.json()) as {
       segments: CaptionSegment[];
       autoCompareWinner?: "ur" | "hi";
+      model?: string;
+      whisperLanguage?: string;
+      outputLabel?: string;
     };
-    return { segments: data.segments ?? [], winner: data.autoCompareWinner };
+    return { segments: data.segments ?? [], winner: data.autoCompareWinner, model: data.model, whisperLanguage: data.whisperLanguage, outputLabel: data.outputLabel };
   };
 
   const runPipeline = async () => {
@@ -432,10 +446,12 @@ export default function UploadPage() {
     setError("");
     setCaptions([]);
     setCoverageSummary("");
+    setTranscriptionInfo("");
     setVerification(null);
     setProgress(2);
     setStep("Preparing speech-filtered & normalized audio");
 
+    let postprocessWarnings: string[] = [];
     try {
       const ffmpeg = await loadFfmpeg();
       const fetchFile = fetchFileRef.current;
@@ -504,6 +520,8 @@ export default function UploadPage() {
       const chunks: Array<{ offset: number; segments: CaptionSegment[] }> = [];
       let previousSentence = "";
       let lockedCompareLang: "ur" | "hi" | undefined;
+      let actualWhisperLanguage = "";
+      let actualModel = "";
 
       for (let i = 0; i < chunkPlans.length; i++) {
         const plan = chunkPlans[i];
@@ -517,9 +535,14 @@ export default function UploadPage() {
           temperature: 0,
           autoCompare: i === 0 && autoCompare,
           languageOverride: lockedCompareLang,
+          compareLanguageLocked: Boolean(lockedCompareLang),
         });
         if (i === 0 && res.winner) {
           lockedCompareLang = res.winner;
+        }
+        if (i === 0) {
+          actualWhisperLanguage = res.whisperLanguage ?? lockedCompareLang ?? "unknown";
+          actualModel = res.model ?? "unknown";
         }
         chunks.push({ offset: plan.start, segments: res.segments });
         const lastText = res.segments.at(-1)?.text?.trim() ?? "";
@@ -555,6 +578,7 @@ export default function UploadPage() {
                   temperature: 0.2,
                   model: attempt === 2 ? "whisper-large-v3-turbo" : undefined,
                   languageOverride: lockedCompareLang,
+                  compareLanguageLocked: Boolean(lockedCompareLang),
                 }
               );
               const nextMerged = applyRecoverySegments(
@@ -604,11 +628,14 @@ export default function UploadPage() {
           const payload = (await post.json().catch(() => ({}))) as { error?: string };
           throw new Error(payload.error ?? "Post-processing failed");
         }
-        const processed = (await post.json()) as { segments: CaptionSegment[] };
+        const processed = (await post.json()) as { segments: CaptionSegment[]; warnings?: string[] };
         merged = resegment(processed.segments, 42);
+        postprocessWarnings = processed.warnings ?? [];
       }
 
       setCaptions(merged);
+      const processingNote = postprocessWarnings.length ? ` • Review needed: ${postprocessWarnings.join("; ")}` : "";
+      setTranscriptionInfo(`Transcribed as: ${actualWhisperLanguage} → ${OUTPUT_FORMAT_CONFIG[outputScript].label} (model: ${actualModel})${processingNote}`);
       setSelectedId(merged[0]?.id ?? null);
       setHistory([merged]);
       setUndoIndex(0);
@@ -877,15 +904,10 @@ export default function UploadPage() {
                 <span className="text-[10px] font-bold uppercase text-slate-500">Language</span>
                 <select
                   value={inputLanguage}
-                  onChange={(event) => setInputLanguage(event.target.value as InputLanguage)}
+                  onChange={(event) => handleLanguageChange(event.target.value as InputLanguage)}
                   className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-1.5 dark:border-slate-700"
                 >
-                  <option value="roman-urdu">Roman Urdu</option>
-                  <option value="hinglish">Hinglish (Roman)</option>
-                  <option value="urdu">Urdu</option>
-                  <option value="hindi">Hindi</option>
-                  <option value="punjabi">Punjabi</option>
-                  <option value="english">English</option>
+                  {SOURCE_LANGUAGE_IDS.map((id) => <option key={id} value={id}>{SOURCE_LANGUAGE_CONFIG[id].label}</option>)}
                 </select>
               </label>
 
@@ -896,11 +918,7 @@ export default function UploadPage() {
                   onChange={(event) => setOutputScript(event.target.value as OutputScript)}
                   className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-1.5 dark:border-slate-700"
                 >
-                  <option value="roman-urdu">Roman Urdu</option>
-                  <option value="roman">Hinglish (Roman)</option>
-                  <option value="urdu">Urdu script (Nastaliq)</option>
-                  <option value="devanagari">Devanagari</option>
-                  <option value="english">English translation</option>
+                  {OUTPUT_FORMAT_IDS.map((id) => <option key={id} value={id}>{OUTPUT_FORMAT_CONFIG[id].label}</option>)}
                 </select>
               </label>
 
@@ -924,6 +942,12 @@ export default function UploadPage() {
                 {processing ? `${progress}%` : "Generate"}
               </button>
             </div>
+
+            {outputScript === "english" && inputLanguage !== "english" && (
+              <p className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                Output Script is &quot;English translation&quot;: captions will be translated to English.
+              </p>
+            )}
 
             <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-600 dark:text-slate-300">
               <label className="inline-flex items-center gap-1.5 cursor-pointer">
@@ -958,6 +982,8 @@ export default function UploadPage() {
               </div>
             </div>
           )}
+
+          {transcriptionInfo && <p className="px-1 text-[11px] text-slate-500">{transcriptionInfo}</p>}
 
           {error && (
             <button
@@ -1222,4 +1248,4 @@ async function getDuration(file: File) {
       resolve(60);
     };
   });
-}
+}   

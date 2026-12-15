@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { GroqLlmProvider } from "@/lib/providers/groq";
 import { parsePostprocessJson, validateAndMergePostprocess } from "@/lib/captions/postprocess";
 import type { CaptionSegment } from "@/lib/captions/types";
+import { getOutputFormatConfig, getSourceLanguageConfig, type SourceLanguage } from "@/lib/languages";
+import { loadOutputPrompt } from "@/lib/captions/prompt-loader";
+import { transliterateToLatin, validateRomanOutput } from "@/lib/captions/transliteration";
 
 const wordSchema = z.object({
   text: z.string(),
@@ -24,12 +25,14 @@ const segmentSchema = z.object({
   noSpeechProb: z.number().optional(),
   needsReview: z.boolean().optional(),
   reviewReason: z.string().optional(),
+  sourceLanguage: z.string().optional(),
+  outputScript: z.string().optional(),
 });
 
 const schema = z.object({
   segments: z.array(segmentSchema).max(500),
-  outputScript: z.enum(["roman-urdu", "roman", "devanagari", "urdu", "english"]),
-  inputLanguage: z.enum(["roman-urdu", "hinglish", "urdu", "hindi", "punjabi", "english"]).optional(),
+  outputScript: z.string(),
+  inputLanguage: z.string(),
   glossary: z.array(z.string()).max(200).optional(),
   suggestEmojis: z.boolean().optional().default(false),
 });
@@ -39,22 +42,9 @@ const BATCH_SIZE = 35;
 export async function POST(request: Request) {
   try {
     const body = schema.parse(await request.json());
-    const promptFile =
-      body.outputScript === "roman-urdu" ||
-      (body.outputScript === "roman" && (body.inputLanguage === "roman-urdu" || body.inputLanguage === "urdu"))
-        ? "roman-urdu.md"
-        : ({
-            "roman-urdu": "roman-urdu.md",
-            roman: "hinglish.md",
-            devanagari: "hindi-devanagari.md",
-            urdu: "urdu-script.md",
-            english: "english.md",
-          } as const)[body.outputScript];
-
-    const scriptInstruction = await readFile(
-      path.join(process.cwd(), "prompts", promptFile),
-      "utf8"
-    );
+    const sourceConfig = getSourceLanguageConfig(body.inputLanguage);
+    const outputConfig = getOutputFormatConfig(body.outputScript);
+    const scriptInstruction = await loadOutputPrompt(body.outputScript);
     const glossary = body.glossary?.length
       ? `Glossary (use these exact spellings): ${body.glossary.join(", ")}`
       : "Glossary: none";
@@ -67,10 +57,11 @@ export async function POST(request: Request) {
 
     const provider = new GroqLlmProvider();
     const model = process.env.GROQ_LLM_MODEL ?? "llama-3.3-70b-versatile";
-    const systemPrompt = `${scriptInstruction}\n\n${glossary}\n${emojiNote}\nReturn ONLY a JSON array of objects with keys id, start, end, text. Keep EVERY id and timestamp identical, and keep every segment's word count within +/-15% of its input.`;
+    const systemPrompt = `${scriptInstruction}\n\nSource language: ${body.inputLanguage}. Output: ${outputConfig.label}.\n${glossary}\n${emojiNote}\nReturn ONLY a JSON array of objects with keys id, start, end, text. Keep EVERY id and timestamp identical, and keep every segment's word count within +/-15% of its input.`;
 
     const finalSegments: CaptionSegment[] = [];
     const revertedIds: string[] = [];
+    const warnings: string[] = [];
     let retriedBatches = 0;
 
     for (let offset = 0; offset < body.segments.length; offset += BATCH_SIZE) {
@@ -80,13 +71,14 @@ export async function POST(request: Request) {
 
       let validation = null as ReturnType<typeof validateAndMergePostprocess> | null;
       let lastFailureReason = "";
+      let semanticInvalidIds = new Set<string>();
 
       for (let attempt = 0; attempt < 2; attempt++) {
         if (attempt > 0) retriedBatches += 1;
 
         const retryHint =
           attempt > 0
-            ? `\nCORRECTION REQUIRED: Previous output failed validation (${lastFailureReason}). You MUST return all ${batch.length} segments with identical id, start, end, and word count within +/-15% per segment.`
+            ? `\nCORRECTION REQUIRED: Previous output failed validation (${lastFailureReason}). Transliterate the source-language words only; English translations are forbidden. Return all ${batch.length} segments with identical id, start, end, and word count within +/-15% per segment.`
             : "";
 
         try {
@@ -99,19 +91,63 @@ export async function POST(request: Request) {
           );
           const parsed = parsePostprocessJson(content);
           validation = validateAndMergePostprocess(batch, parsed);
+          semanticInvalidIds = new Set(
+            (body.outputScript === "roman-urdu" || body.outputScript === "roman" || body.outputScript === "roman-punjabi"
+              ? validation.segments.filter((segment) => validateRomanOutput(segment.text, sourceConfig.id as SourceLanguage).length > 0)
+              : [])
+              .map((segment) => segment.id)
+          );
+          if (semanticInvalidIds.size > 0) {
+            validation.validAll = false;
+            validation.invalidIds.push(...semanticInvalidIds);
+            lastFailureReason = `Roman script/language check failed for ${[...semanticInvalidIds].join(", ")}`;
+          }
           if (validation.validAll) break;
-          lastFailureReason = validation.reasons.slice(0, 3).join("; ");
+          if (!lastFailureReason) lastFailureReason = validation.reasons.slice(0, 3).join("; ");
         } catch (err) {
           lastFailureReason = err instanceof Error ? err.message : "Invalid JSON response";
         }
       }
 
       if (validation) {
-        finalSegments.push(...validation.segments);
+        const safeSegments = validation.segments.map((segment) => {
+          const wasReverted = validation!.revertedIds.includes(segment.id);
+          const tagged = {
+            ...segment,
+            sourceLanguage: body.inputLanguage,
+            outputScript: body.outputScript,
+            ...(wasReverted ? { needsReview: true, reviewReason: "LLM output failed structural validation; original segment retained for review" } : {}),
+          };
+          if (!semanticInvalidIds.has(segment.id)) return tagged;
+          const original = batch.find((item) => item.id === segment.id)!;
+          return {
+            ...tagged,
+            text: transliterateToLatin(original.text, sourceConfig.id as SourceLanguage),
+            needsReview: true,
+            reviewReason: "LLM output failed the Roman-script/source-language check; deterministic transliteration fallback used",
+          };
+        });
+        finalSegments.push(...safeSegments);
         revertedIds.push(...validation.revertedIds);
+        revertedIds.push(...semanticInvalidIds);
       } else {
-        finalSegments.push(...batch);
-        revertedIds.push(...batch.map((seg) => seg.id));
+        const isRomanOutput = body.outputScript === "roman-urdu" || body.outputScript === "roman" || body.outputScript === "roman-punjabi";
+        const reason = lastFailureReason || "The language model returned no usable output after two attempts";
+        warnings.push(`Batch starting at segment "${batch[0]?.id ?? offset}" used a fallback because post-processing failed: ${reason}`);
+        for (const segment of batch) {
+          const fallbackText = isRomanOutput
+            ? transliterateToLatin(segment.text, sourceConfig.id as SourceLanguage)
+            : segment.text;
+          finalSegments.push({
+            ...segment,
+            text: fallbackText,
+            sourceLanguage: body.inputLanguage,
+            outputScript: body.outputScript,
+            needsReview: true,
+            reviewReason: `Post-processing failed after two attempts: ${reason}. ${isRomanOutput ? "Rule-based transliteration fallback used." : "Original transcript retained."}`,
+          });
+          revertedIds.push(segment.id);
+        }
       }
     }
 
@@ -119,8 +155,10 @@ export async function POST(request: Request) {
       segments: finalSegments,
       retriedBatches,
       revertedIds,
+      warnings,
     });
   } catch (error) {
+    console.error("[CaptionForge][postprocess] Request failed", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Post-processing failed" },
       { status: 500 }

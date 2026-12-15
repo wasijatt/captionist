@@ -25,10 +25,6 @@ export function isWordCountWithinTolerance(
   const outWords = countWords(outputText);
   if (inWords === 0) return outWords === 0;
   if (outWords === 0) return false;
-  // Short segments (<= 6 words) can legitimately shift by 1-2 words during Devanagari/Urdu -> Roman Hinglish transliteration.
-  if (inWords <= 6) {
-    return Math.abs(outWords - inWords) <= 2;
-  }
   const diffRatio = Math.abs(outWords - inWords) / inWords;
   return diffRatio <= tolerance;
 }

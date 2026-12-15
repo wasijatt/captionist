@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { isLatinScriptOnly, looksLikeEnglishTranslation } from "../../lib/captions/transliteration";
 
 const ROMAN_URDU_VARIANTS: Record<string, string> = {
   hay: "hai",
@@ -67,6 +68,20 @@ export function computeWer(referenceText: string, hypothesisText: string, normal
   };
 }
 
+export function evaluateLanguageErrors(text: string, language: "roman-urdu" | "hinglish") {
+  const blocks = text.split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean);
+  const segmentTexts = blocks.map((block) =>
+    block.split(/\r?\n/).filter((line) => !/^\d+$/.test(line.trim()) && !/\d{2}:\d{2}:\d{2}[,.]\d{3}\s*-->/.test(line)).join(" ").trim()
+  ).filter(Boolean);
+  const invalid = segmentTexts.filter((segment) => !isLatinScriptOnly(segment) || looksLikeEnglishTranslation(segment));
+  return {
+    language,
+    segments: segmentTexts.length,
+    wrongLanguageSegments: invalid.length,
+    wrongLanguagePercent: segmentTexts.length ? Number((invalid.length * 100 / segmentTexts.length).toFixed(2)) : 0,
+  };
+}
+
 if (typeof process !== "undefined" && process.argv[1]?.endsWith("wer.ts")) {
   const args = process.argv.slice(2);
   const value = (name: string) => {
@@ -76,11 +91,14 @@ if (typeof process !== "undefined" && process.argv[1]?.endsWith("wer.ts")) {
   const referencePath = value("--reference");
   const hypothesisPath = value("--hypothesis");
   const mode = value("--normalize") ?? "roman-urdu";
+  const language = value("--language") as "roman-urdu" | "hinglish" | undefined;
   if (!referencePath) {
     console.log("Usage: npm run eval:wer -- --reference reference.srt [--hypothesis hypothesis.srt] [--normalize roman-urdu|none]");
     process.exit(0);
   }
   const ref = fs.readFileSync(referencePath, "utf8");
   const hyp = hypothesisPath ? fs.readFileSync(hypothesisPath, "utf8") : "";
-  console.log(JSON.stringify(computeWer(ref, hyp, mode !== "none"), null, 2));
+  const report: Record<string, unknown> = { ...computeWer(ref, hyp, mode !== "none") };
+  if (language) report.languageQuality = evaluateLanguageErrors(hyp, language);
+  console.log(JSON.stringify(report, null, 2));
 }

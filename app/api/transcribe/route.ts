@@ -2,17 +2,20 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { GroqSpeechProvider } from "@/lib/providers/groq";
 import { withFallback } from "@/lib/providers/fallback";
-import { buildTranscribePrompt, WHISPER_LANGUAGE_MAP } from "@/lib/captions/prompt";
+import { buildTranscribePrompt } from "@/lib/captions/prompt";
 import type { CaptionSegment } from "@/lib/captions/types";
+import { getOutputFormatConfig, getSourceLanguageConfig } from "@/lib/languages";
 
 const querySchema = z.object({
-  language: z.enum(["roman-urdu", "hinglish", "urdu", "hindi", "punjabi", "english", "auto"]).default("roman-urdu"),
+  language: z.string().default("roman-urdu"),
+  outputScript: z.string().default("roman-urdu"),
   offset: z.coerce.number().min(0).max(86400).default(0),
   glossary: z.string().max(2000).optional(),
   previousText: z.string().max(1000).optional(),
   temperature: z.coerce.number().min(0).max(1).default(0),
   model: z.string().max(120).optional(),
   languageOverride: z.enum(["ur", "hi", "en", "pa"]).optional(),
+  compareLanguageLocked: z.enum(["true", "false"]).default("false"),
   autoCompare: z.enum(["true", "false"]).default("false"),
 });
 
@@ -43,12 +46,14 @@ export async function POST(request: Request) {
     const formPrevious = form.get("previousText");
     const options = querySchema.parse({
       language: url.searchParams.get("language") ?? "roman-urdu",
+      outputScript: url.searchParams.get("outputScript") ?? "roman-urdu",
       offset: url.searchParams.get("offset") ?? "0",
       glossary: url.searchParams.get("glossary") ?? "",
       previousText: typeof formPrevious === "string" ? formPrevious : (url.searchParams.get("previousText") ?? ""),
       temperature: url.searchParams.get("temperature") ?? "0",
       model: url.searchParams.get("model") ?? undefined,
       languageOverride: url.searchParams.get("languageOverride") ?? undefined,
+      compareLanguageLocked: url.searchParams.get("compareLanguageLocked") ?? "false",
       autoCompare: url.searchParams.get("autoCompare") ?? "false",
     });
 
@@ -59,8 +64,18 @@ export async function POST(request: Request) {
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) return NextResponse.json({ error: "GROQ_API_KEY is not configured" }, { status: 503 });
 
+    const sourceLanguage = getSourceLanguageConfig(options.language).id;
+    const languageConfig = getSourceLanguageConfig(sourceLanguage);
+    const outputConfig = getOutputFormatConfig(options.outputScript);
+    if (options.languageOverride && options.languageOverride !== languageConfig.whisperLanguage) {
+      const isLockedCompare = options.compareLanguageLocked === "true" && ["ur", "hi"].includes(options.languageOverride);
+      if (!isLockedCompare) {
+        throw new Error(`Whisper language override "${options.languageOverride}" does not match selected source language "${sourceLanguage}"`);
+      }
+    }
+    const translationTask = options.outputScript === "english" && sourceLanguage !== "english";
     const prompt = buildTranscribePrompt({
-      language: options.language,
+      language: sourceLanguage,
       glossary: options.glossary,
       previousText: options.previousText,
     });
@@ -80,9 +95,10 @@ export async function POST(request: Request) {
               return provider.transcribe(audio, {
                 apiKey,
                 model: primaryModel,
-                languageHint: langHint,
+                languageHint: translationTask ? undefined : langHint,
                 prompt,
-                temperature: options.temperature,
+                temperature: 0,
+                task: translationTask ? "translations" : "transcriptions",
               });
             },
           },
@@ -93,9 +109,10 @@ export async function POST(request: Request) {
               return provider.transcribe(audio, {
                 apiKey,
                 model: fallbackModel,
-                languageHint: langHint,
+                languageHint: translationTask ? undefined : langHint,
                 prompt,
-                temperature: options.temperature,
+                temperature: 0,
+                task: translationTask ? "translations" : "transcriptions",
               });
             },
           },
@@ -105,7 +122,7 @@ export async function POST(request: Request) {
       return { segments: segs, usedModel };
     };
 
-    if (options.autoCompare === "true") {
+    if (options.autoCompare === "true" && !translationTask) {
       const [urResult, hiResult] = await Promise.all([runWithLang("ur"), runWithLang("hi")]);
       const urConf = averageConfidence(urResult.segments);
       const hiConf = averageConfidence(hiResult.segments);
@@ -118,29 +135,45 @@ export async function POST(request: Request) {
         winner,
       });
 
+      const comparedSegments = shiftSegments(chosen.segments, options.offset).map((segment) => ({
+        ...segment,
+        sourceLanguage,
+        outputScript: options.outputScript,
+      }));
       return NextResponse.json({
         model: chosen.usedModel,
+        languageHint: winner,
+        whisperLanguage: winner,
+        outputLabel: outputConfig.label,
         autoCompareWinner: winner,
         autoCompareScores: { ur: Number(urConf.toFixed(3)), hi: Number(hiConf.toFixed(3)) },
-        segments: shiftSegments(chosen.segments, options.offset),
+        segments: comparedSegments,
       });
     }
 
-    const languageHint =
-      options.languageOverride ?? (options.language === "auto" ? undefined : WHISPER_LANGUAGE_MAP[options.language]);
+    const languageHint = translationTask ? undefined : options.languageOverride ?? languageConfig.whisperLanguage;
     const { segments, usedModel } = await runWithLang(languageHint);
 
     console.info("[CaptionForge][transcribe]", {
       model: usedModel,
+      selectedLanguage: options.language,
       languageHint: languageHint ?? "auto",
       offset: options.offset,
       temperature: options.temperature,
       segmentCount: segments.length,
     });
 
+    const outputSegments = shiftSegments(segments, options.offset).map((segment) => ({
+      ...segment,
+      sourceLanguage,
+      outputScript: options.outputScript,
+    }));
     return NextResponse.json({
       model: usedModel,
-      segments: shiftSegments(segments, options.offset),
+      languageHint: languageHint ?? "auto",
+      whisperLanguage: languageHint ?? languageConfig.whisperLanguage,
+      outputLabel: outputConfig.label,
+      segments: outputSegments,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Transcription failed";
