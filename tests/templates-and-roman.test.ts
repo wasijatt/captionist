@@ -6,7 +6,7 @@ import { BUILTIN_TEMPLATES } from "../lib/templates/registry";
 import { captionTemplateSchema, templateToCaptionStyle } from "../lib/templates/schema";
 import { computePreviewFrameState, renderTemplateToAss } from "../lib/templates/renderer";
 import { computeWer } from "../scripts/eval/wer";
-import { cloneLottieWithCaption } from "../lib/templates/lottieText";
+import { cloneLottieWithCaption, distributeCaptionWords } from "../lib/templates/lottieText";
 
 describe("Part 1: Roman Urdu first-class support & WER", () => {
   it("normalizes Roman Urdu spelling variants before computing WER", () => {
@@ -54,6 +54,12 @@ describe("Part 2: Dynamic-programming word alignment & lines", () => {
 });
 
 describe("Part 3: Template JSON validation & ASS/Preview rendering", () => {
+  it("distributes long Extraordinary captions across original layers without dropping words", () => {
+    const words = "one two three four five six seven eight nine ten eleven twelve".split(" ");
+    const groups = distributeCaptionWords(words, 5);
+    expect(groups.join(" ").split(" ").filter(Boolean)).toEqual(words);
+  });
+
   it("preserves Extraordinary layer positions and maps customized text/color into Lottie layers", () => {
     const extraordinary = BUILTIN_TEMPLATES.find((template) => template.category === "Extraordinary");
     const style = extraordinary ? templateToCaptionStyle(extraordinary) : undefined;

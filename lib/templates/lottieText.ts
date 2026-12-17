@@ -17,28 +17,39 @@ function logicalTextLayers(layers: any[]): any[] {
   );
 }
 
-function wordsForLayer(words: string[], layerIndex: number, layerCount: number): string {
-  if (!words.length) return "";
-  if (layerCount === 1) return words.join(" ");
+export function distributeCaptionWords(words: string[], layerCount: number): string[] {
+  if (!words.length) return Array.from({ length: layerCount }, () => "");
+  if (layerCount === 1) return [words.join(" ")];
 
-  // The supplied Extraordinary design has separate, deliberately positioned
-  // groups ("Creat", "Content", "for", "viral", "reels"). Keep that layout.
-  if (layerCount > 1 && words.length === 1) {
-    const logical = logicalTextLayersFromAllCount(layerCount);
-    if (logical === 5) {
-      if (layerIndex === 0) return words[0];
-      return "";
-    }
+  if (words.length <= layerCount) {
+    return Array.from({ length: layerCount }, (_, index) => words[index] ?? "");
   }
 
-  if (words.length <= layerCount) return words[layerIndex] ?? "";
+  const counts = [1, 1, 1, 1, 1];
+  let remaining = words.length - counts.length;
 
-  const chunkSize = Math.ceil(words.length / layerCount);
-  return words.slice(layerIndex * chunkSize, (layerIndex + 1) * chunkSize).join(" ");
-}
+  // Keep the large "Content" emphasis dominant, then spread overflow evenly
+  // across the three short-word groups instead of clipping or enlarging the canvas.
+  const contentTarget = Math.max(1, Math.ceil(words.length * 0.35));
+  const extraContent = Math.min(remaining, contentTarget - 1);
+  counts[1] += extraContent;
+  remaining -= extraContent;
 
-function logicalTextLayersFromAllCount(count: number): number {
-  return count;
+  let index = 2;
+  while (remaining > 0) {
+    counts[index] += 1;
+    remaining--;
+    index++;
+    if (index >= counts.length) index = 2;
+  }
+
+  const groups: string[] = [];
+  let cursor = 0;
+  for (const count of counts) {
+    groups.push(words.slice(cursor, cursor + count).join(" "));
+    cursor += count;
+  }
+  return groups;
 }
 
 export function cloneLottieWithCaption(
@@ -58,10 +69,12 @@ export function cloneLottieWithCaption(
   );
   const textLayers = [...logicalLayers, ...duplicateLayers];
   const suppliedTextLayerCount = logicalLayers.length;
+  const distributed = distributeCaptionWords(words, suppliedTextLayerCount);
 
   textLayers.forEach((layer: any) => {
     const source = layer?.t?.d?.k?.[0]?.s;
     if (!source) return;
+    const originalText = String(source.t || "");
 
     const name = String(layer?.nm || "");
     const shadowOrGlow = /shadow|glow|blur/i.test(name);
@@ -82,20 +95,20 @@ export function cloneLottieWithCaption(
     } else {
       let replacement = source.t;
       if (suppliedTextLayerCount === 5) {
-        if (logicalIndex === 0) replacement = words[0] ?? "";
-        else if (logicalIndex === 1) replacement = words.slice(1, 3).join(" ") || "";
-        else if (logicalIndex === 2) replacement = words[3] ?? "";
-        else if (logicalIndex === 3) replacement = words[4] ?? "";
-        else if (logicalIndex === 4) replacement = words.slice(5).join(" ") || "";
+        replacement = distributed[logicalIndex] ?? "";
       } else {
-        replacement = wordsForLayer(words, logicalIndex, suppliedTextLayerCount);
+        replacement = distributed[logicalIndex] ?? "";
       }
       source.t = replacement;
     }
 
     if (style) {
       const fontScale = Math.max(0.65, Math.min(1.8, style.fontSize / templateFontSize));
-      source.s = Math.max(8, Number(source.s || templateFontSize) * fontScale);
+      const replacementLength = String(source.t || "").length;
+      const fitScale = originalText
+        ? Math.max(0.58, Math.min(1, Math.sqrt(originalText.length / Math.max(1, replacementLength))))
+        : 1;
+      source.s = Math.max(8, Number(source.s || templateFontSize) * fontScale * fitScale);
 
       const isAccent = /content/i.test(name) && !/shadow|glow|blur/i.test(name);
       const color = hexToLottieRgb(isAccent ? style.activeWordColor : style.color);
