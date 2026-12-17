@@ -2,8 +2,8 @@
 
 export const EXTRAORDINARY_TEMPLATES: unknown[] = [
   {
-    "id": "caption-templete-1",
-    "name": "Screenshot 2026 12 14 173933",
+    "id": "caption-templete",
+    "name": "Creative Content Reels",
     "category": "Extraordinary",
     "fontFamily": "Poppins-Medium",
     "fontWeight": 400,

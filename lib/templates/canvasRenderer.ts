@@ -2,6 +2,27 @@ import type { CaptionSegment, CaptionStyle } from "@/lib/captions/types";
 import type { CaptionTemplate } from "./schema";
 import { computePreviewFrameState } from "./renderer";
 
+const lottieCanvasCache = new Map<string, { canvas: HTMLCanvasElement; animation: any }>();
+
+function cloneRawWithCaption(raw: unknown, text: string): unknown {
+  if (!text) return raw;
+  const cloned = JSON.parse(JSON.stringify(raw));
+  if (!cloned || !Array.isArray(cloned.layers)) return cloned;
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  const textLayers = cloned.layers.filter((layer: { ty?: number }) => layer?.ty === 5);
+  textLayers.forEach((layer: any, index: number) => {
+    const source = layer?.t?.d?.k?.[0]?.s;
+    if (!source) return;
+    if (textLayers.length === 1) source.t = text;
+    else if (words.length <= textLayers.length) source.t = words[index] ?? "";
+    else {
+      const chunkSize = Math.ceil(words.length / textLayers.length);
+      source.t = words.slice(index * chunkSize, (index + 1) * chunkSize).join(" ");
+    }
+  });
+  return cloned;
+}
+
 function hexToRgba(hexColor: string, opacity: number): string {
   const hex = hexColor.replace("#", "");
   if (!/^[0-9a-fA-F]{6}$/.test(hex)) return `rgba(0, 0, 0, ${opacity})`;
@@ -23,6 +44,51 @@ export function renderCaptionFrameToCanvas(
   template: CaptionTemplate,
   style: CaptionStyle
 ) {
+  if (template.category === "Extraordinary" && template.raw) {
+    const activeText = segments
+      .filter((segment) => segment.text.trim() && currentTime >= segment.start && currentTime <= segment.end)
+      .map((segment) => segment.text)
+      .join(" ");
+    const raw = template.raw as any;
+    const cacheKey = `${template.id}:${activeText}`;
+    let cached = lottieCanvasCache.get(cacheKey);
+
+    if (!cached) {
+      const canvas = document.createElement("canvas");
+      canvas.width = Number(raw.w) || 545;
+      canvas.height = Number(raw.h) || 959;
+      cached = { canvas, animation: null };
+      lottieCanvasCache.set(cacheKey, cached);
+      void import("lottie-web").then(({ default: lottie }) => {
+        const animation = lottie.loadAnimation({
+          container: canvas,
+          renderer: "canvas",
+          loop: false,
+          autoplay: false,
+          animationData: cloneRawWithCaption(raw, activeText),
+          rendererSettings: { preserveAspectRatio: "xMidYMid meet" },
+        });
+        const entry = lottieCanvasCache.get(cacheKey);
+        if (entry) entry.animation = animation;
+      });
+    }
+
+    if (cached.animation) {
+      const frame = Math.max(
+        Number(raw.ip) || 0,
+        Math.min(Number(raw.op) || 0, (Number(raw.ip) || 0) + currentTime * (Number(raw.fr) || 60))
+      );
+      cached.animation.goToAndStop(frame, true);
+      const lottieWidth = Number(raw.w) || 545;
+      const lottieHeight = Number(raw.h) || 959;
+      const scale = Math.min(width / lottieWidth, height / lottieHeight);
+      const drawWidth = lottieWidth * scale;
+      const drawHeight = lottieHeight * scale;
+      ctx.drawImage(cached.canvas, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+    }
+    return;
+  }
+
   const active = segments.filter(
     (seg) => seg.text.trim().length > 0 && currentTime >= seg.start && currentTime <= seg.end
   );

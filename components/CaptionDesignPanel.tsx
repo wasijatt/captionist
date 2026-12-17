@@ -17,6 +17,7 @@ import {
 import type { CaptionAlignment, CaptionPosition, CaptionStyle } from "@/lib/captions/types";
 import type { CaptionTemplate } from "@/lib/templates/schema";
 import { BUILTIN_TEMPLATES } from "@/lib/templates/registry";
+import LottieTemplatePreview from "./LottieTemplatePreview";
 
 interface CaptionDesignPanelProps {
   activeTemplate: CaptionTemplate;
@@ -176,6 +177,14 @@ export default function CaptionDesignPanel({
                   >
                     {/* Live thumbnail with user's own text */}
                     <div className="mb-1.5 grid h-14 place-items-center overflow-hidden rounded-lg bg-slate-950 px-1.5 text-center">
+                      {tpl.raw ? (
+                        <LottieTemplatePreview
+                          raw={tpl.raw}
+                          text={previewSnippet}
+                          loop
+                          className="h-full w-full"
+                        />
+                      ) : (
                       <span
                         dir={tpl.rtl ? "rtl" : "ltr"}
                         style={{
@@ -194,6 +203,7 @@ export default function CaptionDesignPanel({
                           {tpl.rtl ? "بہتر" : tpl.uppercase ? "NOW" : "hai"}
                         </span>
                       </span>
+                      )}
                     </div>
 
                     <div className="flex items-start justify-between gap-1">

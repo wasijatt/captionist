@@ -49,10 +49,12 @@ function importer(raw, fileStem, index) {
     (Array.isArray(layer?.ks?.p?.k) && typeof layer.ks.p.k[0] === "object")
   );
 
-  const id = textLayers.length > 1 ? `${slug(fileStem)}-${index + 1}` : slug(fileStem);
+  const id = slug(fileStem);
   return {
     id,
-    name: String(raw.nm || fileStem).replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+    name: fileStem === "caption-templete"
+      ? "Creative Content Reels"
+      : String(raw.nm || fileStem).replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
     category: "Extraordinary",
     fontFamily,
     fontWeight: /bold/i.test(layerStyle?.f || "") ? 700 : 400,

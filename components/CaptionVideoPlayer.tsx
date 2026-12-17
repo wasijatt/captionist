@@ -6,6 +6,7 @@ import type { CaptionSegment, CaptionStyle } from "@/lib/captions/types";
 import { toVtt } from "@/lib/captions/formats";
 import type { CaptionTemplate } from "@/lib/templates/schema";
 import { computePreviewFrameState } from "@/lib/templates/renderer";
+import LottieTemplatePreview from "./LottieTemplatePreview";
 
 interface CaptionVideoPlayerProps {
   file: File | null;
@@ -58,6 +59,7 @@ export default function CaptionVideoPlayer({
   const [showSafeZone, setShowSafeZone] = useState(false);
   const [mediaError, setMediaError] = useState<string | null>(null);
   const [stageHeight, setStageHeight] = useState(360);
+  const [stageWidth, setStageWidth] = useState(640);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -103,8 +105,10 @@ export default function CaptionVideoPlayer({
       if (video && video.videoWidth > 0 && video.videoHeight > 0 && boxWidth > 0 && boxHeight > 0) {
         const scale = Math.min(boxWidth / video.videoWidth, boxHeight / video.videoHeight);
         setStageHeight(Math.max(120, video.videoHeight * scale));
+        setStageWidth(Math.max(120, video.videoWidth * scale));
       } else if (boxHeight > 0) {
         setStageHeight(boxHeight);
+        setStageWidth(boxWidth);
       }
     };
 
@@ -264,6 +268,16 @@ export default function CaptionVideoPlayer({
     captionStyle.background || (captionStyle.outlineWidth === 0 && captionStyle.shadowDepth === 0)
       ? "none"
       : `0 ${Math.max(1, captionStyle.shadowDepth)}px ${Math.max(2, captionStyle.outlineWidth * 2)}px ${template.colors.outline || "#000000"}, 0 0 ${Math.max(1, captionStyle.outlineWidth)}px ${template.colors.outline || "#000000"}`;
+  const lottieRaw =
+    template.category === "Extraordinary" && template.raw &&
+    typeof template.raw === "object"
+      ? template.raw
+      : null;
+  const lottieNativeWidth = lottieRaw ? Number((lottieRaw as { w?: number }).w) || 545 : 1;
+  const lottieNativeHeight = lottieRaw ? Number((lottieRaw as { h?: number }).h) || 959 : 1;
+  const lottieScale = Math.min(stageWidth / lottieNativeWidth, stageHeight / lottieNativeHeight);
+  const lottieWidth = lottieNativeWidth * lottieScale;
+  const lottieHeight = lottieNativeHeight * lottieScale;
 
   return (
     <div className="flex h-full flex-col gap-2">
@@ -321,7 +335,29 @@ export default function CaptionVideoPlayer({
               </div>
             )}
 
-            {activeCaptions.length > 0 && (
+            {lottieRaw && (
+              <div
+                data-testid="lottie-caption-overlay"
+                className="pointer-events-none absolute z-10"
+                style={{
+                  left: "50%",
+                  top: "50%",
+                  width: `${lottieWidth}px`,
+                  height: `${lottieHeight}px`,
+                  transform: "translate(-50%, -50%)",
+                }}
+              >
+                <LottieTemplatePreview
+                  raw={lottieRaw}
+                  text={activeCaptions[0]?.text}
+                  frameSeconds={currentTime}
+                  loop
+                  className="h-full w-full"
+                />
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && (
               <div
                 data-testid="live-caption-overlay"
                 style={{
