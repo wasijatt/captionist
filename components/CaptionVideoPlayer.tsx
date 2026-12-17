@@ -401,6 +401,7 @@ export default function CaptionVideoPlayer({
                     : currentTime}
                   captionStyle={captionStyle}
                   templateFontSize={template.fontSize}
+                  templateFontFamily={template.fontFamily}
                   fixedText={fixedLottie}
                   loop={!fixedLottie}
                   className="h-full w-full"

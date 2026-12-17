@@ -6,7 +6,12 @@ import { BUILTIN_TEMPLATES } from "../lib/templates/registry";
 import { captionTemplateSchema, templateToCaptionStyle } from "../lib/templates/schema";
 import { computePreviewFrameState, renderTemplateToAss } from "../lib/templates/renderer";
 import { computeWer } from "../scripts/eval/wer";
-import { cloneLottieWithCaption, distributeCaptionWords } from "../lib/templates/lottieText";
+import {
+  cloneLottieWithCaption,
+  distributeCaptionWords,
+  splitViralCaption,
+} from "../lib/templates/lottieText";
+import { computeViralCaptionLayout } from "../lib/templates/viralCaptionRenderer";
 
 describe("Part 1: Roman Urdu first-class support & WER", () => {
   it("normalizes Roman Urdu spelling variants before computing WER", () => {
@@ -60,6 +65,29 @@ describe("Part 3: Template JSON validation & ASS/Preview rendering", () => {
     expect(groups.join(" ").split(" ").filter(Boolean)).toEqual(words);
   });
 
+  it("splits generated captions into the template lead, headline, and animated subtitle", () => {
+    const result = splitViralCaption("Creat Content for viral reels");
+    expect(result).toEqual({
+      lead: "Creat",
+      headline: "Content",
+      subtitle: ["for", "viral", "reels"],
+    });
+
+    const longResult = splitViralCaption("one two three four five six seven eight");
+    expect([longResult.lead, longResult.headline, ...longResult.subtitle].join(" ").split(" "))
+      .toEqual("one two three four five six seven eight".split(" "));
+  });
+
+  it("renders every generated word in the dynamic preview layout", () => {
+    const template = BUILTIN_TEMPLATES.find((item) => item.id === "caption-templete")!;
+    const style = templateToCaptionStyle(template);
+    const caption = "this generated caption keeps every word in the template";
+    const layout = computeViralCaptionLayout(template.raw, caption, 2, style, template.fontSize, template.fontFamily);
+    expect(layout.layers.map((layer) => layer.text).join(" ").split(/\s+/)).toEqual(caption.split(" "));
+    expect(layout.layers.find((layer) => layer.role === "headline")?.color).toBe("#D90002");
+    expect(layout.layers.every((layer) => layer.opacity === 1)).toBe(true);
+  });
+
   it("preserves Extraordinary layer positions and maps customized text/color into Lottie layers", () => {
     const extraordinary = BUILTIN_TEMPLATES.find((template) => template.category === "Extraordinary");
     const style = extraordinary ? templateToCaptionStyle(extraordinary) : undefined;
@@ -98,13 +126,13 @@ describe("Part 3: Template JSON validation & ASS/Preview rendering", () => {
     expect(extraordinary?.raw).toMatchObject({ v: "5.12.2", fr: 60, w: 545, h: 959 });
   });
 
-  it("registers the reference video as a fixed-text Lottie intro with its red headline accent", () => {
+  it("registers the reference video as a dynamic Lottie template with its red headline accent", () => {
     const template = BUILTIN_TEMPLATES.find((item) => item.id === "caption-templete");
     const referenceJson = JSON.parse(
       fs.readFileSync(path.join(process.cwd(), "templates", "extraordinary", "caption-templete.json"), "utf8")
     );
     expect(template?.name).toBe("Viral Content Intro");
-    expect(template?.fixedText).toBe(true);
+    expect(template?.fixedText).toBeUndefined();
     expect(template?.raw).toEqual(referenceJson);
     expect(template?.colors.text).toBe("#FFFFFF");
     expect(template?.colors.highlight).toBe("#D90002");
@@ -117,15 +145,21 @@ describe("Part 3: Template JSON validation & ASS/Preview rendering", () => {
       ]),
     });
 
-    const unchanged = cloneLottieWithCaption(
+    const customized = cloneLottieWithCaption(
       template?.raw,
-      "this generated caption must not replace the original words",
+      "this generated caption keeps every word in the template",
       templateToCaptionStyle(template!),
-      template!.fontSize,
-      false
+      template!.fontSize
     ) as typeof referenceJson;
-    expect(unchanged.layers.find((layer: { nm: string }) => layer.nm === "Creat").t.d.k[0].s.t).toBe("Creat");
-    expect(unchanged.layers.find((layer: { nm: string }) => layer.nm === "Content ").t.d.k[0].s.t).toBe("Content ");
+    expect(customized.chars).toEqual([]);
+    const visibleWords = customized.layers
+      .filter((layer: { ty: number; nm: string }) => layer.ty === 5 && !/shadow|glow|blur/i.test(layer.nm))
+      .map((layer: { t: { d: { k: Array<{ s: { t: string } }> } } }) => layer.t.d.k[0].s.t)
+      .filter(Boolean)
+      .join(" ");
+    expect(visibleWords.split(/\s+/)).toEqual(
+      "this generated caption keeps every word in the template".split(" ")
+    );
   });
   it("validates >= 20 built-in templates and >= 6 Urdu/Roman friendly templates", () => {
     expect(BUILTIN_TEMPLATES.length).toBeGreaterThanOrEqual(20);

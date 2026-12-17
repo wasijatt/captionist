@@ -6929,7 +6929,6 @@ export const EXTRAORDINARY_TEMPLATES: unknown[] = [
         }
       ]
     },
-    "imported": true,
-    "fixedText": true
+    "imported": true
   }
 ];

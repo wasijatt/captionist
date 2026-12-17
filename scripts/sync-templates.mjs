@@ -101,7 +101,6 @@ function importer(raw, fileStem, index) {
     letterSpacing: Number(layerStyle?.tr) || 0,
     raw,
     imported: true,
-    fixedText: fileStem === "caption-templete",
   };
 }
 

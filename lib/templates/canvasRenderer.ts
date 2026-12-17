@@ -2,6 +2,7 @@ import type { CaptionSegment, CaptionStyle } from "@/lib/captions/types";
 import type { CaptionTemplate } from "./schema";
 import { computePreviewFrameState } from "./renderer";
 import { cloneLottieWithCaption } from "./lottieText";
+import { drawViralCaptionToCanvas } from "./viralCaptionRenderer";
 
 const lottieCanvasCache = new Map<string, { canvas: HTMLCanvasElement; animation: any }>();
 
@@ -31,6 +32,21 @@ export function renderCaptionFrameToCanvas(
       (segment) => segment.text.trim() && currentTime >= segment.start && currentTime <= segment.end
     );
     const fixedText = Boolean(template.fixedText);
+    if (!fixedText) {
+      if (activeSegment) {
+        drawViralCaptionToCanvas(
+          ctx,
+          template.raw,
+          activeSegment.text,
+          Math.max(0, currentTime - activeSegment.start),
+          style,
+          template.fontSize,
+          template.fontFamily
+        );
+      }
+      return;
+    }
+
     const raw = template.raw as any;
     const animationDuration = Math.max(
       0,
