@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "templates:sync": "node scripts/sync-templates.mjs",
+    "predev": "npm run templates:sync",
     "dev": "next dev --webpack",
+    "prebuild": "npm run templates:sync",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint"

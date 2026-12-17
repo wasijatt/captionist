@@ -53,6 +53,13 @@ describe("Part 2: Dynamic-programming word alignment & lines", () => {
 });
 
 describe("Part 3: Template JSON validation & ASS/Preview rendering", () => {
+  it("imports the Extraordinary Lottie template through the shared schema as canvas-only", () => {
+    const extraordinary = BUILTIN_TEMPLATES.find((template) => template.category === "Extraordinary");
+    expect(extraordinary).toBeDefined();
+    expect(extraordinary?.exportsViaCanvas).toBe(true);
+    expect(extraordinary?.raw).toBeDefined();
+    expect(extraordinary?.raw).toMatchObject({ v: "5.12.2", fr: 60, w: 545, h: 959 });
+  });
   it("validates >= 20 built-in templates and >= 6 Urdu/Roman friendly templates", () => {
     expect(BUILTIN_TEMPLATES.length).toBeGreaterThanOrEqual(20);
     const urduFriendly = BUILTIN_TEMPLATES.filter((t) => t.urduFriendly);

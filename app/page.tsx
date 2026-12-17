@@ -12,7 +12,7 @@ export default function Home() {
     <main className="min-h-screen">
       <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
         <a href="/" className="text-xl font-bold tracking-tight">
-          <span className="text-violet-600">Caption</span>Forge
+          <span className="text-violet-400">Caption</span>ist
         </a>
         <div className="flex items-center gap-3">
           <a className="text-sm font-medium" href="/admin">
@@ -27,8 +27,8 @@ export default function Home() {
             <Languages size={14} /> Hinglish • Urdu • Hindi • Punjabi • English
           </div>
           <h1 className="max-w-3xl text-5xl font-black leading-[1.05] tracking-tight sm:text-7xl">
-            Captions that understand{" "}
-            <span className="grad-text">how you speak.</span>
+            Captions that speak{" "}
+            <span className="grad-text">your language.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg text-slate-600 dark:text-slate-300">
             Upload video or audio and get accurate captions in Roman, Devanagari,

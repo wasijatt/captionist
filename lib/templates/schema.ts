@@ -22,7 +22,7 @@ export type TemplateAnimationType = z.infer<typeof templateAnimationTypeSchema>;
 export const captionTemplateSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  category: z.enum(["Bold", "Creator", "Minimal", "Kinetic", "Social", "Urdu & Roman"]),
+  category: z.enum(["Bold", "Creator", "Minimal", "Kinetic", "Social", "Urdu & Roman", "Extraordinary"]),
   fontFamily: z.string().min(1),
   fontWeight: z.union([z.literal(400), z.literal(600), z.literal(700), z.literal(800)]).default(700),
   fontSize: z.number().min(20).max(96),
@@ -58,7 +58,11 @@ export const captionTemplateSchema = z.object({
   featured: z.boolean().default(false),
   italic: z.boolean().default(false),
   letterSpacing: z.number().min(0).max(12).default(0),
-});
+  raw: z.unknown().optional(),
+  imported: z.boolean().optional(),
+  baseId: z.string().optional(),
+  overrides: z.record(z.string(), z.unknown()).optional(),
+}).passthrough();
 
 export type CaptionTemplate = z.infer<typeof captionTemplateSchema>;
 

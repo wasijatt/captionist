@@ -163,7 +163,7 @@ function logDrop(
     text: segment.text,
   };
   logList?.push(entry);
-  console.info("[CaptionForge][merge] Dropped segment", entry);
+  console.info("[Captionist][merge] Dropped segment", entry);
 }
 
 /**

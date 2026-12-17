@@ -43,7 +43,7 @@ const FONT_OPTIONS = [
   { value: "Noto Sans Devanagari", label: "Noto Sans Devanagari (Hindi)" },
 ];
 
-const CATEGORIES = ["All", "Featured", "Favorites", "Bold", "Creator", "Minimal", "Kinetic", "Social", "Urdu & Roman"] as const;
+const CATEGORIES = ["All", "Extraordinary", "Featured", "Favorites", "Bold", "Creator", "Minimal", "Kinetic", "Social", "Urdu & Roman"] as const;
 const COLOR_SWATCHES = ["#FFFFFF", "#FACC15", "#4ADE80", "#22D3EE", "#FB7185", "#000000"];
 
 export default function CaptionDesignPanel({
@@ -145,7 +145,9 @@ export default function CaptionDesignPanel({
                   onClick={() => setCategory(cat)}
                   className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                     category === cat
-                      ? "border-emerald-500 bg-emerald-500 text-slate-950"
+                      ? cat === "Extraordinary"
+                        ? "border-[#F5C26B] bg-[#F5C26B] text-[#241606]"
+                        : "border-emerald-500 bg-emerald-500 text-slate-950"
                       : "border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300"
                   }`}
                 >
@@ -198,6 +200,11 @@ export default function CaptionDesignPanel({
                       <div className="min-w-0">
                         <p className="truncate text-[11px] font-bold">{tpl.name}</p>
                         <p className="truncate text-[10px] text-slate-500">{tpl.category}</p>
+                        {tpl.category === "Extraordinary" && (
+                          <span className="mt-1 inline-flex rounded-full border border-[#F5C26B]/40 bg-[#F5C26B]/10 px-1.5 py-0.5 text-[8px] font-bold text-[#B7791F]">
+                            Extraordinary
+                          </span>
+                        )}
                       </div>
                       <div className="flex items-center gap-0.5">
                         <button

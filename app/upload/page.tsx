@@ -264,7 +264,7 @@ export default function UploadPage() {
     const exitCode = await ffmpeg.exec(args);
     if (exitCode !== 0) {
       const details = ffmpegErrorsRef.current.slice(-12).join("\n");
-      console.error("[CaptionForge][ffmpeg] Command failed", { args, exitCode, details });
+      console.error("[Captionist][ffmpeg] Command failed", { args, exitCode, details });
       throw new Error(
         details ? `${failureMessage}: ${details}` : `${failureMessage} (FFmpeg exit code ${exitCode})`
       );
@@ -592,7 +592,7 @@ export default function UploadPage() {
                 break;
               }
             } catch (recoverErr) {
-              console.warn("[CaptionForge][recovery] Retry failed", { target, attempt, recoverErr });
+              console.warn("[Captionist][recovery] Retry failed", { target, attempt, recoverErr });
             }
           }
         }
@@ -694,7 +694,7 @@ export default function UploadPage() {
         });
         triggerBlobDownload(
           out.blob,
-          transparentOnly ? `captionforge-overlay.${out.extension}` : `captionforge.${out.extension}`
+          transparentOnly ? `captionist-overlay.${out.extension}` : `captionist.${out.extension}`
         );
         if (!transparentOnly && file) {
           const check = await verifyExportedFrames(file, out.blob, captions);
@@ -716,7 +716,7 @@ export default function UploadPage() {
 
       await ensureFontsInMemfs(ffmpeg);
       try {
-        await ffmpeg.deleteFile("captionforge.mp4");
+        await ffmpeg.deleteFile("captionist.mp4");
       } catch {
         // Ignore if no previous output exists.
       }
@@ -758,20 +758,20 @@ export default function UploadPage() {
             "128k",
             "-movflags",
             "+faststart",
-            "captionforge.mp4",
+            "captionist.mp4",
           ],
           "MP4 caption burn-in failed"
         );
 
-        const data = (await ffmpeg.readFile("captionforge.mp4")) as Uint8Array;
+        const data = (await ffmpeg.readFile("captionist.mp4")) as Uint8Array;
         if (!data.byteLength) throw new Error("FFmpeg produced an empty MP4 file.");
         const mp4Blob = new Blob([new Uint8Array(data)], { type: "video/mp4" });
-        triggerBlobDownload(mp4Blob, "captionforge.mp4");
+        triggerBlobDownload(mp4Blob, "captionist.mp4");
         const check = await verifyExportedFrames(file, mp4Blob, captions);
         if (check) setVerification(check);
         setStep("MP4 export verified & complete");
       } catch (ffmpegErr) {
-        console.warn("[CaptionForge] FFmpeg MP4 burn-in failed, using Canvas + MediaRecorder fallback", ffmpegErr);
+        console.warn("[Captionist] FFmpeg MP4 burn-in failed, using Canvas + MediaRecorder fallback", ffmpegErr);
         setStep("Falling back to Canvas renderer...");
         const out = await exportViaCanvasRecorder({
           sourceFile: file,
@@ -782,7 +782,7 @@ export default function UploadPage() {
           durationSeconds: duration || undefined,
           onProgress: (p) => setProgress(p),
         });
-        triggerBlobDownload(out.blob, `captionforge.${out.extension}`);
+        triggerBlobDownload(out.blob, `captionist.${out.extension}`);
         const check = await verifyExportedFrames(file, out.blob, captions);
         if (check) setVerification(check);
         setStep("Fallback canvas export complete");
@@ -803,7 +803,7 @@ export default function UploadPage() {
           : kind === "txt"
             ? toTxt(captions)
             : renderTemplateToAss(captions, activeTemplate, effectiveStyle);
-    triggerBlobDownload(new Blob([content], { type: "text/plain;charset=utf-8" }), `captionforge.${kind}`);
+    triggerBlobDownload(new Blob([content], { type: "text/plain;charset=utf-8" }), `captionist.${kind}`);
   };
 
   const searchReplace = () => {
@@ -817,12 +817,12 @@ export default function UploadPage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col bg-slate-50 dark:bg-[#090d14]">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur dark:border-slate-800 dark:bg-[#0e131d]/95">
+    <main className="flex h-dvh min-h-0 flex-col overflow-hidden bg-slate-50 dark:bg-[#06070D]">
+      <header className="h-[64px] shrink-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur dark:border-slate-800 dark:bg-[#0D0F1A]/95">
         <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link href="/" className="text-base font-black tracking-tight">
-              <span className="text-emerald-500">Caption</span>Forge
+              <span className="text-violet-400">Caption</span>ist
             </Link>
             <button
               type="button"
@@ -896,8 +896,8 @@ export default function UploadPage() {
         </div>
       </header>
 
-      <div className="mx-auto grid w-full max-w-[1680px] flex-1 gap-3 p-3 lg:grid-cols-[minmax(360px,1.15fr)_minmax(340px,1fr)_325px]">
-        <div className="flex min-w-0 flex-col gap-3">
+      <div className="mx-auto grid min-h-0 w-full max-w-[1680px] flex-1 gap-3 p-3 xl:grid-cols-[minmax(320px,1fr)_minmax(420px,1.4fr)_360px]">
+        <div className="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto">
           <div className="panel space-y-2 p-3 text-xs">
             <div className="flex flex-wrap items-end gap-2">
               <label className="min-w-[130px] flex-1">
@@ -1012,7 +1012,7 @@ export default function UploadPage() {
             </div>
           )}
 
-          <div className="panel flex min-h-[320px] flex-1 flex-col p-3">
+          <div className="panel flex min-h-0 flex-1 flex-col p-3">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-bold">Captions</h2>
@@ -1169,7 +1169,7 @@ export default function UploadPage() {
           />
         </div>
 
-        <div className="panel flex min-h-[480px] flex-col p-3">
+        <div className="panel flex min-h-0 flex-col p-3">
           <CaptionVideoPlayer
             key={file ? `${file.name}-${file.size}-${file.lastModified}` : "empty"}
             file={file}

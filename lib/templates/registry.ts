@@ -22,6 +22,7 @@ import typewriter from "../../templates/typewriter.json";
 import underlineSweep from "../../templates/underline-sweep.json";
 import urduGoldHighlight from "../../templates/urdu-gold-highlight.json";
 import urduNastaliqClassic from "../../templates/urdu-nastaliq-classic.json";
+import { EXTRAORDINARY_TEMPLATES } from "./extraordinary.generated";
 
 const RAW_TEMPLATES: unknown[] = [
   boldHighlight,
@@ -50,6 +51,8 @@ const RAW_TEMPLATES: unknown[] = [
 
 export const BUILTIN_TEMPLATES: CaptionTemplate[] = RAW_TEMPLATES.map((raw) =>
   captionTemplateSchema.parse(raw)
+).concat(
+  EXTRAORDINARY_TEMPLATES.map((raw) => captionTemplateSchema.parse(raw)).filter(Boolean)
 );
 
 export const DEFAULT_TEMPLATE_ID = "bold-highlight";
@@ -65,12 +68,28 @@ export function getTemplateById(
   );
 }
 
-const CUSTOM_KEY = "captionforge-custom-templates";
-const FAVORITES_KEY = "captionforge-favorite-templates";
-const FEATURED_KEY = "captionforge-featured-templates";
+const CUSTOM_KEY = "captionist-custom-templates";
+const FAVORITES_KEY = "captionist-favorite-templates";
+const FEATURED_KEY = "captionist-featured-templates";
+
+function migrateOldTemplateKeys() {
+  if (typeof window === "undefined") return;
+  const pairs = [
+    ["captionforge-custom-templates", CUSTOM_KEY],
+    ["captionforge-favorite-templates", FAVORITES_KEY],
+    ["captionforge-featured-templates", FEATURED_KEY],
+  ] as const;
+  for (const [oldKey, newKey] of pairs) {
+    if (window.localStorage.getItem(newKey) === null) {
+      const oldValue = window.localStorage.getItem(oldKey);
+      if (oldValue !== null) window.localStorage.setItem(newKey, oldValue);
+    }
+  }
+}
 
 export function loadCustomTemplates(): CaptionTemplate[] {
   if (typeof window === "undefined") return [];
+  migrateOldTemplateKeys();
   try {
     const raw = window.localStorage.getItem(CUSTOM_KEY);
     if (!raw) return [];
@@ -92,6 +111,7 @@ export function saveCustomTemplates(list: CaptionTemplate[]) {
 
 export function loadFavoriteTemplateIds(): string[] {
   if (typeof window === "undefined") return [];
+  migrateOldTemplateKeys();
   try {
     const raw = window.localStorage.getItem(FAVORITES_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
@@ -108,6 +128,7 @@ export function saveFavoriteTemplateIds(ids: string[]) {
 
 export function loadFeaturedOverrideIds(): string[] {
   if (typeof window === "undefined") return [];
+  migrateOldTemplateKeys();
   try {
     const raw = window.localStorage.getItem(FEATURED_KEY);
     const parsed = raw ? JSON.parse(raw) : [];

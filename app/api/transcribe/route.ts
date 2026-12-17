@@ -129,7 +129,7 @@ export async function POST(request: Request) {
       const winner = urConf >= hiConf ? "ur" : "hi";
       const chosen = winner === "ur" ? urResult : hiResult;
 
-      console.info("[CaptionForge][transcribe][auto-compare]", {
+      console.info("[Captionist][transcribe][auto-compare]", {
         urConf: Number(urConf.toFixed(3)),
         hiConf: Number(hiConf.toFixed(3)),
         winner,
@@ -154,7 +154,7 @@ export async function POST(request: Request) {
     const languageHint = translationTask ? undefined : options.languageOverride ?? languageConfig.whisperLanguage;
     const { segments, usedModel } = await runWithLang(languageHint);
 
-    console.info("[CaptionForge][transcribe]", {
+    console.info("[Captionist][transcribe]", {
       model: usedModel,
       selectedLanguage: options.language,
       languageHint: languageHint ?? "auto",

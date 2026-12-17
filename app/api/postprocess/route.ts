@@ -158,7 +158,7 @@ export async function POST(request: Request) {
       warnings,
     });
   } catch (error) {
-    console.error("[CaptionForge][postprocess] Request failed", error);
+    console.error("[Captionist][postprocess] Request failed", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Post-processing failed" },
       { status: 500 }

@@ -219,7 +219,7 @@ export default function CaptionVideoPlayer({
     if (!video || !file) return;
     if (video.paused || video.ended) {
       video.play().catch((err) => {
-        console.warn("[CaptionForge][player] Playback failed", err);
+        console.warn("[Captionist][player] Playback failed", err);
         setPlaying(false);
       });
     } else {

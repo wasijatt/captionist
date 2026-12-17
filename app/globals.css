@@ -47,15 +47,19 @@
 
 :root {
   color-scheme: light;
-  --background: #f8fafc;
-  --surface: #ffffff;
-  --border: #e2e8f0;
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
-  --accent: #0d9488;
-  --text: #0f172a;
-  --muted: #64748b;
-  --success: #16a34a;
+  --background: #F4F5FB;
+  --elevated: #FFFFFF;
+  --surface: #FFFFFF;
+  --raised: #EDF0FA;
+  --border: #E3E6F2;
+  --primary: #5B3FE0;
+  --primary-end: #3B6FE8;
+  --primary-hover: #4D35C6;
+  --accent: #2DD4BF;
+  --gold: #B7791F;
+  --text: #0E1020;
+  --muted: #5B6180;
+  --success: #2DD4BF;
   --warning: #d97706;
   --error: #dc2626;
   --caption-box: rgba(0, 0, 0, 0.65);
@@ -63,15 +67,19 @@
 
 :root.dark {
   color-scheme: dark;
-  --background: #0b1020;
-  --surface: #141b2d;
-  --border: #25304a;
-  --primary: #818cf8;
-  --primary-hover: #a5b4fc;
+  --background: #06070D;
+  --elevated: #0D0F1A;
+  --surface: #121528;
+  --raised: #181C33;
+  --border: rgba(255,255,255,0.08);
+  --primary: #7C5CFF;
+  --primary-end: #4F8BFF;
+  --primary-hover: #684AE7;
   --accent: #2dd4bf;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --success: #4ade80;
+  --gold: #F5C26B;
+  --text: #F4F5FB;
+  --muted: #9AA1C0;
+  --success: #2DD4BF;
   --warning: #fbbf24;
   --error: #f87171;
 }
@@ -85,6 +93,15 @@ body {
   font-family: Inter, "Noto Sans Devanagari", "Noto Nastaliq Urdu", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 16px;
   line-height: 1.6;
+}
+:root.dark body {
+  background:
+    radial-gradient(circle at 15% 10%, rgba(124,92,255,.12), transparent 28rem),
+    radial-gradient(circle at 85% 25%, rgba(79,139,255,.10), transparent 26rem),
+    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px),
+    var(--background);
+  background-size: auto, auto, 40px 40px, 40px 40px, auto;
 }
 button, input, select, textarea { font: inherit; }
 button, [role="button"] { cursor: pointer; }
@@ -128,9 +145,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .panel {
   border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 96%, white 4%), var(--elevated));
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.08),
+    0 2px 8px rgba(0,0,0,.12),
+    0 10px 28px rgba(0,0,0,.16),
+    0 18px 48px color-mix(in srgb, var(--primary) 6%, transparent);
+  backdrop-filter: blur(18px);
 }
 .caption-row:focus-within {
   border-color: var(--primary);
@@ -138,12 +160,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .export-button {
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
+  border-radius: 10px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 92%, white 8%), var(--raised));
   color: var(--text);
-  padding: 7px 12px;
+  padding: 8px 12px;
   font-size: 12px;
   font-weight: 800;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 4px 12px rgba(0,0,0,.12);
 }
 .export-button:hover { border-color: var(--primary); color: var(--primary); }
 .caption-preview-box {
