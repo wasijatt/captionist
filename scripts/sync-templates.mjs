@@ -38,6 +38,14 @@ function importer(raw, fileStem, index) {
   const height = Number(raw.h) || 1920;
   const textLayer = textLayers.find((layer) => layer?.p && layer?.t?.d?.k?.[0]?.s?.t) ?? textLayers[0];
   const layerStyle = textLayer?.t?.d?.k?.[0]?.s ?? style;
+  const mainTextLayer = textLayers
+    .filter((layer) => !/shadow|glow|blur/i.test(layer?.nm || ""))
+    .sort((left, right) => {
+      const leftSize = Number(left?.t?.d?.k?.[0]?.s?.s) || 0;
+      const rightSize = Number(right?.t?.d?.k?.[0]?.s?.s) || 0;
+      return rightSize - leftSize;
+    })[0];
+  const mainTextStyle = mainTextLayer?.t?.d?.k?.[0]?.s ?? layerStyle;
   const position = textLayer?.ks?.p?.k;
   const positionArray = Array.isArray(position) ? position : [width * 0.5, height * 0.5, 0];
   const fontFamily = layerStyle?.f || raw?.fonts?.list?.[0]?.fFamily || "Poppins";
@@ -54,6 +62,8 @@ function importer(raw, fileStem, index) {
     id,
     name: fileStem === "caption-templete"
       ? "Creative Content Reels"
+      : fileStem === "viral-content-intro"
+        ? "Viral Content Intro"
       : String(raw.nm || fileStem).replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
     category: "Extraordinary",
     fontFamily,
@@ -61,9 +71,7 @@ function importer(raw, fileStem, index) {
     fontSize: Math.min(96, Math.max(20, Number(layerStyle?.s) || 44)),
     colors: {
       text: textColor,
-      highlight: textLayers[1]?.t?.d?.k?.[0]?.s?.fc
-        ? rgbToHex(textLayers[1].t.d.k[0].s.fc)
-        : textColor,
+      highlight: mainTextStyle?.fc ? rgbToHex(mainTextStyle.fc) : textColor,
       outline: "#000000",
       shadow: shadowStyle?.fc ? rgbToHex(shadowStyle.fc) : "#000000",
       background: "#000000",

@@ -97,6 +97,25 @@ describe("Part 3: Template JSON validation & ASS/Preview rendering", () => {
     expect(extraordinary?.raw).toBeDefined();
     expect(extraordinary?.raw).toMatchObject({ v: "5.12.2", fr: 60, w: 545, h: 959 });
   });
+
+  it("registers the reference video as an unchanged Lottie template with its red headline accent", () => {
+    const template = BUILTIN_TEMPLATES.find((item) => item.id === "viral-content-intro");
+    const referenceJson = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), "templates", "extraordinary", "viral-content-intro.json"), "utf8")
+    );
+    expect(template?.name).toBe("Viral Content Intro");
+    expect(template?.raw).toEqual(referenceJson);
+    expect(template?.colors.text).toBe("#FFFFFF");
+    expect(template?.colors.highlight).toBe("#D90002");
+    expect(template?.raw).toMatchObject({
+      w: 545,
+      h: 959,
+      fr: 60,
+      layers: expect.arrayContaining([
+        expect.objectContaining({ nm: "Content ", ty: 5 }),
+      ]),
+    });
+  });
   it("validates >= 20 built-in templates and >= 6 Urdu/Roman friendly templates", () => {
     expect(BUILTIN_TEMPLATES.length).toBeGreaterThanOrEqual(20);
     const urduFriendly = BUILTIN_TEMPLATES.filter((t) => t.urduFriendly);
