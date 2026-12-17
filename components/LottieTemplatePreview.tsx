@@ -12,6 +12,7 @@ interface LottieTemplatePreviewProps {
   loop?: boolean;
   captionStyle?: CaptionStyle;
   templateFontSize?: number;
+  fixedText?: boolean;
 }
 
 export default function LottieTemplatePreview({
@@ -22,6 +23,7 @@ export default function LottieTemplatePreview({
   loop = true,
   captionStyle,
   templateFontSize = 37,
+  fixedText = false,
 }: LottieTemplatePreviewProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<any>(null);
@@ -36,7 +38,13 @@ export default function LottieTemplatePreview({
     void import("lottie-web").then(({ default: lottie }) => {
       if (cancelled || !host) return;
       host.replaceChildren();
-      const data = cloneLottieWithCaption(raw, text ?? "", captionStyle, templateFontSize) as any;
+      const data = cloneLottieWithCaption(
+        raw,
+        text ?? "",
+        captionStyle,
+        templateFontSize,
+        !fixedText
+      ) as any;
       animation = lottie.loadAnimation({
         container: host,
         renderer: "svg",
@@ -62,7 +70,7 @@ export default function LottieTemplatePreview({
       cancelled = true;
       animation?.destroy();
     };
-  }, [raw, text, loop, captionStyle, templateFontSize]);
+  }, [raw, text, loop, captionStyle, templateFontSize, fixedText]);
 
   useEffect(() => {
     const animation = animationRef.current;

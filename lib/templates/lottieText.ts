@@ -56,12 +56,13 @@ export function cloneLottieWithCaption(
   raw: unknown,
   text: string,
   style?: CaptionStyle,
-  templateFontSize = 37
+  templateFontSize = 37,
+  replaceText = true
 ): unknown {
   const cloned = JSON.parse(JSON.stringify(raw));
   if (!cloned || !Array.isArray(cloned.layers)) return cloned;
 
-  const words = text.trim().split(/\s+/).filter(Boolean);
+  const words = replaceText ? text.trim().split(/\s+/).filter(Boolean) : [];
   const allTextLayers = cloned.layers.filter((layer: any) => layer?.ty === 5);
   const logicalLayers = logicalTextLayers(allTextLayers);
   const duplicateLayers = allTextLayers.filter((layer: any) =>
@@ -92,7 +93,7 @@ export function cloneLottieWithCaption(
         const matchSource = match.t?.d?.k?.[0]?.s;
         if (matchSource?.t) source.t = matchSource.t;
       }
-    } else {
+    } else if (replaceText) {
       let replacement = source.t;
       if (suppliedTextLayerCount === 5) {
         replacement = distributed[logicalIndex] ?? "";

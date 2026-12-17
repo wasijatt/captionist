@@ -98,12 +98,13 @@ describe("Part 3: Template JSON validation & ASS/Preview rendering", () => {
     expect(extraordinary?.raw).toMatchObject({ v: "5.12.2", fr: 60, w: 545, h: 959 });
   });
 
-  it("registers the reference video as an unchanged Lottie template with its red headline accent", () => {
-    const template = BUILTIN_TEMPLATES.find((item) => item.id === "viral-content-intro");
+  it("registers the reference video as a fixed-text Lottie intro with its red headline accent", () => {
+    const template = BUILTIN_TEMPLATES.find((item) => item.id === "caption-templete");
     const referenceJson = JSON.parse(
-      fs.readFileSync(path.join(process.cwd(), "templates", "extraordinary", "viral-content-intro.json"), "utf8")
+      fs.readFileSync(path.join(process.cwd(), "templates", "extraordinary", "caption-templete.json"), "utf8")
     );
     expect(template?.name).toBe("Viral Content Intro");
+    expect(template?.fixedText).toBe(true);
     expect(template?.raw).toEqual(referenceJson);
     expect(template?.colors.text).toBe("#FFFFFF");
     expect(template?.colors.highlight).toBe("#D90002");
@@ -115,6 +116,16 @@ describe("Part 3: Template JSON validation & ASS/Preview rendering", () => {
         expect.objectContaining({ nm: "Content ", ty: 5 }),
       ]),
     });
+
+    const unchanged = cloneLottieWithCaption(
+      template?.raw,
+      "this generated caption must not replace the original words",
+      templateToCaptionStyle(template!),
+      template!.fontSize,
+      false
+    ) as typeof referenceJson;
+    expect(unchanged.layers.find((layer: { nm: string }) => layer.nm === "Creat").t.d.k[0].s.t).toBe("Creat");
+    expect(unchanged.layers.find((layer: { nm: string }) => layer.nm === "Content ").t.d.k[0].s.t).toBe("Content ");
   });
   it("validates >= 20 built-in templates and >= 6 Urdu/Roman friendly templates", () => {
     expect(BUILTIN_TEMPLATES.length).toBeGreaterThanOrEqual(20);

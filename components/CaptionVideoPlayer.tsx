@@ -304,6 +304,15 @@ export default function CaptionVideoPlayer({
     typeof template.raw === "object"
       ? template.raw
       : null;
+  const fixedLottie = Boolean(template.fixedText && lottieRaw);
+  const fixedLottieDuration = lottieRaw
+    ? Math.max(
+        0,
+        ((Number((lottieRaw as { op?: number }).op) || 0) -
+          (Number((lottieRaw as { ip?: number }).ip) || 0)) /
+          (Number((lottieRaw as { fr?: number }).fr) || 60)
+      )
+    : 0;
   const lottieNativeWidth = lottieRaw ? Number((lottieRaw as { w?: number }).w) || 545 : 1;
   const lottieNativeHeight = lottieRaw ? Number((lottieRaw as { h?: number }).h) || 959 : 1;
   const lottieScale = Math.min(stageWidth / lottieNativeWidth, stageHeight / lottieNativeHeight);
@@ -366,7 +375,7 @@ export default function CaptionVideoPlayer({
               </div>
             )}
 
-            {lottieRaw && (
+            {lottieRaw && (!fixedLottie || currentTime <= fixedLottieDuration) && (
               <div
                 data-testid="lottie-caption-overlay"
                 className="absolute z-10 cursor-move touch-none"
@@ -385,12 +394,15 @@ export default function CaptionVideoPlayer({
                 <LottieTemplatePreview
                   raw={lottieRaw}
                   text={activeCaptions[0]?.text}
-                  frameSeconds={activeCaptions[0]
+                  frameSeconds={fixedLottie
+                    ? currentTime
+                    : activeCaptions[0]
                     ? Math.max(0, currentTime - activeCaptions[0].start)
                     : currentTime}
                   captionStyle={captionStyle}
                   templateFontSize={template.fontSize}
-                  loop
+                  fixedText={fixedLottie}
+                  loop={!fixedLottie}
                   className="h-full w-full"
                 />
               </div>

@@ -59,6 +59,7 @@ export const captionTemplateSchema = z.object({
   italic: z.boolean().default(false),
   letterSpacing: z.number().min(0).max(12).default(0),
   raw: z.unknown().optional(),
+  fixedText: z.boolean().optional(),
   imported: z.boolean().optional(),
   baseId: z.string().optional(),
   overrides: z.record(z.string(), z.unknown()).optional(),

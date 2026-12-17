@@ -30,9 +30,17 @@ export function renderCaptionFrameToCanvas(
     const activeSegment = segments.find(
       (segment) => segment.text.trim() && currentTime >= segment.start && currentTime <= segment.end
     );
-    const activeText = activeSegment?.text ?? "";
+    const fixedText = Boolean(template.fixedText);
     const raw = template.raw as any;
-    const cacheKey = `${template.id}:${activeText}:${style.color}:${style.activeWordColor}:${style.fontSize}`;
+    const animationDuration = Math.max(
+      0,
+      ((Number(raw.op) || 0) - (Number(raw.ip) || 0)) / (Number(raw.fr) || 60)
+    );
+    if (fixedText && currentTime > animationDuration) return;
+    if (!fixedText && !activeSegment) return;
+
+    const activeText = activeSegment?.text ?? "";
+    const cacheKey = `${template.id}:${fixedText ? "fixed" : activeText}:${style.color}:${style.activeWordColor}:${style.fontSize}`;
     let cached = lottieCanvasCache.get(cacheKey);
 
     if (!cached) {
@@ -47,7 +55,13 @@ export function renderCaptionFrameToCanvas(
           renderer: "canvas",
           loop: false,
           autoplay: false,
-          animationData: cloneLottieWithCaption(raw, activeText, style, template.fontSize),
+          animationData: cloneLottieWithCaption(
+            raw,
+            activeText,
+            style,
+            template.fontSize,
+            !fixedText
+          ),
           rendererSettings: { preserveAspectRatio: "xMidYMid meet" },
         });
         const entry = lottieCanvasCache.get(cacheKey);
@@ -56,7 +70,11 @@ export function renderCaptionFrameToCanvas(
     }
 
     if (cached.animation) {
-      const localTime = activeSegment ? Math.max(0, currentTime - activeSegment.start) : currentTime;
+      const localTime = fixedText
+        ? currentTime
+        : activeSegment
+          ? Math.max(0, currentTime - activeSegment.start)
+          : currentTime;
       const frame = Math.max(
         Number(raw.ip) || 0,
         Math.min(Number(raw.op) || 0, (Number(raw.ip) || 0) + localTime * (Number(raw.fr) || 60))

@@ -61,9 +61,7 @@ function importer(raw, fileStem, index) {
   return {
     id,
     name: fileStem === "caption-templete"
-      ? "Creative Content Reels"
-      : fileStem === "viral-content-intro"
-        ? "Viral Content Intro"
+      ? "Viral Content Intro"
       : String(raw.nm || fileStem).replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
     category: "Extraordinary",
     fontFamily,
@@ -83,8 +81,8 @@ function importer(raw, fileStem, index) {
     boxPadding: 10,
     boxRadius: 8,
     position: {
-      x: Math.max(10, Math.min(90, (Number(positionArray[0]) / width) * 100)),
-      y: Math.max(8, Math.min(92, (Number(positionArray[1]) / height) * 100)),
+      x: 50,
+      y: 50,
       alignment: layerStyle?.j === 0 ? "left" : layerStyle?.j === 1 ? "right" : "center",
     },
     maxWordsPerLine: 4,
@@ -103,6 +101,7 @@ function importer(raw, fileStem, index) {
     letterSpacing: Number(layerStyle?.tr) || 0,
     raw,
     imported: true,
+    fixedText: fileStem === "caption-templete",
   };
 }
 

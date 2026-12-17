@@ -184,6 +184,7 @@ export default function CaptionDesignPanel({
                           text={previewSnippet}
                           captionStyle={templateToCaptionStyle(tpl)}
                           templateFontSize={tpl.fontSize}
+                          fixedText={tpl.fixedText}
                           loop
                           className="h-full w-full"
                         />
