@@ -6,6 +6,7 @@ import { BUILTIN_TEMPLATES } from "../lib/templates/registry";
 import { captionTemplateSchema, templateToCaptionStyle } from "../lib/templates/schema";
 import { computePreviewFrameState, renderTemplateToAss } from "../lib/templates/renderer";
 import { computeWer } from "../scripts/eval/wer";
+import { cloneLottieWithCaption } from "../lib/templates/lottieText";
 
 describe("Part 1: Roman Urdu first-class support & WER", () => {
   it("normalizes Roman Urdu spelling variants before computing WER", () => {
@@ -53,6 +54,36 @@ describe("Part 2: Dynamic-programming word alignment & lines", () => {
 });
 
 describe("Part 3: Template JSON validation & ASS/Preview rendering", () => {
+  it("preserves Extraordinary layer positions and maps customized text/color into Lottie layers", () => {
+    const extraordinary = BUILTIN_TEMPLATES.find((template) => template.category === "Extraordinary");
+    const style = extraordinary ? templateToCaptionStyle(extraordinary) : undefined;
+    if (extraordinary && style) {
+      style.color = "#123456";
+      style.activeWordColor = "#ABCDEF";
+      const cloned = cloneLottieWithCaption(
+        extraordinary.raw,
+        "one two three four five six",
+        style,
+        extraordinary.fontSize
+      ) as unknown as {
+        layers: Array<{
+          ty: number;
+          nm: string;
+          t?: {
+            d: {
+              k: Array<{ s: { t: string; fc: number[] } }>;
+            };
+          };
+        }>;
+      };
+      const textLayers = cloned.layers.filter((layer: { ty: number }) => layer.ty === 5);
+      const logical = textLayers.find((layer: { nm: string }) => layer.nm === "Content ");
+      expect(logical?.t?.d.k[0].s.t).toBe("two three");
+      expect(logical?.t?.d.k[0].s.fc).toEqual([171 / 255, 205 / 255, 239 / 255]);
+      expect(textLayers.find((layer) => layer.nm === "Creat")?.t?.d.k[0].s.t).toBe("one");
+    }
+  });
+
   it("imports the Extraordinary Lottie template through the shared schema as canvas-only", () => {
     const extraordinary = BUILTIN_TEMPLATES.find((template) => template.category === "Extraordinary");
     expect(extraordinary).toBeDefined();

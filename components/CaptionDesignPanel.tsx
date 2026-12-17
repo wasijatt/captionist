@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { CaptionAlignment, CaptionPosition, CaptionStyle } from "@/lib/captions/types";
 import type { CaptionTemplate } from "@/lib/templates/schema";
+import { templateToCaptionStyle } from "@/lib/templates/schema";
 import { BUILTIN_TEMPLATES } from "@/lib/templates/registry";
 import LottieTemplatePreview from "./LottieTemplatePreview";
 
@@ -181,6 +182,8 @@ export default function CaptionDesignPanel({
                         <LottieTemplatePreview
                           raw={tpl.raw}
                           text={previewSnippet}
+                          captionStyle={templateToCaptionStyle(tpl)}
+                          templateFontSize={tpl.fontSize}
                           loop
                           className="h-full w-full"
                         />

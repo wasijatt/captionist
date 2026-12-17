@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import { Maximize2, Pause, Play, RefreshCw, Shield, Volume2, VolumeX } from "lucide-react";
 import type { CaptionSegment, CaptionStyle } from "@/lib/captions/types";
 import { toVtt } from "@/lib/captions/formats";
@@ -16,6 +17,7 @@ interface CaptionVideoPlayerProps {
   seekRequest: { time: number; seq: number } | null;
   onTimeUpdate?: (time: number, duration: number) => void;
   onReplaceFile?: () => void;
+  onCaptionStyleChange?: (style: CaptionStyle) => void;
 }
 
 type VideoWithRVFC = HTMLVideoElement & {
@@ -48,6 +50,7 @@ export default function CaptionVideoPlayer({
   seekRequest,
   onTimeUpdate,
   onReplaceFile,
+  onCaptionStyleChange,
 }: CaptionVideoPlayerProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<VideoWithRVFC | null>(null);
@@ -258,6 +261,34 @@ export default function CaptionVideoPlayer({
       ),
     [captions, currentTime]
   );
+  const dragRef = useRef<{ pointerId: number } | null>(null);
+
+  const startLottieDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!lottieRaw || !onCaptionStyleChange) return;
+    dragRef.current = { pointerId: event.pointerId };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const moveLottieDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!onCaptionStyleChange) return;
+    if (!dragRef.current || dragRef.current.pointerId !== event.pointerId) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    const x = Math.max(5, Math.min(95, ((event.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(5, Math.min(95, ((event.clientY - rect.top) / rect.height) * 100));
+    onCaptionStyleChange({
+      ...captionStyle,
+      positionX: Math.round(x * 10) / 10,
+      positionY: Math.round(y * 10) / 10,
+      position: y < 33 ? "top" : y > 66 ? "bottom" : "middle",
+    });
+  };
+
+  const endLottieDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (dragRef.current?.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+  };
 
   const scaleFactor = stageHeight / 1080;
   const scaledFontPx = Math.max(12, Math.round(scaleFactor * captionStyle.fontSize));
@@ -338,19 +369,27 @@ export default function CaptionVideoPlayer({
             {lottieRaw && (
               <div
                 data-testid="lottie-caption-overlay"
-                className="pointer-events-none absolute z-10"
+                className="absolute z-10 cursor-move touch-none"
                 style={{
-                  left: "50%",
-                  top: "50%",
+                  left: `${captionStyle.positionX}%`,
+                  top: `${captionStyle.positionY}%`,
                   width: `${lottieWidth}px`,
                   height: `${lottieHeight}px`,
                   transform: "translate(-50%, -50%)",
                 }}
+                onPointerDown={startLottieDrag}
+                onPointerMove={moveLottieDrag}
+                onPointerUp={endLottieDrag}
+                onPointerCancel={endLottieDrag}
               >
                 <LottieTemplatePreview
                   raw={lottieRaw}
                   text={activeCaptions[0]?.text}
-                  frameSeconds={currentTime}
+                  frameSeconds={activeCaptions[0]
+                    ? Math.max(0, currentTime - activeCaptions[0].start)
+                    : currentTime}
+                  captionStyle={captionStyle}
+                  templateFontSize={template.fontSize}
                   loop
                   className="h-full w-full"
                 />

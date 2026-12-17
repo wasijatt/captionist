@@ -1179,6 +1179,7 @@ export default function UploadPage() {
             seekRequest={seekRequest}
             onTimeUpdate={handlePlayerTime}
             onReplaceFile={() => fileRef.current?.click()}
+            onCaptionStyleChange={setCaptionStyle}
           />
         </div>
 

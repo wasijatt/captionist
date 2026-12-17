@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { CaptionStyle } from "@/lib/captions/types";
+import { cloneLottieWithCaption } from "@/lib/templates/lottieText";
 
 interface LottieTemplatePreviewProps {
   raw: unknown;
@@ -8,28 +10,8 @@ interface LottieTemplatePreviewProps {
   frameSeconds?: number;
   className?: string;
   loop?: boolean;
-}
-
-function cloneWithCaption(raw: unknown, text?: string): unknown {
-  if (!text) return raw;
-  const cloned = JSON.parse(JSON.stringify(raw));
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  if (!cloned || !Array.isArray(cloned.layers)) return cloned;
-
-  const textLayers = cloned.layers.filter((layer: { ty?: number }) => layer?.ty === 5);
-  textLayers.forEach((layer: any, index: number) => {
-    const source = layer?.t?.d?.k?.[0]?.s;
-    if (!source) return;
-    if (textLayers.length === 1) {
-      source.t = text;
-    } else if (words.length <= textLayers.length) {
-      source.t = words[index] ?? "";
-    } else {
-      const chunkSize = Math.ceil(words.length / textLayers.length);
-      source.t = words.slice(index * chunkSize, (index + 1) * chunkSize).join(" ");
-    }
-  });
-  return cloned;
+  captionStyle?: CaptionStyle;
+  templateFontSize?: number;
 }
 
 export default function LottieTemplatePreview({
@@ -38,6 +20,8 @@ export default function LottieTemplatePreview({
   frameSeconds,
   className,
   loop = true,
+  captionStyle,
+  templateFontSize = 37,
 }: LottieTemplatePreviewProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<any>(null);
@@ -52,7 +36,7 @@ export default function LottieTemplatePreview({
     void import("lottie-web").then(({ default: lottie }) => {
       if (cancelled || !host) return;
       host.replaceChildren();
-      const data = cloneWithCaption(raw, text) as any;
+      const data = cloneLottieWithCaption(raw, text ?? "", captionStyle, templateFontSize) as any;
       animation = lottie.loadAnimation({
         container: host,
         renderer: "svg",
@@ -78,7 +62,7 @@ export default function LottieTemplatePreview({
       cancelled = true;
       animation?.destroy();
     };
-  }, [raw, text, loop]);
+  }, [raw, text, loop, captionStyle, templateFontSize]);
 
   useEffect(() => {
     const animation = animationRef.current;
