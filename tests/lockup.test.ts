@@ -99,6 +99,54 @@ describe("Part 2: Red Lockup template integration", () => {
     }
   });
 
+  it("left-aligns the kicker, centers the red headline, and right-aligns the tail", () => {
+    const layout = computeViralCaptionLayout(
+      RAW_LOCKUP,
+      "Create pythonic content for viral reels",
+      1.6,
+      DEFAULT_CAPTION_STYLE,
+      37,
+      "Poppins",
+      { frameWidth: 1080, frameHeight: 1920 }
+    );
+
+    const lead = layout.layers.find((l) => l.role === "lead")!;
+    const headline = layout.layers.find((l) => l.role === "headline")!;
+    const tail = layout.layers.find((l) => l.role === "subtitle")!;
+
+    expect(lead.left).toBeCloseTo(layout.width * 0.04, 1);
+    expect(headline.x).toBeCloseTo(layout.width / 2, 1);
+    expect(tail.right).toBeCloseTo(layout.width * 0.96, 1);
+  });
+
+  it("supports separate kicker, headline, and tail alignment overrides", () => {
+    const layout = computeViralCaptionLayout(
+      RAW_LOCKUP,
+      "Create pythonic content for viral reels",
+      1.6,
+      {
+        ...DEFAULT_CAPTION_STYLE,
+        kickerAlignment: "right",
+        kickerX: 96,
+        headlineAlignment: "left",
+        headlineX: 4,
+        tailAlignment: "center",
+        tailX: 50,
+      },
+      37,
+      "Poppins",
+      { frameWidth: 1080, frameHeight: 1920 }
+    );
+
+    const lead = layout.layers.find((l) => l.role === "lead")!;
+    const headline = layout.layers.find((l) => l.role === "headline")!;
+    const tail = layout.layers.find((l) => l.role === "subtitle")!;
+
+    expect(lead.right).toBeCloseTo(layout.width * 0.96, 1);
+    expect(headline.left).toBeCloseTo(layout.width * 0.04, 1);
+    expect(tail.x).toBeCloseTo(layout.width / 2, 1);
+  });
+
   it("protects against overflow on long words and 1, 2, 3, and 12-word captions", () => {
     const inputs = [
       "Istehsaalpasandaana",

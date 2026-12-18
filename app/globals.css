@@ -47,41 +47,26 @@
 
 :root {
   color-scheme: light;
-  --background: #F4F5FB;
+  --background: #F5F3EF;
   --elevated: #FFFFFF;
   --surface: #FFFFFF;
-  --raised: #EDF0FA;
-  --border: #E3E6F2;
-  --primary: #5B3FE0;
-  --primary-end: #3B6FE8;
-  --primary-hover: #4D35C6;
-  --accent: #2DD4BF;
+  --surface-2: #FAF8F5;
+  --raised: #FAF8F5;
+  --border: #E6E1D8;
+  --primary: #1F3D36;
+  --primary-end: #3F8F7B;
+  --primary-hover: #2A5148;
+  --primary-pressed: #173029;
+  --accent: #3F8F7B;
+  --soft-accent: #EAF3EF;
   --gold: #B7791F;
-  --text: #0E1020;
-  --muted: #5B6180;
-  --success: #2DD4BF;
-  --warning: #d97706;
-  --error: #dc2626;
+  --text: #1E2330;
+  --muted: #6B7280;
+  --success: #2E7D5B;
+  --warning: #B7791F;
+  --error: #C2410C;
+  --danger: #C2410C;
   --caption-box: rgba(0, 0, 0, 0.65);
-}
-
-:root.dark {
-  color-scheme: dark;
-  --background: #06070D;
-  --elevated: #0D0F1A;
-  --surface: #121528;
-  --raised: #181C33;
-  --border: rgba(255,255,255,0.08);
-  --primary: #7C5CFF;
-  --primary-end: #4F8BFF;
-  --primary-hover: #684AE7;
-  --accent: #2dd4bf;
-  --gold: #F5C26B;
-  --text: #F4F5FB;
-  --muted: #9AA1C0;
-  --success: #2DD4BF;
-  --warning: #fbbf24;
-  --error: #f87171;
 }
 
 * { box-sizing: border-box; }
@@ -93,15 +78,6 @@ body {
   font-family: Inter, "Noto Sans Devanagari", "Noto Nastaliq Urdu", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 16px;
   line-height: 1.6;
-}
-:root.dark body {
-  background:
-    radial-gradient(circle at 15% 10%, rgba(124,92,255,.12), transparent 28rem),
-    radial-gradient(circle at 85% 25%, rgba(79,139,255,.10), transparent 26rem),
-    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px),
-    var(--background);
-  background-size: auto, auto, 40px 40px, 40px 40px, auto;
 }
 button, input, select, textarea { font: inherit; }
 button, [role="button"] { cursor: pointer; }

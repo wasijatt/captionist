@@ -389,7 +389,11 @@ export default function CaptionVideoPlayer({
                         transform: "translate(-50%, -50%)",
                       }
                     : {
-                        inset: 0,
+                        left: "50%",
+                        top: "50%",
+                        width: `${lottieWidth}px`,
+                        height: `${lottieHeight}px`,
+                        transform: "translate(-50%, -50%)",
                       }
                 }
                 onPointerDown={startLottieDrag}
@@ -491,7 +495,7 @@ export default function CaptionVideoPlayer({
         )}
       </div>
 
-      <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-800 dark:bg-zinc-900">
+      <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs  ">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -507,11 +511,11 @@ export default function CaptionVideoPlayer({
             onClick={toggleMute}
             disabled={!file}
             aria-label={muted ? "Unmute" : "Mute"}
-            className="grid h-7 w-7 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
+            className="grid h-7 w-7 place-items-center rounded-lg border border-slate-200  disabled:opacity-40"
           >
             {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
           </button>
-          <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
+          <span className="font-mono text-[11px] text-slate-600 ">
             {formatClock(currentTime)} / {formatClock(duration)}
           </span>
         </div>
@@ -520,7 +524,7 @@ export default function CaptionVideoPlayer({
           onClick={toggleFullscreen}
           disabled={!file}
           aria-label="Fullscreen"
-          className="grid h-7 w-7 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
+          className="grid h-7 w-7 place-items-center rounded-lg border border-slate-200  disabled:opacity-40"
         >
           <Maximize2 size={14} />
         </button>

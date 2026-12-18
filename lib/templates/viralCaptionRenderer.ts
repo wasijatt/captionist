@@ -1,5 +1,6 @@
 import type { CaptionStyle } from "@/lib/captions/types";
 import { splitViralCaption } from "./lottieText";
+import { DEFAULT_ANIMATION_CONFIG, evaluateTierMotion } from "./animation";
 
 export interface TextMetricsBox {
   width: number;
@@ -295,59 +296,94 @@ export function computeViralCaptionLayout(
   const topEdge = centerY - halfH;
   const layers: ViralCaptionLayer[] = [];
 
-  const frameRate = Number(data?.fr) || 60;
-  const leadStart = Math.min(0.18, Number(leadLayer?.ip ?? 20) / frameRate);
-  const heroMotionStart = Math.min(0.25, Number(headlineLayer?.ip ?? 30) / frameRate);
-  const heroMotionEnd = heroMotionStart + 0.35;
-  const heroProgress = Math.max(
-    0,
-    Math.min(1, (time - heroMotionStart) / Math.max(0.01, heroMotionEnd - heroMotionStart))
-  );
-  const easedHero = 1 - Math.pow(1 - heroProgress, 3);
-  const heroSlideOffset = (1 - easedHero) * Math.min(16, stack.hSize * 0.12);
+  const anim = style.animationConfig ?? DEFAULT_ANIMATION_CONFIG;
+  const elapsedMs = Math.max(0, currentTime * 1000);
+  const segDurMs = 3500;
+  const isStaticThumbnail = currentTime === 0;
 
   let cursorTop = topEdge;
 
   if (leadText) {
-    const baselineY = cursorTop + stack.lBox.ascent;
-    const bottom = baselineY + stack.lBox.descent;
+    const motion = isStaticThumbnail
+      ? { opacity: 1, translateX: 0, translateY: 0, scale: 1, rotateDeg: 0, blurPx: 0, revealRatio: 1 }
+      : evaluateTierMotion(anim.kicker, elapsedMs, segDurMs, anim);
+    const leadAlignment = style.kickerAlignment ?? "left";
+    const leadYOffset = ((style.kickerY ?? 50) - 50) / 100 * safeHeight * 0.35;
+    const leadAnchor =
+      Math.max(marginX, Math.min(frameWidth - marginX, ((style.kickerX ?? 4) / 100) * frameWidth));
+    const animatedLeadX = leadAnchor + motion.translateX;
+    const leadLeft =
+      leadAlignment === "left"
+        ? animatedLeadX
+        : leadAlignment === "right"
+          ? animatedLeadX - stack.lBox.width
+          : animatedLeadX - stack.lBox.width / 2;
+    const leadRight =
+      leadAlignment === "left"
+        ? animatedLeadX + stack.lBox.width
+        : leadAlignment === "right"
+          ? animatedLeadX
+          : animatedLeadX + stack.lBox.width / 2;
+    const leadTop = cursorTop + leadYOffset + motion.translateY;
+    const baselineY = leadTop + stack.lBox.ascent;
+    const bottom = leadTop + stack.lBox.ascent + stack.lBox.descent;
     layers.push({
       role: "lead",
       text: leadText,
-      x: centerX,
+      x: animatedLeadX,
       y: baselineY,
-      top: cursorTop,
+      top: leadTop,
       bottom,
-      left: centerX - stack.lBox.width / 2,
-      right: centerX + stack.lBox.width / 2,
-      fontSize: stack.lSize,
+      left: leadLeft,
+      right: leadRight,
+      fontSize: stack.lSize * motion.scale,
       fontFamily: leadFont,
       fontWeight: 500,
       color: style.color,
-      opacity: currentTime === 0 || time >= leadStart ? 1 : 0,
+      opacity: motion.opacity,
       shadow: "none",
     });
     cursorTop = bottom + stack.gapAboveHero;
   }
 
   if (heroText) {
-    const baselineY = cursorTop + stack.hBox.ascent + heroSlideOffset;
-    const top = cursorTop;
-    const bottom = cursorTop + stack.hBox.ascent + stack.hBox.descent;
+    const motion = isStaticThumbnail
+      ? { opacity: 1, translateX: 0, translateY: 0, scale: 1, rotateDeg: 0, blurPx: 0, revealRatio: 1 }
+      : evaluateTierMotion(anim.hero, elapsedMs, segDurMs, anim);
+    const headlineAlignment = style.headlineAlignment ?? "center";
+    const headlineYOffset = ((style.headlineY ?? 50) - 50) / 100 * safeHeight * 0.35;
+    const headlineAnchor =
+      Math.max(marginX, Math.min(frameWidth - marginX, ((style.headlineX ?? 50) / 100) * frameWidth));
+    const animatedHeadlineX = headlineAnchor + motion.translateX;
+    const headlineLeft =
+      headlineAlignment === "left"
+        ? animatedHeadlineX
+        : headlineAlignment === "right"
+          ? animatedHeadlineX - stack.hBox.width
+          : animatedHeadlineX - stack.hBox.width / 2;
+    const headlineRight =
+      headlineAlignment === "left"
+        ? animatedHeadlineX + stack.hBox.width
+        : headlineAlignment === "right"
+          ? animatedHeadlineX
+          : animatedHeadlineX + stack.hBox.width / 2;
+    const top = cursorTop + headlineYOffset + motion.translateY;
+    const baselineY = top + stack.hBox.ascent;
+    const bottom = top + stack.hBox.ascent + stack.hBox.descent;
     layers.push({
       role: "headline",
       text: heroText,
-      x: centerX,
+      x: animatedHeadlineX,
       y: baselineY,
-      top,
+      top: top + motion.translateY,
       bottom,
-      left: centerX - stack.hBox.width / 2,
-      right: centerX + stack.hBox.width / 2,
-      fontSize: stack.hSize,
+      left: headlineLeft,
+      right: headlineRight,
+      fontSize: stack.hSize * motion.scale,
       fontFamily: heroFont,
       fontWeight: 700,
       color: style.activeWordColor,
-      opacity: currentTime === 0 ? 1 : time < heroMotionStart ? 0 : easedHero,
+      opacity: motion.opacity,
       shadow: "headline",
     });
     cursorTop = bottom + stack.gapBelowHero;
@@ -355,23 +391,47 @@ export function computeViralCaptionLayout(
 
   tailLines.forEach((lineText, idx) => {
     const box = stack.tBoxes[idx];
-    const baselineY = cursorTop + box.ascent;
-    const bottom = baselineY + box.descent;
-    const shownAt = Math.min(0.45, 0.25 + idx * 0.1);
+    const tierWithStagger = {
+      ...anim.tail,
+      delayMs: anim.tail.delayMs + idx * anim.wordStaggerMs,
+    };
+    const motion = isStaticThumbnail
+      ? { opacity: 1, translateX: 0, translateY: 0, scale: 1, rotateDeg: 0, blurPx: 0, revealRatio: 1 }
+      : evaluateTierMotion(tierWithStagger, elapsedMs, segDurMs, anim);
+    const tailAlignment = style.tailAlignment ?? "right";
+    const tailYOffset = ((style.tailY ?? 50) - 50) / 100 * safeHeight * 0.35;
+    const tailAnchor =
+      Math.max(marginX, Math.min(frameWidth - marginX, ((style.tailX ?? 96) / 100) * frameWidth));
+    const animatedTailX = tailAnchor + motion.translateX;
+    const tailLeft =
+      tailAlignment === "left"
+        ? animatedTailX
+        : tailAlignment === "right"
+          ? animatedTailX - box.width
+          : animatedTailX - box.width / 2;
+    const tailRight =
+      tailAlignment === "left"
+        ? animatedTailX + box.width
+        : tailAlignment === "right"
+          ? animatedTailX
+          : animatedTailX + box.width / 2;
+    const tailTop = cursorTop + tailYOffset + motion.translateY;
+    const baselineY = tailTop + box.ascent;
+    const bottom = tailTop + box.ascent + box.descent;
     layers.push({
       role: "subtitle",
       text: lineText,
-      x: centerX,
+      x: animatedTailX,
       y: baselineY,
-      top: cursorTop,
+      top: tailTop,
       bottom,
-      left: centerX - box.width / 2,
-      right: centerX + box.width / 2,
-      fontSize: stack.tSize,
+      left: tailLeft,
+      right: tailRight,
+      fontSize: stack.tSize * motion.scale,
       fontFamily: tailFont,
       fontWeight: 500,
       color: style.color,
-      opacity: currentTime === 0 || time >= shownAt ? 1 : 0,
+      opacity: motion.opacity,
       shadow: "none",
     });
     cursorTop = bottom + stack.tailLineGap;
@@ -421,12 +481,17 @@ export function drawViralCaptionToCanvas(
   );
 
   ctx.save();
-  ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
 
   for (const layer of layout.layers) {
     if (!layer.opacity) continue;
     ctx.save();
+    ctx.textAlign =
+      layer.role === "lead"
+        ? (style.kickerAlignment ?? "left")
+        : layer.role === "headline"
+          ? (style.headlineAlignment ?? "center")
+          : (style.tailAlignment ?? "right");
     ctx.globalAlpha = layer.opacity;
     ctx.font = `${layer.fontWeight} ${layer.fontSize}px "${layer.fontFamily}", ${layer.role === "headline" ? "Georgia, serif" : "Arial, sans-serif"}`;
     if (layer.shadow === "headline") {

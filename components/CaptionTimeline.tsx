@@ -83,12 +83,12 @@ export default function CaptionTimeline({
   return (
     <div className="panel flex flex-col overflow-hidden">
       {/* Timeline toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-2 text-xs dark:border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-2 text-xs ">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={onAddSegment}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 font-semibold hover:border-emerald-500 hover:text-emerald-600 dark:border-slate-700"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 font-semibold hover:border-emerald-500 hover:text-emerald-600 "
           >
             <Plus size={13} /> Add line
           </button>
@@ -96,7 +96,7 @@ export default function CaptionTimeline({
             type="button"
             onClick={onSplitSelected}
             disabled={!selectedId}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 font-semibold hover:border-emerald-500 disabled:opacity-40 dark:border-slate-700"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 font-semibold hover:border-emerald-500 disabled:opacity-40 "
           >
             <Scissors size={13} /> Split
           </button>
@@ -104,7 +104,7 @@ export default function CaptionTimeline({
             type="button"
             onClick={onMergeSelected}
             disabled={!selectedId}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 font-semibold hover:border-emerald-500 disabled:opacity-40 dark:border-slate-700"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 font-semibold hover:border-emerald-500 disabled:opacity-40 "
           >
             <Merge size={13} /> Merge next
           </button>
@@ -115,7 +115,7 @@ export default function CaptionTimeline({
             type="button"
             aria-label="Zoom out timeline"
             onClick={() => setPxPerSec((v) => Math.max(20, v - 10))}
-            className="rounded border border-slate-200 p-1 dark:border-slate-700"
+            className="rounded border border-slate-200 p-1 "
           >
             <ZoomOut size={13} />
           </button>
@@ -132,7 +132,7 @@ export default function CaptionTimeline({
             type="button"
             aria-label="Zoom in timeline"
             onClick={() => setPxPerSec((v) => Math.min(120, v + 10))}
-            className="rounded border border-slate-200 p-1 dark:border-slate-700"
+            className="rounded border border-slate-200 p-1 "
           >
             <ZoomIn size={13} />
           </button>
@@ -140,19 +140,19 @@ export default function CaptionTimeline({
       </div>
 
       {/* Scrollable timeline tracks */}
-      <div ref={scrollRef} className="relative overflow-x-auto bg-slate-50 dark:bg-zinc-950/70">
+      <div ref={scrollRef} className="relative overflow-x-auto bg-slate-50 ">
         <div
           onClick={handleTrackClick}
           style={{ width: `${totalWidth}px` }}
           className="relative cursor-pointer select-none px-0 py-2"
         >
           {/* Ruler */}
-          <div className="relative h-5 border-b border-slate-200 text-[10px] font-mono text-slate-400 dark:border-slate-800">
+          <div className="relative h-5 border-b border-slate-200 text-[10px] font-mono text-slate-400 ">
             {rulerTicks.map((t) => (
               <span
                 key={t}
                 style={{ left: `${t * pxPerSec}px` }}
-                className="absolute top-0 border-l border-slate-300 pl-1 dark:border-slate-700"
+                className="absolute top-0 border-l border-slate-300 pl-1 "
               >
                 {formatRulerTime(t)}
               </span>
@@ -160,7 +160,7 @@ export default function CaptionTimeline({
           </div>
 
           {/* Captions track */}
-          <div className="relative mt-2 h-10 rounded bg-slate-200/50 dark:bg-zinc-900/80">
+          <div className="relative mt-2 h-10 rounded bg-slate-200/50 ">
             {captions.map((cap) => {
               const left = cap.start * pxPerSec;
               const width = Math.max(18, (cap.end - cap.start) * pxPerSec);
@@ -179,8 +179,8 @@ export default function CaptionTimeline({
                   title={cap.text}
                   className={`absolute top-1 bottom-1 truncate rounded border px-1.5 text-left text-[11px] font-medium transition-colors ${
                     isSelected || isActive
-                      ? "border-emerald-500 bg-emerald-500/25 text-emerald-950 dark:text-emerald-100"
-                      : "border-amber-500/50 bg-amber-300/35 text-slate-800 dark:bg-amber-400/20 dark:text-amber-100"
+                      ? "border-emerald-500 bg-emerald-500/25 text-emerald-950 "
+                      : "border-amber-500/50 bg-amber-300/35 text-slate-800  "
                   }`}
                 >
                   {cap.text}
@@ -190,7 +190,7 @@ export default function CaptionTimeline({
           </div>
 
           {/* Audio waveform track */}
-          <div className="relative mt-2 flex h-10 items-center gap-[2px] overflow-hidden rounded bg-slate-200/40 px-0.5 dark:bg-zinc-900/60">
+          <div className="relative mt-2 flex h-10 items-center gap-[2px] overflow-hidden rounded bg-slate-200/40 px-0.5 ">
             {waveformBars.map((amp, i) => (
               <div
                 key={i}

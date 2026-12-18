@@ -62,9 +62,9 @@ import {
   VerificationResult,
   verifyExportedFrames,
 } from "@/lib/templates/exportVideo";
-import ThemeToggle from "@/components/ThemeToggle";
 import CaptionVideoPlayer from "@/components/CaptionVideoPlayer";
 import CaptionDesignPanel from "@/components/CaptionDesignPanel";
+import Toggle from "@/components/Toggle";
 import CaptionTimeline from "@/components/CaptionTimeline";
 import MyDictionaryModal, { loadUserDictionary, saveUserDictionary } from "@/components/MyDictionaryModal";
 import { applyCanonicalLexicon, getLexiconForScript, type UserDictionaryEntry } from "@/lib/captions/lexicon";
@@ -867,17 +867,17 @@ export default function UploadPage() {
   };
 
   return (
-    <main className="flex h-dvh min-h-0 flex-col overflow-hidden bg-slate-50 dark:bg-[#06070D]">
-      <header className="h-[64px] shrink-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur dark:border-slate-800 dark:bg-[#0D0F1A]/95">
+    <main className="flex h-dvh min-h-0 flex-col overflow-hidden bg-slate-50 ">
+      <header className="h-[64px] shrink-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur  ">
         <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Link href="/" className="text-base font-black tracking-tight">
-              <span className="text-violet-400">Caption</span>ist
+            <Link href="/" data-captionist-logo className="text-base font-black tracking-tight">
+              <span className="text-[var(--primary)]">Caption</span>ist
             </Link>
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold hover:border-emerald-500 dark:border-slate-700"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold hover:border-emerald-500 "
             >
               <FileAudio size={14} className="text-emerald-500" />
               <span className="max-w-[170px] truncate">{file?.name ?? "Choose video / audio"}</span>
@@ -895,19 +895,18 @@ export default function UploadPage() {
               }}
             />
             {coverageSummary && (
-              <span className="hidden rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 md:inline-block">
+              <span className="hidden rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700  md:inline-block">
                 {coverageSummary}
               </span>
             )}
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <ThemeToggle />
             <select
               aria-label="Export resolution"
               value={exportResolution}
               onChange={(e) => setExportResolution(e.target.value as ExportResolution)}
-              className="rounded-lg border border-slate-200 bg-transparent px-2 py-1 text-xs font-semibold dark:border-slate-700"
+              className="rounded-lg border border-slate-200 bg-transparent px-2 py-1 text-xs font-semibold "
             >
               <option value="original">Original Res</option>
               <option value="1080p">1080p</option>
@@ -929,7 +928,7 @@ export default function UploadPage() {
               type="button"
               onClick={() => exportVideo(true)}
               disabled={!captions.length || processing}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold hover:border-emerald-500 disabled:opacity-40 dark:border-slate-700"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold hover:border-emerald-500 disabled:opacity-40 "
               title="Export transparent WebM captions overlay"
             >
               <Film size={13} /> Alpha Overlay
@@ -955,7 +954,7 @@ export default function UploadPage() {
                 <select
                   value={inputLanguage}
                   onChange={(event) => handleLanguageChange(event.target.value as InputLanguage)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-1.5 dark:border-slate-700"
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-1.5 "
                 >
                   {SOURCE_LANGUAGE_IDS.map((id) => <option key={id} value={id}>{SOURCE_LANGUAGE_CONFIG[id].label}</option>)}
                 </select>
@@ -966,7 +965,7 @@ export default function UploadPage() {
                 <select
                   value={outputScript}
                   onChange={(event) => setOutputScript(event.target.value as OutputScript)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-1.5 dark:border-slate-700"
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-1.5 "
                 >
                   {OUTPUT_FORMAT_IDS.map((id) => <option key={id} value={id}>{OUTPUT_FORMAT_CONFIG[id].label}</option>)}
                 </select>
@@ -978,7 +977,7 @@ export default function UploadPage() {
                   value={glossary}
                   onChange={(event) => setGlossary(event.target.value)}
                   placeholder="Names, brands..."
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent px-2 py-1.5 dark:border-slate-700"
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent px-2 py-1.5 "
                 />
               </label>
 
@@ -994,30 +993,22 @@ export default function UploadPage() {
             </div>
 
             {outputScript === "english" && inputLanguage !== "english" && (
-              <p className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+              <p className="text-[11px] font-semibold text-amber-600 ">
                 Output Script is &quot;English translation&quot;: captions will be translated to English.
               </p>
             )}
 
-            <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-600 dark:text-slate-300">
-              <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={autoCompare}
-                  onChange={(e) => setAutoCompare(e.target.checked)}
-                  className="accent-emerald-500"
-                />
-                <span>Auto-compare ur/hi</span>
-              </label>
-              <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={suggestEmojis}
-                  onChange={(e) => setSuggestEmojis(e.target.checked)}
-                  className="accent-emerald-500"
-                />
-                <span>LLM emoji accents</span>
-              </label>
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-600 ">
+              <Toggle
+                checked={autoCompare}
+                onChange={setAutoCompare}
+                label="Auto-compare ur/hi"
+              />
+              <Toggle
+                checked={suggestEmojis}
+                onChange={setSuggestEmojis}
+                label="LLM emoji accents"
+              />
             </div>
           </div>
 
@@ -1027,7 +1018,7 @@ export default function UploadPage() {
                 <span>{step}</span>
                 <span>{progress}%</span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+              <div className="h-1.5 overflow-hidden rounded-full bg-slate-200 ">
                 <div className="h-full bg-emerald-500 transition-all" style={{ width: `${progress}%` }} />
               </div>
             </div>
@@ -1039,7 +1030,7 @@ export default function UploadPage() {
             <button
               type="button"
               onClick={runPipeline}
-              className="w-full rounded-xl border border-red-400/60 bg-red-500/10 p-3 text-left text-xs text-red-600 dark:text-red-300"
+              className="w-full rounded-xl border border-red-400/60 bg-red-500/10 p-3 text-left text-xs text-red-600 "
             >
               {error} <span className="ml-2 font-bold underline">Retry</span>
             </button>
@@ -1048,7 +1039,7 @@ export default function UploadPage() {
           {verification && (
             <div className="panel flex items-center justify-between gap-3 p-3 text-xs">
               <div>
-                <p className="inline-flex items-center gap-1.5 font-bold text-emerald-600 dark:text-emerald-400">
+                <p className="inline-flex items-center gap-1.5 font-bold text-emerald-600 ">
                   <CheckCircle2 size={14} /> Export Verification ({verification.diffPercent}% frame delta)
                 </p>
                 <p className="text-[11px] text-slate-500">
@@ -1066,7 +1057,7 @@ export default function UploadPage() {
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-bold">Captions</h2>
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600  ">
                   {captions.length}
                 </span>
               </div>
@@ -1075,17 +1066,17 @@ export default function UploadPage() {
                 <button
                   type="button"
                   onClick={() => setDictOpen(true)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold hover:border-emerald-500 dark:border-slate-700"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold hover:border-emerald-500 "
                 >
                   <BookOpen size={13} /> My dictionary{userDictionary.length ? ` (${userDictionary.length})` : ""}
                 </button>
-                <button type="button" onClick={undo} aria-label="Undo" className="rounded-lg border border-slate-200 p-1.5 dark:border-slate-700">
+                <button type="button" onClick={undo} aria-label="Undo" className="rounded-lg border border-slate-200 p-1.5 ">
                   <RotateCcw size={14} />
                 </button>
-                <button type="button" onClick={redo} aria-label="Redo" className="rounded-lg border border-slate-200 p-1.5 dark:border-slate-700">
+                <button type="button" onClick={redo} aria-label="Redo" className="rounded-lg border border-slate-200 p-1.5 ">
                   <RotateCcw className="rotate-180" size={14} />
                 </button>
-                <button type="button" onClick={() => setShowSearch((s) => !s)} aria-label="Toggle search" className="rounded-lg border border-slate-200 p-1.5 dark:border-slate-700">
+                <button type="button" onClick={() => setShowSearch((s) => !s)} aria-label="Toggle search" className="rounded-lg border border-slate-200 p-1.5 ">
                   <Search size={14} />
                 </button>
               </div>
@@ -1117,9 +1108,9 @@ export default function UploadPage() {
             )}
 
             {showSearch && (
-              <div className="mb-2.5 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 p-2 text-xs dark:border-slate-800">
-                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Find word..." className="min-w-[100px] flex-1 rounded border border-slate-200 bg-transparent px-2 py-1 dark:border-slate-700" />
-                <input value={replace} onChange={(e) => setReplace(e.target.value)} placeholder="Replace with..." className="min-w-[100px] flex-1 rounded border border-slate-200 bg-transparent px-2 py-1 dark:border-slate-700" />
+              <div className="mb-2.5 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 p-2 text-xs ">
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Find word..." className="min-w-[100px] flex-1 rounded border border-slate-200 bg-transparent px-2 py-1 " />
+                <input value={replace} onChange={(e) => setReplace(e.target.value)} placeholder="Replace with..." className="min-w-[100px] flex-1 rounded border border-slate-200 bg-transparent px-2 py-1 " />
                 <button type="button" onClick={searchReplace} className="rounded bg-emerald-500 px-2.5 py-1 font-bold text-slate-950">
                   Replace all
                 </button>
@@ -1150,8 +1141,8 @@ export default function UploadPage() {
                         isActive || isSelected
                           ? "border-emerald-500 bg-emerald-500/10"
                           : needsAttention
-                            ? "border-amber-400 bg-amber-50/50 dark:border-amber-500/60 dark:bg-amber-950/20"
-                            : "border-slate-200 dark:border-slate-800"
+                            ? "border-amber-400 bg-amber-50/50  "
+                            : "border-slate-200 "
                       }`}
                     >
                       <div className="flex items-start gap-2">
@@ -1159,7 +1150,7 @@ export default function UploadPage() {
                           className={`mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold ${
                             isActive || isSelected
                               ? "bg-emerald-500 text-slate-950"
-                              : "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                              : "bg-slate-200 text-slate-600  "
                           }`}
                         >
                           {index + 1}
@@ -1190,7 +1181,7 @@ export default function UploadPage() {
                               onChange={(e) =>
                                 updateCaption(caption.id, { start: Math.max(0, Number(e.target.value)) })
                               }
-                              className="w-14 rounded border border-slate-200 bg-transparent px-1 py-0.5 font-mono dark:border-slate-800"
+                              className="w-14 rounded border border-slate-200 bg-transparent px-1 py-0.5 font-mono "
                             />
                             <span>→</span>
                             <input
@@ -1203,15 +1194,15 @@ export default function UploadPage() {
                                   end: Math.max(caption.start + 0.1, Number(e.target.value)),
                                 })
                               }
-                              className="w-14 rounded border border-slate-200 bg-transparent px-1 py-0.5 font-mono dark:border-slate-800"
+                              className="w-14 rounded border border-slate-200 bg-transparent px-1 py-0.5 font-mono "
                             />
                             {typeof caption.confidence === "number" && (
-                              <span className={isLowConfidence ? "font-bold text-amber-600 dark:text-amber-400" : ""}>
+                              <span className={isLowConfidence ? "font-bold text-amber-600 " : ""}>
                                 {Math.round(caption.confidence * 100)}%
                               </span>
                             )}
                             {caption.needsReview && (
-                              <span title={caption.reviewReason} className="inline-flex items-center gap-1 rounded-full bg-amber-200/80 px-1.5 py-0.5 font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-300">
+                              <span title={caption.reviewReason} className="inline-flex items-center gap-1 rounded-full bg-amber-200/80 px-1.5 py-0.5 font-semibold text-amber-900  ">
                                 <AlertTriangle size={10} /> Review
                               </span>
                             )}

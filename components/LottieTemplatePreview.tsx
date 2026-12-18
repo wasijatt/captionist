@@ -137,9 +137,15 @@ export default function LottieTemplatePreview({
             aria-label={layer.text}
             style={{
               position: "absolute",
-              left: `${(layer.x / layout.width) * 100}%`,
+              left: `${(layer.left / layout.width) * 100}%`,
               top: `${(layer.top / layout.height) * 100}%`,
-              transform: "translateX(-50%)",
+              width: `${((layer.right - layer.left) / layout.width) * 100}%`,
+              textAlign:
+                layer.role === "lead"
+                  ? (captionStyle?.kickerAlignment ?? "left")
+                  : layer.role === "headline"
+                    ? (captionStyle?.headlineAlignment ?? "center")
+                    : (captionStyle?.tailAlignment ?? "right"),
               whiteSpace: "nowrap",
               lineHeight: 1.05,
               fontFamily: `"${layer.fontFamily}", ${layer.role === "headline" ? "Georgia, serif" : "Arial, sans-serif"}`,

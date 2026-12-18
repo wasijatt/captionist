@@ -1,4 +1,5 @@
 import type { OutputScript, SourceLanguage } from "@/lib/languages";
+import { type AnimationConfig, DEFAULT_ANIMATION_CONFIG } from "@/lib/templates/animation";
 
 export type { OutputScript };
 export type InputLanguage = SourceLanguage;
@@ -51,6 +52,15 @@ export interface CaptionStyle {
   marginV: number;
   positionX: number;
   positionY: number;
+  kickerAlignment: CaptionAlignment;
+  headlineAlignment: CaptionAlignment;
+  tailAlignment: CaptionAlignment;
+  kickerX: number;
+  kickerY: number;
+  headlineX: number;
+  headlineY: number;
+  tailX: number;
+  tailY: number;
   maxWordsPerLine: number;
   wordsPerCaption: number;
   smallTextScale: number;
@@ -59,6 +69,7 @@ export interface CaptionStyle {
   animationIntensity: number;
   autoEmphasis: boolean;
   rtl: boolean;
+  animationConfig?: AnimationConfig;
 }
 
 export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
@@ -80,6 +91,15 @@ export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
   marginV: 64,
   positionX: 50,
   positionY: 82,
+  kickerAlignment: "left",
+  headlineAlignment: "center",
+  tailAlignment: "right",
+  kickerX: 4,
+  kickerY: 50,
+  headlineX: 50,
+  headlineY: 50,
+  tailX: 96,
+  tailY: 50,
   maxWordsPerLine: 4,
   wordsPerCaption: 5,
   smallTextScale: 100,
@@ -88,6 +108,7 @@ export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
   animationIntensity: 1,
   autoEmphasis: false,
   rtl: false,
+  animationConfig: DEFAULT_ANIMATION_CONFIG,
 };
 
 export const CAPTION_STYLE_PRESETS: Array<{ name: string; style: Partial<CaptionStyle> }> = [

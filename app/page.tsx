@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { UploadCloud, WandSparkles, Languages, ShieldCheck } from "lucide-react";
-import ThemeToggle from "@/components/ThemeToggle";
 
 export default function Home() {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -11,30 +10,24 @@ export default function Home() {
   return (
     <main className="min-h-screen">
       <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-        <a href="/" className="text-xl font-bold tracking-tight">
-          <span className="text-violet-400">Caption</span>ist
+        <a href="/" data-captionist-logo className="text-xl font-bold tracking-tight">
+          <span className="text-[var(--primary)]">Caption</span>ist
         </a>
-        <div className="flex items-center gap-3">
-          <a className="text-sm font-medium" href="/admin">
-            Admin
-          </a>
-          <ThemeToggle />
-        </div>
       </header>
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-6 pb-16 pt-12 lg:grid-cols-[1.1fr_.9fr]">
         <div>
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold text-violet-700 dark:text-violet-300">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold text-violet-700 ">
             <Languages size={14} /> Hinglish • Urdu • Hindi • Punjabi • English
           </div>
           <h1 className="max-w-3xl text-5xl font-black leading-[1.05] tracking-tight sm:text-7xl">
             Captions that speak{" "}
             <span className="grad-text">your language.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-slate-600 dark:text-slate-300">
+          <p className="mt-6 max-w-xl text-lg text-slate-600 ">
             Upload video or audio and get accurate captions in Roman, Devanagari,
             Urdu script, or English—with local language quality built in.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3 text-sm text-slate-600 dark:text-slate-300">
+          <div className="mt-8 flex flex-wrap gap-3 text-sm text-slate-600 ">
             <span className="feature-chip">
               <ShieldCheck size={16} /> Private processing
             </span>
@@ -83,7 +76,7 @@ export default function Home() {
           </p>
           <button
             type="button"
-            className="mt-6 rounded-xl bg-slate-950 px-5 py-3 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
+            className="mt-6 rounded-xl bg-slate-950 px-5 py-3 text-sm font-bold text-white  "
           >
             Choose file
           </button>
@@ -120,7 +113,7 @@ function LanguageCard({
   rtl?: boolean;
 }) {
   return (
-    <div className="rounded-2xl border bg-white/60 p-5 dark:bg-slate-900/60">
+    <div className="rounded-2xl border bg-white/60 p-5 ">
       <p className="text-xs font-bold uppercase tracking-widest text-violet-600">
         {title}
       </p>
