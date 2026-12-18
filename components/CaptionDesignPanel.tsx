@@ -23,6 +23,7 @@ import Toggle from "./Toggle";
 
 interface CaptionDesignPanelProps {
   activeTemplate: CaptionTemplate;
+  outputScript?: string;
   customTemplates: CaptionTemplate[];
   favoriteIds: string[];
   featuredIds: string[];
@@ -52,6 +53,7 @@ const COLOR_SWATCHES = ["#FFFFFF", "#FACC15", "#4ADE80", "#22D3EE", "#FB7185", "
 
 export default function CaptionDesignPanel({
   activeTemplate,
+  outputScript,
   customTemplates,
   favoriteIds,
   featuredIds,
@@ -179,17 +181,26 @@ export default function CaptionDesignPanel({
                 const isFav = favoriteIds.includes(tpl.id);
                 const isFeat = tpl.featured || featuredIds.includes(tpl.id);
                 const isCustom = customTemplates.some((c) => c.id === tpl.id);
+                const latinOnly =
+                  tpl.kind === "lockup" ||
+                  tpl.supportedScripts?.length === 1 &&
+                  tpl.supportedScripts[0] === "latin";
+                const outputIsLatin =
+                  outputScript !== "urdu" &&
+                  outputScript !== "devanagari";
+                const blockedByScript = latinOnly && !outputIsLatin;
                 const thumbText = tpl.rtl ? "میری ویب کافی حد تک" : tpl.uppercase ? previewSnippet.toUpperCase() : previewSnippet;
 
                 return (
                   <div
                     key={tpl.id}
-                    onClick={() => onSelectTemplate(tpl)}
+                    onClick={() => !blockedByScript && onSelectTemplate(tpl)}
+                    aria-disabled={blockedByScript}
                     className={`group cursor-pointer rounded-xl border p-2 transition-all ${
                       isSelected
                         ? "border-emerald-500 bg-emerald-500/10"
                         : "border-slate-200 hover:border-emerald-400 "
-                    }`}
+                    } ${blockedByScript ? "cursor-not-allowed opacity-55" : ""}`}
                   >
                     {/* Live thumbnail with user's own text */}
                     <div className="mb-1.5 grid h-14 place-items-center overflow-hidden rounded-lg bg-slate-950 px-1.5 text-center">
@@ -234,6 +245,11 @@ export default function CaptionDesignPanel({
                         {tpl.category === "Extraordinary" && (
                           <span className="mt-1 inline-flex rounded-full border border-[#F5C26B]/40 bg-[#F5C26B]/10 px-1.5 py-0.5 text-[8px] font-bold text-[#B7791F]">
                             Extraordinary
+                          </span>
+                        )}
+                        {latinOnly && (
+                          <span className="mt-1 ml-1 inline-flex rounded-full border border-[var(--border)] px-1.5 py-0.5 text-[8px] font-bold text-[var(--muted)]">
+                            {blockedByScript ? "Latin scripts only" : "Latin only"}
                           </span>
                         )}
                       </div>

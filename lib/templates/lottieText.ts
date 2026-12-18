@@ -62,24 +62,15 @@ export function splitViralCaption(text: string): {
   if (words.length === 1) return { lead: "", headline: words[0], subtitle: ["", "", ""] };
 
   const lead = words[0];
-  const rest = words.slice(1);
-  const headlineWords: string[] = [];
-  let headlineLength = 0;
-  const headlineLimit = 10;
-
-  while (rest.length && (headlineWords.length === 0 || headlineLength + rest[0].length + 1 <= headlineLimit)) {
-    const word = rest.shift()!;
-    headlineWords.push(word);
-    headlineLength += word.length + (headlineWords.length > 1 ? 1 : 0);
-  }
-
+  const headline = words[1];
+  const tail = words.slice(2);
   const subtitle = ["", "", ""];
-  rest.forEach((word, index) => {
-    const group = Math.min(subtitle.length - 1, Math.floor(index * subtitle.length / rest.length));
+  tail.forEach((word, index) => {
+    const group = Math.min(subtitle.length - 1, Math.floor(index * subtitle.length / tail.length));
     subtitle[group] = `${subtitle[group]}${subtitle[group] ? " " : ""}${word}`;
   });
 
-  return { lead, headline: headlineWords.join(" "), subtitle };
+  return { lead, headline, subtitle };
 }
 
 function setStaticLayerX(layer: any, x: number) {

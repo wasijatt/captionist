@@ -1258,6 +1258,7 @@ export default function UploadPage() {
 
         <CaptionDesignPanel
           activeTemplate={activeTemplate}
+          outputScript={outputScript}
           customTemplates={customTemplates}
           favoriteIds={favoriteIds}
           featuredIds={featuredIds}
