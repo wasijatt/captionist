@@ -317,3 +317,50 @@ export function resegment(segments: CaptionSegment[], maxChars = 42): CaptionSeg
 
   return result.sort((a, b) => (a.start !== b.start ? a.start - b.start : a.end - b.end));
 }
+
+/**
+ * Re-segment captions to at most `wordsPerCaption` words per cue using word-level timings,
+ * without calling the AI pipeline again.
+ */
+export function resegmentByWordCount(
+  segments: CaptionSegment[],
+  wordsPerCaption = 5
+): CaptionSegment[] {
+  const limit = Math.max(2, Math.min(10, Math.round(wordsPerCaption)));
+  const result: CaptionSegment[] = [];
+
+  for (const seg of segments) {
+    const tokens = seg.text.trim().split(/\s+/).filter(Boolean);
+    if (!tokens.length) continue;
+    const aligned = alignWordsToText(seg.text, seg.start, seg.end, seg.words);
+
+    if (aligned.length <= limit) {
+      result.push({
+        ...seg,
+        words: aligned,
+        lines: buildLinesFromWords(aligned, limit),
+      });
+      continue;
+    }
+
+    const totalChunks = Math.ceil(aligned.length / limit);
+    const chunkSize = Math.ceil(aligned.length / totalChunks);
+
+    for (let i = 0, part = 0; i < aligned.length; i += chunkSize, part += 1) {
+      const slice = aligned.slice(i, i + chunkSize);
+      const start = slice[0].start;
+      const end = Math.max(start + 0.25, slice[slice.length - 1].end);
+      result.push({
+        ...seg,
+        id: `${seg.id}-w${part + 1}`,
+        start: Number(start.toFixed(3)),
+        end: Number(end.toFixed(3)),
+        text: slice.map((w) => w.text).join(" "),
+        words: slice,
+        lines: buildLinesFromWords(slice, limit),
+      });
+    }
+  }
+
+  return result.sort((a, b) => (a.start !== b.start ? a.start - b.start : a.end - b.end));
+}

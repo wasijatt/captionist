@@ -108,20 +108,22 @@ export default function LottieTemplatePreview({
   }, [frameSeconds, raw, dynamicLayout]);
 
   if (dynamicLayout) {
+    const fw = boxSize.width > 0 ? boxSize.width : thumbnail ? 160 : 545;
+    const fh = boxSize.height > 0 ? boxSize.height : thumbnail ? 90 : 959;
+    const styleForLayout: CaptionStyle = thumbnail
+      ? { ...(captionStyle ?? DEFAULT_CAPTION_STYLE), positionX: 50, positionY: 50 }
+      : (captionStyle ?? DEFAULT_CAPTION_STYLE);
+
     const layout = computeViralCaptionLayout(
       raw,
       text ?? "",
       frameSeconds ?? 1.6,
-      captionStyle ?? DEFAULT_CAPTION_STYLE,
+      styleForLayout,
       templateFontSize,
-      templateFontFamily
+      templateFontFamily,
+      { frameWidth: fw, frameHeight: fh }
     );
-    const baseScale = boxSize.width > 0 && boxSize.height > 0
-      ? Math.min(boxSize.width / layout.width, boxSize.height / layout.height)
-      : 0;
-    const scale = thumbnail ? baseScale * 2.35 : baseScale;
-    const displayWidth = layout.width * scale;
-    const displayHeight = layout.height * scale;
+
     return (
       <div
         ref={hostRef}
@@ -129,40 +131,30 @@ export default function LottieTemplatePreview({
         aria-label="Animated caption preview"
         style={{ position: "relative", overflow: "hidden", pointerEvents: "none" }}
       >
-        <div
-          style={{
-            position: "absolute",
-            width: `${displayWidth}px`,
-            height: `${displayHeight}px`,
-            left: "50%",
-            top: thumbnail ? "66%" : "50%",
-            transform: thumbnail ? "translate(-50%, -66%)" : "translate(-50%, -50%)",
-          }}
-        >
-          {layout.layers.map((layer, index) => (
-            <span
-              key={`${layer.role}-${index}`}
-              aria-label={layer.text}
-              style={{
-                position: "absolute",
-                left: `${(layer.x / layout.width) * 100}%`,
-                top: `${(layer.y / layout.height) * 100}%`,
-                transform: "translate(-50%, -50%)",
-                whiteSpace: "nowrap",
-                fontFamily: `"${layer.fontFamily}", ${layer.role === "headline" ? "Georgia, serif" : "Arial, sans-serif"}`,
-                fontWeight: layer.fontWeight,
-                fontSize: `${layer.fontSize * scale}px`,
-                color: layer.color,
-                opacity: layer.opacity,
-                textShadow: layer.shadow === "headline"
-                  ? `1px 1px 3px #510606, 0 0 7px ${layer.color}`
-                  : undefined,
-              }}
-            >
-              {layer.text}
-            </span>
-          ))}
-        </div>
+        {layout.layers.map((layer, index) => (
+          <span
+            key={`${layer.role}-${index}`}
+            aria-label={layer.text}
+            style={{
+              position: "absolute",
+              left: `${(layer.x / layout.width) * 100}%`,
+              top: `${(layer.top / layout.height) * 100}%`,
+              transform: "translateX(-50%)",
+              whiteSpace: "nowrap",
+              lineHeight: 1.05,
+              fontFamily: `"${layer.fontFamily}", ${layer.role === "headline" ? "Georgia, serif" : "Arial, sans-serif"}`,
+              fontWeight: layer.fontWeight,
+              fontSize: `${layer.fontSize}px`,
+              color: layer.color,
+              opacity: layer.opacity,
+              textShadow: layer.shadow === "headline"
+                ? `1px 1px 3px #510606, 0 0 7px ${layer.color}`
+                : "0 1px 3px rgba(0,0,0,0.65)",
+            }}
+          >
+            {layer.text}
+          </span>
+        ))}
       </div>
     );
   }

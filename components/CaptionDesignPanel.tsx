@@ -34,6 +34,7 @@ interface CaptionDesignPanelProps {
   onDeleteCustomTemplate: (id: string) => void;
   onToggleFavorite: (id: string) => void;
   onToggleFeatured: (id: string) => void;
+  onResegmentByWordCount?: (wordsPerCaption: number) => void;
   onChange: (next: CaptionStyle) => void;
 }
 
@@ -62,6 +63,7 @@ export default function CaptionDesignPanel({
   onDeleteCustomTemplate,
   onToggleFavorite,
   onToggleFeatured,
+  onResegmentByWordCount,
   onChange,
 }: CaptionDesignPanelProps) {
   const [tab, setTab] = useState<"templates" | "customize">("templates");
@@ -364,6 +366,38 @@ export default function CaptionDesignPanel({
                   className="w-32 accent-emerald-500"
                 />
               </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-500">Small text size ({style.smallTextScale ?? 100}%)</span>
+                <input
+                  type="range"
+                  min={60}
+                  max={220}
+                  step={5}
+                  value={style.smallTextScale ?? 100}
+                  onChange={(e) => patch({ smallTextScale: Number(e.target.value) })}
+                  className="w-32 accent-emerald-500"
+                />
+              </div>
+
+              {onResegmentByWordCount && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500">Words / caption ({style.wordsPerCaption ?? 5})</span>
+                  <input
+                    type="range"
+                    min={2}
+                    max={10}
+                    step={1}
+                    value={style.wordsPerCaption ?? 5}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      patch({ wordsPerCaption: val });
+                      onResegmentByWordCount(val);
+                    }}
+                    className="w-32 accent-emerald-500"
+                  />
+                </div>
+              )}
             </section>
 
             <section className="space-y-2 border-b border-slate-200 pb-3 dark:border-slate-800">

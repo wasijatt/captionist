@@ -52,6 +52,8 @@ export interface CaptionStyle {
   positionX: number;
   positionY: number;
   maxWordsPerLine: number;
+  wordsPerCaption: number;
+  smallTextScale: number;
   animationEnabled: boolean;
   animationSpeed: number;
   animationIntensity: number;
@@ -79,6 +81,8 @@ export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
   positionX: 50,
   positionY: 82,
   maxWordsPerLine: 4,
+  wordsPerCaption: 5,
+  smallTextScale: 100,
   animationEnabled: true,
   animationSpeed: 1,
   animationIntensity: 1,

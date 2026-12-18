@@ -1,0 +1,148 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_CAPTION_STYLE } from "../lib/captions/types";
+import { resegmentByWordCount } from "../lib/captions/merge";
+import { BUILTIN_TEMPLATES } from "../lib/templates/registry";
+import { computePreviewFrameState } from "../lib/templates/renderer";
+import { computeViralCaptionLayout } from "../lib/templates/viralCaptionRenderer";
+
+const RAW_LOCKUP = BUILTIN_TEMPLATES.find((t) => t.id === "caption-templete")?.raw ?? {
+  w: 545,
+  h: 959,
+  fr: 60,
+  layers: [],
+};
+
+const FRAME_SIZES: Array<[number, number]> = [
+  [1080, 1920],
+  [1920, 1080],
+  [1080, 1080],
+  [1080, 1350],
+];
+
+function rectsOverlap(
+  a: { left: number; right: number; top: number; bottom: number },
+  b: { left: number; right: number; top: number; bottom: number }
+): boolean {
+  return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+}
+
+describe("Part 2: Red Lockup template integration", () => {
+  it("invariant: rendered tokens always equal tokens(caption.text) even when segment.words is stale", () => {
+    const template = BUILTIN_TEMPLATES.find((t) => t.id === "bold-highlight") ?? BUILTIN_TEMPLATES[0];
+    const seg = {
+      id: "inv-1",
+      start: 0,
+      end: 3,
+      text: "ziyada safar zaroor karo",
+      // Stale Whisper words that should NEVER be rendered
+      words: [
+        { text: "jiyada", start: 0, end: 0.7 },
+        { text: "saphar", start: 0.7, end: 1.4 },
+        { text: "jaroor", start: 1.4, end: 2.1 },
+        { text: "karo", start: 2.1, end: 3.0 },
+      ],
+    };
+
+    const preview = computePreviewFrameState(seg, 1.0, template, {
+      ...DEFAULT_CAPTION_STYLE,
+      uppercase: false,
+    });
+    const renderedTokens = preview.lines.flatMap((line) => line.words.map((w) => w.text));
+    expect(renderedTokens).toEqual(["ziyada", "safar", "zaroor", "karo"]);
+
+    const lockup = computeViralCaptionLayout(
+      RAW_LOCKUP,
+      seg.text,
+      1.6,
+      DEFAULT_CAPTION_STYLE,
+      37,
+      "Poppins",
+      { frameWidth: 1080, frameHeight: 1920 }
+    );
+    const lockupTokens = lockup.layers.flatMap((l) => l.text.split(/\s+/).filter(Boolean));
+    expect(lockupTokens).toEqual(["ziyada", "safar", "zaroor", "karo"]);
+  });
+
+  it("enforces collision-free kicker/hero/tail bounding boxes and minimum sizes across 9:16, 16:9, 1:1, 4:5", () => {
+    const sample = "Create pythonic content for viral reels";
+    for (const [w, h] of FRAME_SIZES) {
+      const layout = computeViralCaptionLayout(
+        RAW_LOCKUP,
+        sample,
+        1.6,
+        DEFAULT_CAPTION_STYLE,
+        37,
+        "Poppins",
+        { frameWidth: w, frameHeight: h }
+      );
+      const lead = layout.layers.find((l) => l.role === "lead")!;
+      const hero = layout.layers.find((l) => l.role === "headline")!;
+      const tails = layout.layers.filter((l) => l.role === "subtitle");
+
+      expect(lead).toBeDefined();
+      expect(hero).toBeDefined();
+      expect(tails.length).toBeGreaterThan(0);
+
+      // Minimum size guarantees when unshrunk
+      expect(lead.fontSize).toBeGreaterThanOrEqual(h * 0.034 * 0.99);
+      for (const tail of tails) {
+        expect(tail.fontSize).toBeGreaterThanOrEqual(h * 0.032 * 0.99);
+      }
+
+      // Zero glyph bbox intersections
+      expect(rectsOverlap(lead, hero)).toBe(false);
+      expect(lead.bottom).toBeLessThan(hero.top);
+      for (const tail of tails) {
+        expect(rectsOverlap(hero, tail)).toBe(false);
+        expect(tail.top).toBeGreaterThan(hero.bottom);
+      }
+    }
+  });
+
+  it("protects against overflow on long words and 1, 2, 3, and 12-word captions", () => {
+    const inputs = [
+      "Istehsaalpasandaana",
+      "Mutassirkunnandgan zindagi",
+      "Intihaapasandi-aur-badtameezi zaroor khatam",
+      "aaj kal log ziyada tar mobile par videos dekhte hain lekin safar jari hai",
+    ];
+
+    for (const [w, h] of FRAME_SIZES) {
+      for (const text of inputs) {
+        const layout = computeViralCaptionLayout(
+          RAW_LOCKUP,
+          text,
+          1.6,
+          DEFAULT_CAPTION_STYLE,
+          37,
+          "Poppins",
+          { frameWidth: w, frameHeight: h }
+        );
+        expect(layout.layers.length).toBeGreaterThan(0);
+        for (const layer of layout.layers) {
+          expect(layer.left).toBeGreaterThanOrEqual(-0.5);
+          expect(layer.right).toBeLessThanOrEqual(w + 0.5);
+          expect(layer.top).toBeGreaterThanOrEqual(-0.5);
+          expect(layer.bottom).toBeLessThanOrEqual(h + 0.5);
+        }
+      }
+    }
+  });
+
+  it("resegments captions by words per caption (2-10) without calling AI", () => {
+    const segs = [
+      {
+        id: "s1",
+        start: 0,
+        end: 6,
+        text: "meri web kafi had tak ban chuki hai magar abhi kaam baqi hai",
+      },
+    ];
+    const res = resegmentByWordCount(segs, 5);
+    expect(res.length).toBe(3);
+    for (const r of res) {
+      expect(r.text.split(/\s+/).length).toBeLessThanOrEqual(5);
+    }
+    expect(res.map((r) => r.text).join(" ")).toBe(segs[0].text);
+  });
+});

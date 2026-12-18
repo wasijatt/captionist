@@ -31,10 +31,18 @@ function getEffectiveWords(
   segment: CaptionSegment,
   style: CaptionStyle
 ): WordTiming[] {
-  const baseWords =
-    segment.words && segment.words.length > 0
-      ? segment.words
-      : alignCleanedWordsDP(segment.text, undefined, segment.start, segment.end);
+  const tokens = segment.text.trim().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return [];
+
+  const wordsMatchText =
+    segment.words &&
+    segment.words.length === tokens.length &&
+    segment.words.every((w, idx) => w.text === tokens[idx]);
+
+  const baseWords = wordsMatchText
+    ? segment.words!
+    : alignCleanedWordsDP(segment.text, segment.words, segment.start, segment.end);
+
   return style.autoEmphasis ? markAutoEmphasis(baseWords) : baseWords;
 }
 

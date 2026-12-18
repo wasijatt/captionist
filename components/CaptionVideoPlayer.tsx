@@ -379,13 +379,19 @@ export default function CaptionVideoPlayer({
               <div
                 data-testid="lottie-caption-overlay"
                 className="absolute z-10 cursor-move touch-none"
-                style={{
-                  left: `${captionStyle.positionX}%`,
-                  top: `${captionStyle.positionY}%`,
-                  width: `${lottieWidth}px`,
-                  height: `${lottieHeight}px`,
-                  transform: "translate(-50%, -50%)",
-                }}
+                style={
+                  fixedLottie
+                    ? {
+                        left: `${captionStyle.positionX}%`,
+                        top: `${captionStyle.positionY}%`,
+                        width: `${lottieWidth}px`,
+                        height: `${lottieHeight}px`,
+                        transform: "translate(-50%, -50%)",
+                      }
+                    : {
+                        inset: 0,
+                      }
+                }
                 onPointerDown={startLottieDrag}
                 onPointerMove={moveLottieDrag}
                 onPointerUp={endLottieDrag}

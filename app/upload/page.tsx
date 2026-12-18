@@ -29,6 +29,7 @@ import {
   mergeAdjacentSegments,
   mergeChunkSegments,
   resegment,
+  resegmentByWordCount,
   splitSegment,
 } from "@/lib/captions/merge";
 import { toSrt, toTxt, toVtt } from "@/lib/captions/formats";
@@ -1278,6 +1279,12 @@ export default function UploadPage() {
           onDeleteCustomTemplate={handleDeleteCustomTemplate}
           onToggleFavorite={toggleFavorite}
           onToggleFeatured={toggleFeatured}
+          onResegmentByWordCount={(count) => {
+            if (!captions.length) return;
+            const next = resegmentByWordCount(captions, count);
+            setCaptions(next);
+            pushHistory(next);
+          }}
           onChange={setCaptionStyle}
         />
       </div>

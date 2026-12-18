@@ -1,11 +1,28 @@
 import type { CaptionStyle } from "@/lib/captions/types";
 import { splitViralCaption } from "./lottieText";
 
+export interface TextMetricsBox {
+  width: number;
+  ascent: number;
+  descent: number;
+}
+
+export type MeasureTextFn = (
+  text: string,
+  fontSize: number,
+  fontWeight: number,
+  fontFamily: string
+) => TextMetricsBox;
+
 export interface ViralCaptionLayer {
   role: "lead" | "headline" | "subtitle";
   text: string;
   x: number;
-  y: number;
+  y: number; // baseline Y in frame coordinates
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
   fontSize: number;
   fontFamily: string;
   fontWeight: number;
@@ -17,7 +34,14 @@ export interface ViralCaptionLayer {
 export interface ViralCaptionLayout {
   width: number;
   height: number;
+  scaleApplied: number;
   layers: ViralCaptionLayer[];
+}
+
+export interface LockupOptions {
+  frameWidth?: number;
+  frameHeight?: number;
+  measureText?: MeasureTextFn;
 }
 
 function findTextLayer(raw: any, exactName: string): any {
@@ -30,178 +54,330 @@ function textStyle(layer: any): any {
   return layer?.t?.d?.k?.[0]?.s ?? {};
 }
 
-function fontFamily(raw: any, layer: any, style: CaptionStyle, templateFontFamily: string): string {
+function resolveFontFamily(raw: any, layer: any, style: CaptionStyle, templateFontFamily: string): string {
   if (style.fontFamily && style.fontFamily !== templateFontFamily) return style.fontFamily;
   const styleName = textStyle(layer)?.f;
   const listed = raw?.fonts?.list?.find((font: any) => font.fName === styleName);
-  return listed?.fFamily || styleName || templateFontFamily || "sans-serif";
+  return listed?.fFamily || styleName || templateFontFamily || "Poppins";
 }
 
-function basePosition(layer: any): [number, number] {
-  const position = layer?.ks?.p?.k;
-  if (Array.isArray(position) && typeof position[0] === "number") {
-    return [Number(position[0]), Number(position[1]) || 0];
+let cachedMeasureCtx: CanvasRenderingContext2D | null | undefined;
+
+function getBrowserMeasureCtx(): CanvasRenderingContext2D | null {
+  if (cachedMeasureCtx !== undefined) return cachedMeasureCtx;
+  if (typeof document === "undefined") {
+    cachedMeasureCtx = null;
+    return null;
   }
-  const firstKeyframe = Array.isArray(position) ? position.find((frame: any) => Array.isArray(frame?.s)) : null;
-  const value = firstKeyframe?.s;
-  return Array.isArray(value) ? [Number(value[0]) || 0, Number(value[1]) || 0] : [0, 0];
+  const canvas = document.createElement("canvas");
+  cachedMeasureCtx = canvas.getContext("2d");
+  return cachedMeasureCtx;
 }
 
-function fittedFontSize(
-  baseSize: number,
+/**
+ * Default text measurement using real Canvas 2D actualBoundingBox metrics when available,
+ * with conservative fallback metrics for headless Node tests.
+ */
+export function defaultMeasureText(
   text: string,
-  widthFactor: number,
-  maxWidth: number,
-  scaleFactor: number
-): number {
-  if (!text) return baseSize * scaleFactor;
-  const estimatedWidth = text.length * baseSize * widthFactor;
-  const fitting = estimatedWidth > maxWidth ? maxWidth / estimatedWidth : 1;
-  return Math.max(8, baseSize * scaleFactor * Math.min(1, fitting));
+  fontSize: number,
+  fontWeight: number,
+  fontFamily: string
+): TextMetricsBox {
+  const ctx = getBrowserMeasureCtx();
+  if (ctx) {
+    ctx.font = `${fontWeight} ${fontSize}px "${fontFamily}", sans-serif`;
+    const m = ctx.measureText(text);
+    const ascent = Number.isFinite(m.actualBoundingBoxAscent) && m.actualBoundingBoxAscent > 0
+      ? m.actualBoundingBoxAscent
+      : fontSize * 0.78;
+    const descent = Number.isFinite(m.actualBoundingBoxDescent) && m.actualBoundingBoxDescent > 0
+      ? m.actualBoundingBoxDescent
+      : /[pqygj,;_]/.test(text)
+        ? fontSize * 0.26
+        : fontSize * 0.14;
+    return {
+      width: Math.max(1, m.width),
+      ascent,
+      descent,
+    };
+  }
+
+  // Headless fallback: conservative width/ascent/descent estimates
+  const avgCharFactor = fontWeight >= 700 ? 0.62 : 0.56;
+  const hasDescender = /[pqygj]/.test(text);
+  return {
+    width: Math.max(1, text.length * fontSize * avgCharFactor),
+    ascent: fontSize * 0.82,
+    descent: hasDescender ? fontSize * 0.28 : fontSize * 0.14,
+  };
 }
 
+function wrapTokensToSafeWidth(
+  tokens: string[],
+  fontSize: number,
+  fontWeight: number,
+  fontFamily: string,
+  safeWidth: number,
+  measure: MeasureTextFn
+): string[] {
+  if (!tokens.length) return [];
+  const lines: string[] = [];
+  let current = "";
+  for (const token of tokens) {
+    const candidate = current ? `${current} ${token}` : token;
+    const width = measure(candidate, fontSize, fontWeight, fontFamily).width;
+    if (width > safeWidth && current) {
+      lines.push(current);
+      current = token;
+    } else {
+      current = candidate;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+function targetHeroWidthRatio(frameWidth: number, frameHeight: number): number {
+  const aspect = frameWidth / Math.max(1, frameHeight);
+  if (aspect <= 0.85) return 0.62; // 9:16 and 4:5
+  if (aspect <= 1.2) return 0.50; // 1:1
+  return 0.38; // 16:9
+}
+
+/**
+ * Compute collision-free, aspect-aware, overflow-protected Red Lockup layout
+ * directly from corrected caption text.
+ */
 export function computeViralCaptionLayout(
   raw: unknown,
   text: string,
   currentTime: number,
   style: CaptionStyle,
   templateFontSize: number,
-  templateFontFamily: string
+  templateFontFamily: string,
+  options: LockupOptions = {}
 ): ViralCaptionLayout {
   const data = raw as any;
-  const width = Number(data?.w) || 545;
-  const height = Number(data?.h) || 959;
+  const frameWidth = Math.max(120, options.frameWidth ?? (Number(data?.w) || 545));
+  const frameHeight = Math.max(120, options.frameHeight ?? (Number(data?.h) || 959));
+  const measure = options.measureText ?? defaultMeasureText;
+
   const parts = splitViralCaption(text);
   const leadLayer = findTextLayer(data, "creat");
   const headlineLayer = findTextLayer(data, "content");
-  const subtitleNames = ["for", "viral", "reels"];
-  const subtitleLayers = subtitleNames.map((name) => findTextLayer(data, name));
+  const subtitleLayer = findTextLayer(data, "viral") ?? findTextLayer(data, "for");
+
   const speed = Math.max(0.25, style.animationSpeed || 1);
   const time = Math.max(0, currentTime) * speed;
-  const sizeScale = Math.max(0.35, Math.min(2, style.fontSize / Math.max(1, templateFontSize)));
+  const userSizeMultiplier = Math.max(0.4, Math.min(2.2, style.fontSize / Math.max(1, templateFontSize)));
+  const smallTextMultiplier = Math.max(0.6, Math.min(2.2, (style.smallTextScale ?? 100) / 100));
 
-  const leadPosition = basePosition(leadLayer);
-  const leadSource = textStyle(leadLayer);
+  const safeWidth = frameWidth * 0.92;
+  const marginX = frameWidth * 0.04;
+  const marginY = frameHeight * 0.05;
+  const safeHeight = frameHeight - marginY * 2;
+
+  const leadFont = resolveFontFamily(data, leadLayer, style, templateFontFamily);
+  const heroFont = resolveFontFamily(data, headlineLayer, style, templateFontFamily);
+  const tailFont = resolveFontFamily(data, subtitleLayer, style, templateFontFamily);
+
   const leadText = parts.lead;
-  const leadSize = fittedFontSize(
-    Number(leadSource.s) || 37,
-    leadText,
-    0.48,
-    width * 0.4,
-    sizeScale
-  );
+  const heroText = parts.headline;
+  const tailTokens = parts.subtitle.join(" ").trim().split(/\s+/).filter(Boolean);
 
-  const headlineSource = textStyle(headlineLayer);
-  const headlinePosition = basePosition(headlineLayer);
-  const headlineText = parts.headline;
-  const headlineSize = fittedFontSize(
-    Number(headlineSource.s) || 132,
-    headlineText,
-    0.38,
-    width * 0.9,
-    sizeScale
+  // 1. Aspect-aware hero font size targeting 62% (9:16, 4:5), 50% (1:1), or 38% (16:9) of frame width
+  const desiredHeroWidth = Math.min(
+    safeWidth,
+    frameWidth * targetHeroWidthRatio(frameWidth, frameHeight) * userSizeMultiplier
   );
-  const motionStart = Number(headlineLayer?.ip ?? 30) / (Number(data?.fr) || 60);
-  const motionEnd = Math.min(
-    Number(headlineLayer?.op ?? 60) / (Number(data?.fr) || 60),
-    motionStart + 0.5
-  );
-  const progress = Math.max(0, Math.min(1, (time - motionStart) / Math.max(0.01, motionEnd - motionStart)));
-  const eased = 1 - Math.pow(1 - progress, 3);
-  const headlinePositionKeys = headlineLayer?.ks?.p?.k;
-  const keyedPositions = Array.isArray(headlinePositionKeys)
-    ? headlinePositionKeys.filter((key: any) => Array.isArray(key?.s)).map((key: any) => key.s)
-    : [];
-  const startY = Number(keyedPositions[0]?.[1]) || headlinePosition[1];
-  const endY = Number(keyedPositions[keyedPositions.length - 1]?.[1]) || startY;
-  const headlineOpacity = time < motionStart ? 0 : eased;
-
-  const subtitleTexts = parts.subtitle;
-  const originalSubtitlePositions = subtitleLayers.map((layer) => basePosition(layer));
-  const originalCenter = originalSubtitlePositions.reduce((sum, position) => sum + position[0], 0) /
-    Math.max(1, originalSubtitlePositions.length);
-  const subtitleBaseSizes = subtitleLayers.map((layer) => Number(textStyle(layer).s) || 35);
-  const subtitleSizes = subtitleLayers.map((layer, index) =>
-    fittedFontSize(
-      subtitleBaseSizes[index],
-      subtitleTexts[index],
-      0.36,
-      width * 0.8,
-      sizeScale
-    )
-  );
-  const estimateWidths = subtitleTexts.map((value, index) => value.length * subtitleSizes[index] * 0.36);
-  const subtitleHasLongGroup = subtitleTexts.some((value) => value.includes(" "));
-  let subtitlePositions = originalSubtitlePositions.map((position) => position[0]);
-  if (subtitleHasLongGroup) {
-    const gap = 18 * sizeScale;
-    const visibleIndexes = subtitleTexts.map((value, index) => value ? index : -1).filter((index) => index >= 0);
-    const total = visibleIndexes.reduce((sum, index) => sum + estimateWidths[index], 0) +
-      gap * Math.max(0, visibleIndexes.length - 1);
-    const cap = width * 0.82;
-    const fitting = total > cap ? cap / total : 1;
-    const widths = estimateWidths.map((value) => value * fitting);
-    let cursor = originalCenter - Math.min(total, cap) / 2;
-    for (const index of visibleIndexes) {
-      subtitlePositions[index] = cursor + widths[index] / 2;
-      subtitleSizes[index] *= fitting;
-      cursor += widths[index] + gap;
+  let heroSize = Math.max(24, frameHeight * 0.11 * userSizeMultiplier);
+  if (heroText) {
+    const probe = measure(heroText, heroSize, 700, heroFont);
+    if (probe.width > 0) {
+      heroSize = heroSize * (desiredHeroWidth / probe.width);
+    }
+    // Clamp reasonable bounds and ensure single wide word still fits inside safeWidth
+    heroSize = Math.max(frameHeight * 0.055, Math.min(frameHeight * 0.24, heroSize));
+    const reProbe = measure(heroText, heroSize, 700, heroFont);
+    if (reProbe.width > safeWidth) {
+      heroSize = heroSize * (safeWidth / reProbe.width);
     }
   }
 
-  const layers: ViralCaptionLayer[] = [];
-  const frameRate = Number(data?.fr) || 60;
-  const leadStart = Number(leadLayer?.ip ?? 20) / frameRate;
+  // 2. Kicker & tail sizes: +25% kicker ratio over original (37/132 * 1.25 = 0.35), with strict frame-height minimums
+  const minLeadSize = frameHeight * 0.034;
+  const minTailSize = frameHeight * 0.032;
+  let leadSize = Math.max(minLeadSize, heroSize * 0.35 * smallTextMultiplier);
+  let tailSize = Math.max(minTailSize, heroSize * 0.28 * smallTextMultiplier);
+
   if (leadText) {
+    const leadProbe = measure(leadText, leadSize, 500, leadFont);
+    if (leadProbe.width > safeWidth) {
+      leadSize = Math.max(10, leadSize * (safeWidth / leadProbe.width));
+    }
+  }
+
+  // Wrap tail lines to safeWidth; if a single tail word exceeds safeWidth, shrink tailSize to fit
+  let tailLines = wrapTokensToSafeWidth(tailTokens, tailSize, 500, tailFont, safeWidth, measure);
+  for (const line of tailLines) {
+    const w = measure(line, tailSize, 500, tailFont).width;
+    if (w > safeWidth) {
+      tailSize = Math.max(10, tailSize * (safeWidth / w));
+    }
+  }
+  tailLines = wrapTokensToSafeWidth(tailTokens, tailSize, 500, tailFont, safeWidth, measure);
+
+  // 3. Measure actual bounding boxes and stack with guaranteed non-overlapping gaps
+  const buildMeasuredStack = (scale: number) => {
+    const hSize = heroSize * scale;
+    const lSize = leadSize * scale;
+    const tSize = tailSize * scale;
+    const gapAboveHero = Math.max(4, hSize * 0.08);
+    const gapBelowHero = Math.max(4, hSize * 0.06);
+    const tailLineGap = Math.max(2, tSize * 0.22);
+
+    const hBox = heroText
+      ? measure(heroText, hSize, 700, heroFont)
+      : { width: 0, ascent: hSize * 0.78, descent: hSize * 0.14 };
+    const lBox = leadText
+      ? measure(leadText, lSize, 500, leadFont)
+      : { width: 0, ascent: 0, descent: 0 };
+    const tBoxes = tailLines.map((line) => measure(line, tSize, 500, tailFont));
+
+    const totalLeadHeight = leadText ? lBox.ascent + lBox.descent + gapAboveHero : 0;
+    const heroHeight = hBox.ascent + hBox.descent;
+    const totalTailHeight = tBoxes.length
+      ? gapBelowHero +
+        tBoxes.reduce((sum, b, i) => sum + b.ascent + b.descent + (i > 0 ? tailLineGap : 0), 0)
+      : 0;
+
+    const totalHeight = totalLeadHeight + heroHeight + totalTailHeight;
+    const maxWidth = Math.max(
+      hBox.width,
+      lBox.width,
+      ...tBoxes.map((b) => b.width),
+      1
+    );
+
+    return {
+      hSize,
+      lSize,
+      tSize,
+      hBox,
+      lBox,
+      tBoxes,
+      gapAboveHero,
+      gapBelowHero,
+      tailLineGap,
+      totalHeight,
+      maxWidth,
+    };
+  };
+
+  let scale = 1;
+  let stack = buildMeasuredStack(scale);
+  if (stack.maxWidth > safeWidth || stack.totalHeight > safeHeight) {
+    const fitW = safeWidth / Math.max(1, stack.maxWidth);
+    const fitH = safeHeight / Math.max(1, stack.totalHeight);
+    scale = Math.max(0.35, Math.min(fitW, fitH));
+    stack = buildMeasuredStack(scale);
+  }
+
+  // Position lockup center within safe frame bounds
+  const desiredCenterX = (style.positionX / 100) * frameWidth;
+  const desiredCenterY = (style.positionY / 100) * frameHeight;
+  const halfW = stack.maxWidth / 2;
+  const halfH = stack.totalHeight / 2;
+  const centerX = Math.max(marginX + halfW, Math.min(frameWidth - marginX - halfW, desiredCenterX));
+  const centerY = Math.max(marginY + halfH, Math.min(frameHeight - marginY - halfH, desiredCenterY));
+
+  const topEdge = centerY - halfH;
+  const layers: ViralCaptionLayer[] = [];
+
+  const frameRate = Number(data?.fr) || 60;
+  const leadStart = Math.min(0.18, Number(leadLayer?.ip ?? 20) / frameRate);
+  const heroMotionStart = Math.min(0.25, Number(headlineLayer?.ip ?? 30) / frameRate);
+  const heroMotionEnd = heroMotionStart + 0.35;
+  const heroProgress = Math.max(
+    0,
+    Math.min(1, (time - heroMotionStart) / Math.max(0.01, heroMotionEnd - heroMotionStart))
+  );
+  const easedHero = 1 - Math.pow(1 - heroProgress, 3);
+  const heroSlideOffset = (1 - easedHero) * Math.min(16, stack.hSize * 0.12);
+
+  let cursorTop = topEdge;
+
+  if (leadText) {
+    const baselineY = cursorTop + stack.lBox.ascent;
+    const bottom = baselineY + stack.lBox.descent;
     layers.push({
       role: "lead",
       text: leadText,
-      x: leadPosition[0],
-      y: leadPosition[1],
-      fontSize: leadSize,
-      fontFamily: fontFamily(data, leadLayer, style, templateFontFamily),
+      x: centerX,
+      y: baselineY,
+      top: cursorTop,
+      bottom,
+      left: centerX - stack.lBox.width / 2,
+      right: centerX + stack.lBox.width / 2,
+      fontSize: stack.lSize,
+      fontFamily: leadFont,
       fontWeight: 500,
       color: style.color,
-      opacity: time >= leadStart ? 1 : 0,
+      opacity: currentTime === 0 || time >= leadStart ? 1 : 0,
       shadow: "none",
     });
+    cursorTop = bottom + stack.gapAboveHero;
   }
 
-  if (headlineText) {
+  if (heroText) {
+    const baselineY = cursorTop + stack.hBox.ascent + heroSlideOffset;
+    const top = cursorTop;
+    const bottom = cursorTop + stack.hBox.ascent + stack.hBox.descent;
     layers.push({
       role: "headline",
-      text: headlineText,
-      x: headlinePosition[0],
-      y: startY + (endY - startY) * eased,
-      fontSize: headlineSize,
-      fontFamily: fontFamily(data, headlineLayer, style, templateFontFamily),
+      text: heroText,
+      x: centerX,
+      y: baselineY,
+      top,
+      bottom,
+      left: centerX - stack.hBox.width / 2,
+      right: centerX + stack.hBox.width / 2,
+      fontSize: stack.hSize,
+      fontFamily: heroFont,
       fontWeight: 700,
       color: style.activeWordColor,
-      opacity: headlineOpacity,
+      opacity: currentTime === 0 ? 1 : time < heroMotionStart ? 0 : easedHero,
       shadow: "headline",
     });
+    cursorTop = bottom + stack.gapBelowHero;
   }
 
-  subtitleLayers.forEach((layer, index) => {
-    const subtitleText = subtitleTexts[index];
-    if (!subtitleText) return;
-    const source = textStyle(layer);
-    const shownAt = Number(layer?.ip ?? (58 + index * 11)) / frameRate;
+  tailLines.forEach((lineText, idx) => {
+    const box = stack.tBoxes[idx];
+    const baselineY = cursorTop + box.ascent;
+    const bottom = baselineY + box.descent;
+    const shownAt = Math.min(0.45, 0.25 + idx * 0.1);
     layers.push({
       role: "subtitle",
-      text: subtitleText,
-      x: subtitlePositions[index],
-      y: originalSubtitlePositions[index][1],
-      fontSize: subtitleSizes[index],
-      fontFamily: fontFamily(data, layer, style, templateFontFamily),
-      fontWeight: /medium|bold/i.test(String(source.f || "")) ? 500 : 400,
+      text: lineText,
+      x: centerX,
+      y: baselineY,
+      top: cursorTop,
+      bottom,
+      left: centerX - box.width / 2,
+      right: centerX + box.width / 2,
+      fontSize: stack.tSize,
+      fontFamily: tailFont,
+      fontWeight: 500,
       color: style.color,
-      opacity: time >= shownAt ? 1 : 0,
+      opacity: currentTime === 0 || time >= shownAt ? 1 : 0,
       shadow: "none",
     });
+    cursorTop = bottom + stack.tailLineGap;
   });
 
-  return { width, height, layers };
+  return { width: frameWidth, height: frameHeight, scaleApplied: scale, layers };
 }
 
 export function drawViralCaptionToCanvas(
@@ -213,28 +389,40 @@ export function drawViralCaptionToCanvas(
   templateFontSize: number,
   templateFontFamily: string
 ) {
-  const data = raw as any;
+  const frameWidth = ctx.canvas.width;
+  const frameHeight = ctx.canvas.height;
+
+  const measureWithCtx: MeasureTextFn = (t, fontSize, fontWeight, fontFamily) => {
+    ctx.save();
+    ctx.font = `${fontWeight} ${fontSize}px "${fontFamily}", sans-serif`;
+    const m = ctx.measureText(t);
+    ctx.restore();
+    return {
+      width: Math.max(1, m.width),
+      ascent: Number.isFinite(m.actualBoundingBoxAscent) && m.actualBoundingBoxAscent > 0
+        ? m.actualBoundingBoxAscent
+        : fontSize * 0.78,
+      descent: Number.isFinite(m.actualBoundingBoxDescent) && m.actualBoundingBoxDescent > 0
+        ? m.actualBoundingBoxDescent
+        : /[pqygj,;_]/.test(t)
+          ? fontSize * 0.26
+          : fontSize * 0.14,
+    };
+  };
+
   const layout = computeViralCaptionLayout(
     raw,
     text,
     currentTime,
     style,
     templateFontSize,
-    templateFontFamily
+    templateFontFamily,
+    { frameWidth, frameHeight, measureText: measureWithCtx }
   );
-  const width = Number(data?.w) || 545;
-  const height = Number(data?.h) || 959;
-  const fontScale = Math.min(ctx.canvas.width / width, ctx.canvas.height / height);
-  const drawWidth = width * fontScale;
-  const drawHeight = height * fontScale;
-  const x = (style.positionX / 100) * ctx.canvas.width - drawWidth / 2;
-  const y = (style.positionY / 100) * ctx.canvas.height - drawHeight / 2;
 
   ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(fontScale, fontScale);
   ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+  ctx.textBaseline = "alphabetic";
 
   for (const layer of layout.layers) {
     if (!layer.opacity) continue;
@@ -243,14 +431,14 @@ export function drawViralCaptionToCanvas(
     ctx.font = `${layer.fontWeight} ${layer.fontSize}px "${layer.fontFamily}", ${layer.role === "headline" ? "Georgia, serif" : "Arial, sans-serif"}`;
     if (layer.shadow === "headline") {
       ctx.shadowColor = "#510606";
-      ctx.shadowBlur = 5.5;
+      ctx.shadowBlur = Math.max(3, layer.fontSize * 0.045);
       ctx.fillStyle = "#510606";
       ctx.fillText(layer.text, layer.x + 1.5, layer.y + 1.5);
       ctx.shadowColor = layer.color;
-      ctx.shadowBlur = 8.1;
+      ctx.shadowBlur = Math.max(4, layer.fontSize * 0.065);
     } else {
-      ctx.shadowColor = "transparent";
-      ctx.shadowBlur = 0;
+      ctx.shadowColor = "rgba(0,0,0,0.65)";
+      ctx.shadowBlur = 4;
     }
     ctx.fillStyle = layer.color;
     ctx.fillText(layer.text, layer.x, layer.y);

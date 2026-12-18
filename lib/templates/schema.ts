@@ -95,6 +95,8 @@ export function templateToCaptionStyle(template: CaptionTemplate): CaptionStyle 
     positionX: template.position.x,
     positionY: y,
     maxWordsPerLine: template.maxWordsPerLine,
+    wordsPerCaption: 5,
+    smallTextScale: 100,
     animationEnabled: template.animation.type !== "none",
     animationSpeed: template.animation.speed,
     animationIntensity: template.animation.intensity,
