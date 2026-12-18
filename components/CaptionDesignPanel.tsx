@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Save,
   Search,
+  Shuffle,
   Star,
   Trash2,
 } from "lucide-react";
@@ -50,6 +51,47 @@ const FONT_OPTIONS = [
 
 const CATEGORIES = ["All", "Extraordinary", "Featured", "Favorites", "Bold", "Creator", "Minimal", "Kinetic", "Social", "Urdu & Roman"] as const;
 const COLOR_SWATCHES = ["#FFFFFF", "#FACC15", "#4ADE80", "#22D3EE", "#FB7185", "#000000"];
+const LOCKUP_TIERS = [
+  {
+    label: "Kicker",
+    xKey: "kickerX",
+    yKey: "kickerY",
+    alignmentKey: "kickerAlignment",
+    fontKey: "kickerFontFamily",
+    sizeKey: "kickerSizeScale",
+    colorKey: "kickerColor",
+    defaultX: 4,
+    defaultY: 50,
+    defaultAlignment: "left",
+    defaultColor: "#FFFFFF",
+  },
+  {
+    label: "Hero headline",
+    xKey: "headlineX",
+    yKey: "headlineY",
+    alignmentKey: "headlineAlignment",
+    fontKey: "headlineFontFamily",
+    sizeKey: "headlineSizeScale",
+    colorKey: "headlineColor",
+    defaultX: 50,
+    defaultY: 50,
+    defaultAlignment: "center",
+    defaultColor: "#D90002",
+  },
+  {
+    label: "Tail line",
+    xKey: "tailX",
+    yKey: "tailY",
+    alignmentKey: "tailAlignment",
+    fontKey: "tailFontFamily",
+    sizeKey: "tailSizeScale",
+    colorKey: "tailColor",
+    defaultX: 96,
+    defaultY: 50,
+    defaultAlignment: "right",
+    defaultColor: "#FFFFFF",
+  },
+] as const;
 
 export default function CaptionDesignPanel({
   activeTemplate,
@@ -100,6 +142,21 @@ export default function CaptionDesignPanel({
     patch({ position, positionY: y });
   };
 
+  const shuffleTemplate = () => {
+    const outputIsLatin = outputScript !== "urdu" && outputScript !== "devanagari";
+    const available = filteredTemplates.filter((template) => {
+      const latinOnly =
+        template.kind === "lockup" ||
+        (template.supportedScripts?.length === 1 && template.supportedScripts[0] === "latin");
+      return outputIsLatin || !latinOnly;
+    });
+    const alternatives = available.filter((template) => template.id !== activeTemplate.id);
+    const choices = alternatives.length ? alternatives : available;
+    if (choices.length) {
+      onSelectTemplate(choices[Math.floor(Math.random() * choices.length)]);
+    }
+  };
+
   const previewSnippet = useMemo(() => {
     const words = sampleText.trim().split(/\s+/).filter(Boolean).slice(0, 4);
     return words.length ? words.join(" ") : "meri web kafi had";
@@ -146,14 +203,25 @@ export default function CaptionDesignPanel({
       <div className="flex-1 space-y-3 overflow-y-auto p-3 text-xs">
         {tab === "templates" ? (
           <>
-            <div className="relative">
-              <Search size={13} className="absolute left-2.5 top-2.5 text-slate-400" />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search 22+ templates..."
-                className="w-full rounded-lg border border-slate-200 bg-transparent py-1.5 pl-8 pr-2 "
-              />
+            <div className="flex gap-1.5">
+              <div className="relative min-w-0 flex-1">
+                <Search size={13} className="absolute left-2.5 top-2.5 text-slate-400" />
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search templates..."
+                  className="w-full rounded-lg border border-slate-200 bg-transparent py-1.5 pl-8 pr-2 "
+                />
+              </div>
+              <button
+                type="button"
+                onClick={shuffleTemplate}
+                disabled={!filteredTemplates.length}
+                title="Choose a random available caption style"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-violet-300 bg-violet-50 px-2.5 py-1.5 font-bold text-violet-700 transition hover:border-violet-400 hover:bg-violet-100 disabled:opacity-40"
+              >
+                <Shuffle size={12} /> Surprise me
+              </button>
             </div>
 
             <div className="flex flex-wrap gap-1">
@@ -216,6 +284,25 @@ export default function CaptionDesignPanel({
                           loop
                           className="h-full w-full"
                         />
+                      ) : tpl.wordLayout === "bottom-scatter" ? (
+                        <div className="relative h-full w-full overflow-hidden">
+                          {previewSnippet.split(/\s+/).slice(0, 5).map((word, index) => (
+                            <span
+                              key={`${word}-${index}`}
+                              className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap font-black"
+                              style={{
+                                left: `${15 + ((index * 37) % 70)}%`,
+                                top: `${67 + ((index * 17) % 22)}%`,
+                                fontFamily: `"${tpl.fontFamily}", Poppins, sans-serif`,
+                                fontSize: `${9 + (index % 3)}px`,
+                                color: index % 2 === 0 ? tpl.colors.text : tpl.colors.highlight,
+                                textShadow: `0 1px 5px ${tpl.colors.outline}`,
+                              }}
+                            >
+                              {tpl.uppercase ? word.toUpperCase() : word}
+                            </span>
+                          ))}
+                        </div>
                       ) : (
                       <span
                         dir={tpl.rtl ? "rtl" : "ltr"}
@@ -375,56 +462,192 @@ export default function CaptionDesignPanel({
               />
             </div>
 
-            {activeTemplate.category === "Extraordinary" && (
-              <section className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-2.5">
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="font-bold text-[var(--text)]">Line position</span>
-                  <span className="text-[10px] text-[var(--muted)]">X / Y (%)</span>
+            {activeTemplate.kind === "lockup" && (
+              <section className="rounded-xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-2.5">
+                <div className="mb-2">
+                  <span className="font-bold text-[var(--text)]">Tune each text line</span>
+                  <p className="mt-0.5 text-[10px] text-[var(--muted)]">
+                    Set the kicker, hero, and tail independently for a reel-ready lockup.
+                  </p>
                 </div>
-                <div className="grid grid-cols-1 gap-2">
-                  {([
-                    ["Kicker", "kickerX", "kickerY", style.kickerX ?? 4, style.kickerY ?? 50],
-                    ["Red headline", "headlineX", "headlineY", style.headlineX ?? 50, style.headlineY ?? 50],
-                    ["Last line", "tailX", "tailY", style.tailX ?? 96, style.tailY ?? 50],
-                  ] as Array<[string, "kickerX" | "headlineX" | "tailX", "kickerY" | "headlineY" | "tailY", number, number]>).map(
-                    ([label, xKey, yKey, x, y]) => (
-                      <div key={xKey} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2">
-                        <span className="mb-1.5 block text-[10px] font-bold text-[var(--muted)]">{label}</span>
-                        <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-2">
+                  {LOCKUP_TIERS.map((tier) => (
+                    <div key={tier.xKey} className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold uppercase tracking-wide text-[var(--text)]">{tier.label}</span>
+                        <label className="flex items-center gap-1.5 text-[10px] text-[var(--muted)]">
+                          Color
+                          <input
+                            type="color"
+                            value={style[tier.colorKey] ?? tier.defaultColor}
+                            onChange={(e) => patch({ [tier.colorKey]: e.target.value })}
+                            aria-label={`${tier.label} color`}
+                            className="h-6 w-7 cursor-pointer rounded border border-[var(--border)] bg-transparent"
+                          />
+                        </label>
+                      </div>
+
+                      <label className="block text-[10px] text-[var(--muted)]">
+                        Font
+                        <select
+                          value={style[tier.fontKey] ?? ""}
+                          onChange={(e) => patch({ [tier.fontKey]: e.target.value || undefined })}
+                          aria-label={`${tier.label} font`}
+                          className="mt-0.5 w-full rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-1 text-[11px] text-[var(--text)]"
+                        >
+                          <option value="">Template default</option>
+                          {FONT_OPTIONS.map((font) => (
+                            <option key={font.value} value={font.value}>{font.label}</option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="block text-[10px] text-[var(--muted)]">
+                        Size ({style[tier.sizeKey] ?? 100}%)
+                        <input
+                          type="range"
+                          min={50}
+                          max={180}
+                          step={5}
+                          value={style[tier.sizeKey] ?? 100}
+                          onChange={(e) => patch({ [tier.sizeKey]: Number(e.target.value) })}
+                          aria-label={`${tier.label} size`}
+                          className="mt-0.5 w-full accent-[var(--accent)]"
+                        />
+                      </label>
+
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] text-[var(--muted)]">Alignment</span>
+                        <div className="flex gap-1">
                           {([
-                            ["X", xKey, x],
-                            ["Y", yKey, y],
-                          ] as Array<[string, typeof xKey | typeof yKey, number]>).map(([axis, key, value]) => (
-                            <label key={axis} className="flex items-center gap-1.5">
-                              <span className="w-3 text-[10px] font-semibold text-[var(--muted)]">{axis}</span>
-                              <input
-                                type="range"
-                                min={0}
-                                max={100}
-                                step={1}
-                                value={value}
-                                onChange={(e) => patch({ [key]: Number(e.target.value) })}
-                                className="min-w-0 flex-1 accent-[var(--accent)]"
-                              />
-                              <input
-                                type="number"
-                                min={0}
-                                max={100}
-                                value={value}
-                                onChange={(e) =>
-                                  patch({ [key]: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })
-                                }
-                                aria-label={`${label} ${axis}`}
-                                className="w-12 rounded border border-[var(--border)] bg-[var(--surface)] px-1 py-0.5 text-right text-[10px]"
-                              />
-                            </label>
+                            ["left", AlignLeft],
+                            ["center", AlignCenter],
+                            ["right", AlignRight],
+                          ] as const).map(([align, Icon]) => (
+                            <button
+                              key={align}
+                              type="button"
+                              onClick={() => patch({ [tier.alignmentKey]: align })}
+                              aria-label={`${tier.label} align ${align}`}
+                              className={`rounded border p-1 ${
+                                (style[tier.alignmentKey] ?? tier.defaultAlignment) === align
+                                  ? "border-violet-500 bg-violet-100 text-violet-700"
+                                  : "border-[var(--border)] text-[var(--muted)]"
+                              }`}
+                            >
+                              <Icon size={12} />
+                            </button>
                           ))}
                         </div>
                       </div>
-                    )
-                  )}
+
+                      <div className="grid grid-cols-2 gap-2">
+                        {([
+                          ["X", tier.xKey, style[tier.xKey] ?? tier.defaultX],
+                          ["Y", tier.yKey, style[tier.yKey] ?? tier.defaultY],
+                        ] as const).map(([axis, key, value]) => (
+                          <label key={axis} className="flex items-center gap-1 text-[10px] text-[var(--muted)]">
+                            {axis}
+                            <input
+                              type="number"
+                              min={0}
+                              max={100}
+                              value={value}
+                              onChange={(e) =>
+                                patch({ [key]: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })
+                              }
+                              aria-label={`${tier.label} ${axis} position`}
+                              className="min-w-0 w-full rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-1 text-right text-[10px] text-[var(--text)]"
+                            />
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </section>
+            )}
+
+            {activeTemplate.wordLayout === "bottom-scatter" && (
+              <details className="rounded-xl border border-violet-200 bg-violet-50/70 p-2.5">
+                <summary className="cursor-pointer font-bold text-violet-800">
+                  Expert scatter controls
+                </summary>
+                <p className="mt-1 text-[10px] leading-relaxed text-violet-700">
+                  Keep every word in the lower band, clear of the usual face area.
+                </p>
+                <div className="mt-2 space-y-3">
+                  {([
+                    {
+                      label: "Horizontal spread",
+                      key: "scatterHorizontalSpread",
+                      min: 50,
+                      max: 90,
+                      step: 2,
+                      value: style.scatterHorizontalSpread ?? 86,
+                      unit: "%",
+                      help: "Spread words across more or less of the bottom width.",
+                    },
+                    {
+                      label: "Bottom band height",
+                      key: "scatterVerticalSpread",
+                      min: 18,
+                      max: 40,
+                      step: 2,
+                      value: style.scatterVerticalSpread ?? 28,
+                      unit: "%",
+                      help: "Adjust how deep the lower caption area is.",
+                    },
+                    {
+                      label: "Word size variation",
+                      key: "scatterSizeVariation",
+                      min: 0,
+                      max: 25,
+                      step: 1,
+                      value: style.scatterSizeVariation ?? 18,
+                      unit: "%",
+                      help: "Make each word's size more distinct or more uniform.",
+                    },
+                    {
+                      label: "Entrance distance",
+                      key: "scatterMotionDistance",
+                      min: 0,
+                      max: 100,
+                      step: 2,
+                      value: style.scatterMotionDistance ?? 32,
+                      unit: "px",
+                      help: "Distance each word glides into its final position.",
+                    },
+                    {
+                      label: "Entrance duration",
+                      key: "scatterMotionDurationMs",
+                      min: 180,
+                      max: 800,
+                      step: 20,
+                      value: style.scatterMotionDurationMs ?? 420,
+                      unit: "ms",
+                      help: "Longer durations create a softer, slower entrance.",
+                    },
+                  ] as const).map((control) => (
+                    <label key={control.key} className="block text-[10px] font-semibold text-slate-600">
+                      <span title={control.help} className="flex items-center justify-between">
+                        {control.label}
+                        <span className="font-mono text-violet-700">{control.value}{control.unit}</span>
+                      </span>
+                      <input
+                        type="range"
+                        min={control.min}
+                        max={control.max}
+                        step={control.step}
+                        value={control.value}
+                        onChange={(e) => patch({ [control.key]: Number(e.target.value) })}
+                        aria-label={control.label}
+                        className="mt-1 w-full accent-violet-600"
+                      />
+                    </label>
+                  ))}
+                </div>
+              </details>
             )}
 
             <section className="space-y-2 border-b border-slate-200 pb-3 ">

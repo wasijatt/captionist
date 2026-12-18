@@ -55,7 +55,14 @@ function textStyle(layer: any): any {
   return layer?.t?.d?.k?.[0]?.s ?? {};
 }
 
-function resolveFontFamily(raw: any, layer: any, style: CaptionStyle, templateFontFamily: string): string {
+function resolveFontFamily(
+  raw: any,
+  layer: any,
+  style: CaptionStyle,
+  templateFontFamily: string,
+  tierFontFamily?: string
+): string {
+  if (tierFontFamily) return tierFontFamily;
   if (style.fontFamily && style.fontFamily !== templateFontFamily) return style.fontFamily;
   const styleName = textStyle(layer)?.f;
   const listed = raw?.fonts?.list?.find((font: any) => font.fName === styleName);
@@ -179,9 +186,9 @@ export function computeViralCaptionLayout(
   const marginY = frameHeight * 0.05;
   const safeHeight = frameHeight - marginY * 2;
 
-  const leadFont = resolveFontFamily(data, leadLayer, style, templateFontFamily);
-  const heroFont = resolveFontFamily(data, headlineLayer, style, templateFontFamily);
-  const tailFont = resolveFontFamily(data, subtitleLayer, style, templateFontFamily);
+  const leadFont = resolveFontFamily(data, leadLayer, style, templateFontFamily, style.kickerFontFamily);
+  const heroFont = resolveFontFamily(data, headlineLayer, style, templateFontFamily, style.headlineFontFamily);
+  const tailFont = resolveFontFamily(data, subtitleLayer, style, templateFontFamily, style.tailFontFamily);
 
   const leadText = parts.lead;
   const heroText = parts.headline;
@@ -206,11 +213,15 @@ export function computeViralCaptionLayout(
     }
   }
 
+  heroSize *= Math.max(0.4, Math.min(2.2, (style.headlineSizeScale ?? 100) / 100));
+
   // 2. Kicker & tail sizes: +25% kicker ratio over original (37/132 * 1.25 = 0.35), with strict frame-height minimums
   const minLeadSize = frameHeight * 0.034;
   const minTailSize = frameHeight * 0.032;
-  let leadSize = Math.max(minLeadSize, heroSize * 0.35 * smallTextMultiplier);
-  let tailSize = Math.max(minTailSize, heroSize * 0.28 * smallTextMultiplier);
+  const kickerSizeMultiplier = Math.max(0.4, Math.min(2.2, (style.kickerSizeScale ?? 100) / 100));
+  const tailSizeMultiplier = Math.max(0.4, Math.min(2.2, (style.tailSizeScale ?? 100) / 100));
+  let leadSize = Math.max(minLeadSize, heroSize * 0.35 * smallTextMultiplier) * kickerSizeMultiplier;
+  let tailSize = Math.max(minTailSize, heroSize * 0.28 * smallTextMultiplier) * tailSizeMultiplier;
 
   if (leadText) {
     const leadProbe = measure(leadText, leadSize, 500, leadFont);
@@ -339,7 +350,7 @@ export function computeViralCaptionLayout(
       fontSize: stack.lSize * motion.scale,
       fontFamily: leadFont,
       fontWeight: 500,
-      color: style.color,
+      color: style.kickerColor || style.color,
       opacity: motion.opacity,
       shadow: "none",
     });
@@ -382,7 +393,7 @@ export function computeViralCaptionLayout(
       fontSize: stack.hSize * motion.scale,
       fontFamily: heroFont,
       fontWeight: 700,
-      color: style.activeWordColor,
+      color: style.headlineColor || style.activeWordColor,
       opacity: motion.opacity,
       shadow: "headline",
     });
@@ -430,7 +441,7 @@ export function computeViralCaptionLayout(
       fontSize: stack.tSize * motion.scale,
       fontFamily: tailFont,
       fontWeight: 500,
-      color: style.color,
+      color: style.tailColor || style.color,
       opacity: motion.opacity,
       shadow: "none",
     });

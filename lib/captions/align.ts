@@ -9,12 +9,12 @@ const VARIANT_NORM: Record<string, string> = {
   main: "mein",
   kia: "kya",
   kyu: "kyun",
-  thik: "theek",
+  thik: "thek",
   achha: "acha",
-  bohot: "bohat",
+  boht: "boht",
   yeh: "ye",
   woh: "wo",
-  hun: "hoon",
+  hun: "hon",
   hn: "hoon",
 };
 

@@ -1,0 +1,40 @@
+{
+  "id": "neon-pulse",
+  "name": "Neon Pulse",
+  "category": "Kinetic",
+  "fontFamily": "Poppins",
+  "fontWeight": 700,
+  "fontSize": 52,
+  "colors": {
+    "text": "#A7F3D0",
+    "highlight": "#E879F9",
+    "outline": "#052E2B",
+    "shadow": "#052E2B",
+    "background": "#052E2B"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0.72,
+  "outlineWidth": 3,
+  "shadow": 4,
+  "boxPadding": 12,
+  "boxRadius": 12,
+  "position": {
+    "x": 50,
+    "y": 68,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 4,
+  "uppercase": true,
+  "animation": {
+    "type": "gradient-pop",
+    "speed": 0.9,
+    "intensity": 1.1,
+    "fallback": "canvas"
+  },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": true,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 1
+}

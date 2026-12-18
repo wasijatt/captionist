@@ -18,8 +18,12 @@ import popWord from "../../templates/pop-word.json";
 import shakeEmphasis from "../../templates/shake-emphasis.json";
 import slideUp from "../../templates/slide-up.json";
 import socialStory from "../../templates/social-story.json";
+import bottomScatter from "../../templates/bottom-scatter.json";
 import typewriter from "../../templates/typewriter.json";
 import underlineSweep from "../../templates/underline-sweep.json";
+import hookPop from "../../templates/hook-pop.json";
+import neonPulse from "../../templates/neon-pulse.json";
+import viralPunch from "../../templates/viral-punch.json";
 import urduGoldHighlight from "../../templates/urdu-gold-highlight.json";
 import urduNastaliqClassic from "../../templates/urdu-nastaliq-classic.json";
 import { EXTRAORDINARY_TEMPLATES } from "./extraordinary.generated";
@@ -45,6 +49,9 @@ const RAW_TEMPLATES: unknown[] = [
   dualColor,
   emojiAccent,
   classicSubtitle,
+  viralPunch,
+  hookPop,
+  neonPulse,
   urduNastaliqClassic,
   urduGoldHighlight,
 ];
@@ -53,7 +60,7 @@ export const BUILTIN_TEMPLATES: CaptionTemplate[] = RAW_TEMPLATES.map((raw) =>
   captionTemplateSchema.parse(raw)
 ).concat(
   EXTRAORDINARY_TEMPLATES.map((raw) => captionTemplateSchema.parse(raw)).filter(Boolean)
-);
+).concat(captionTemplateSchema.parse(bottomScatter));
 
 export const DEFAULT_TEMPLATE_ID = "bold-highlight";
 

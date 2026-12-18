@@ -191,6 +191,47 @@ export default function UploadPage() {
       uppercase: captionStyle.uppercase,
       italic: captionStyle.italic,
       rtl: captionStyle.rtl,
+      ...(activeTemplate.kind === "lockup"
+        ? {
+            lockupTextStyles: {
+              kicker: {
+                fontFamily: captionStyle.kickerFontFamily,
+                sizeScale: captionStyle.kickerSizeScale,
+                color: captionStyle.kickerColor,
+                x: captionStyle.kickerX,
+                y: captionStyle.kickerY,
+                alignment: captionStyle.kickerAlignment,
+              },
+              headline: {
+                fontFamily: captionStyle.headlineFontFamily,
+                sizeScale: captionStyle.headlineSizeScale,
+                color: captionStyle.headlineColor,
+                x: captionStyle.headlineX,
+                y: captionStyle.headlineY,
+                alignment: captionStyle.headlineAlignment,
+              },
+              tail: {
+                fontFamily: captionStyle.tailFontFamily,
+                sizeScale: captionStyle.tailSizeScale,
+                color: captionStyle.tailColor,
+                x: captionStyle.tailX,
+                y: captionStyle.tailY,
+                alignment: captionStyle.tailAlignment,
+              },
+            },
+          }
+        : {}),
+      ...(activeTemplate.wordLayout === "bottom-scatter"
+        ? {
+            scatter: {
+              horizontalSpread: captionStyle.scatterHorizontalSpread ?? 86,
+              verticalSpread: captionStyle.scatterVerticalSpread ?? 28,
+              sizeVariation: captionStyle.scatterSizeVariation ?? 18,
+              motionDistance: captionStyle.scatterMotionDistance ?? 32,
+              motionDurationMs: captionStyle.scatterMotionDurationMs ?? 420,
+            },
+          }
+        : {}),
       animation: {
         ...activeTemplate.animation,
         speed: captionStyle.animationSpeed,

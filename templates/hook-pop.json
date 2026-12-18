@@ -1,0 +1,40 @@
+{
+  "id": "hook-pop",
+  "name": "Hook Pop",
+  "category": "Creator",
+  "fontFamily": "Poppins",
+  "fontWeight": 800,
+  "fontSize": 58,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#FB7185",
+    "outline": "#3B0764",
+    "shadow": "#3B0764",
+    "background": "#3B0764"
+  },
+  "backgroundEnabled": true,
+  "backgroundOpacity": 0.88,
+  "outlineWidth": 2,
+  "shadow": 2,
+  "boxPadding": 16,
+  "boxRadius": 18,
+  "position": {
+    "x": 50,
+    "y": 22,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 4,
+  "uppercase": false,
+  "animation": {
+    "type": "bounce",
+    "speed": 1.1,
+    "intensity": 1.3,
+    "fallback": "canvas"
+  },
+  "rtl": false,
+  "urduFriendly": true,
+  "exportsViaCanvas": true,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 0
+}

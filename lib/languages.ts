@@ -17,7 +17,7 @@ export const SOURCE_LANGUAGE_CONFIG = {
     promptFile: "hinglish.md",
     fontFamily: "Poppins",
     rtl: false,
-    whisperSample: "yaar ye video bohot mast hai, aaj hum ek naya feature build kar rahe hain",
+    whisperSample: "yar ye video bhot mast hai, aaj hum ek naya feature build kar rahe hain",
   },
   urdu: {
     id: "urdu",

@@ -3,6 +3,7 @@ import type { CaptionTemplate } from "./schema";
 import { computePreviewFrameState } from "./renderer";
 import { cloneLottieWithCaption } from "./lottieText";
 import { drawViralCaptionToCanvas } from "./viralCaptionRenderer";
+import { computeScatteredCaptionLayout } from "./scatterRenderer";
 
 const lottieCanvasCache = new Map<string, { canvas: HTMLCanvasElement; animation: any }>();
 
@@ -105,6 +106,74 @@ export function renderCaptionFrameToCanvas(
       const drawY = (style.positionY / 100) * height - drawHeight / 2;
       ctx.drawImage(cached.canvas, drawX, drawY, drawWidth, drawHeight);
     }
+    return;
+  }
+
+  if (template.wordLayout === "bottom-scatter") {
+    const active = segments.filter(
+      (segment) =>
+        segment.text.trim().length > 0 &&
+        currentTime >= segment.start &&
+        currentTime <= segment.end
+    );
+    if (!active.length) return;
+
+    const scale = height / 1080;
+    const fontWeight = style.bold ? 800 : 400;
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.direction = style.rtl ? "rtl" : "ltr";
+
+    for (const segment of active) {
+      const words = computeScatteredCaptionLayout(
+        segment,
+        currentTime,
+        template,
+        style,
+        width,
+        height
+      );
+      for (const word of words) {
+        ctx.save();
+        ctx.globalAlpha = word.opacity;
+        ctx.font = `${fontWeight} ${word.fontSize}px "${style.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif`;
+        ctx.translate(
+          (word.x / 100) * width + word.translateX,
+          (word.y / 100) * height + word.translateY
+        );
+        ctx.scale(word.scale, word.scale);
+
+        const metrics = ctx.measureText(word.text);
+        const padX = word.fontSize * 0.22;
+        const padY = word.fontSize * 0.12;
+        if (style.background) {
+          ctx.fillStyle = hexToRgba(style.backgroundColor, style.backgroundOpacity);
+          ctx.beginPath();
+          ctx.roundRect(
+            -metrics.width / 2 - padX,
+            -word.fontSize * 0.6 - padY,
+            metrics.width + padX * 2,
+            word.fontSize * 1.2 + padY * 2,
+            template.boxRadius * scale
+          );
+          ctx.fill();
+        } else if (style.outlineWidth > 0) {
+          ctx.lineWidth = Math.max(1, style.outlineWidth * 2 * scale);
+          ctx.strokeStyle = template.colors.outline;
+          ctx.lineJoin = "round";
+          ctx.strokeText(word.text, 0, 0);
+        }
+
+        ctx.shadowColor = template.colors.shadow || "rgba(0,0,0,0.85)";
+        ctx.shadowBlur = Math.max(2, style.shadowDepth * 2 * scale);
+        ctx.fillStyle = word.color;
+        ctx.fillText(word.text, 0, 0);
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
     return;
   }
 

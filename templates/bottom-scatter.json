@@ -1,0 +1,49 @@
+{
+  "id": "bottom-scatter",
+  "name": "Bottom Scatter",
+  "category": "Extraordinary",
+  "supportedScripts": ["latin", "urdu", "devanagari", "english"],
+  "wordLayout": "bottom-scatter",
+  "scatter": {
+    "horizontalSpread": 86,
+    "verticalSpread": 28,
+    "sizeVariation": 18,
+    "motionDistance": 32,
+    "motionDurationMs": 420
+  },
+  "fontFamily": "Poppins",
+  "fontWeight": 800,
+  "fontSize": 44,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#FACC15",
+    "outline": "#020617",
+    "shadow": "#020617",
+    "background": "#020617"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0.72,
+  "outlineWidth": 2,
+  "shadow": 3,
+  "boxPadding": 10,
+  "boxRadius": 8,
+  "position": {
+    "x": 50,
+    "y": 50,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 5,
+  "uppercase": false,
+  "animation": {
+    "type": "word-highlight",
+    "speed": 1,
+    "intensity": 1,
+    "fallback": "canvas"
+  },
+  "rtl": false,
+  "urduFriendly": true,
+  "exportsViaCanvas": true,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 0
+}

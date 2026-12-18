@@ -123,7 +123,7 @@ FEW-SHOT EXAMPLES (raw Devanagari or Urdu-script input -> correct Hinglish outpu
     Output: "qareeb aa kar dekho tasveer kitni saaf hai"
 
 38. Input: "खुश रहें और दूसरों में खुशियाँ बाँटें"
-    Output: "khush rahein aur doosron mein khushiyaan bantein"
+    Output: "khush rahen aur dosron mein khushiyaan bantein"
 
 39. Input: "ये ग़लतफ़हमी दूर करना बहुत ज़रूरी है"
     Output: "ye ghalat fehmi door karna bahut zaroori hai"

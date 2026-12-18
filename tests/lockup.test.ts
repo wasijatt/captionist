@@ -4,6 +4,7 @@ import { resegmentByWordCount } from "../lib/captions/merge";
 import { BUILTIN_TEMPLATES } from "../lib/templates/registry";
 import { computePreviewFrameState } from "../lib/templates/renderer";
 import { computeViralCaptionLayout } from "../lib/templates/viralCaptionRenderer";
+import { captionTemplateSchema, templateToCaptionStyle } from "../lib/templates/schema";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -169,6 +170,90 @@ describe("Part 2: Red Lockup template integration", () => {
     expect(lead.right).toBeCloseTo(layout.width * 0.96, 1);
     expect(headline.left).toBeCloseTo(layout.width * 0.04, 1);
     expect(tail.x).toBeCloseTo(layout.width / 2, 1);
+  });
+
+  it("applies independent font, size, and color styling to each text tier", () => {
+    const text = "Create pythonic content for viral reels";
+    const base = computeViralCaptionLayout(
+      RAW_LOCKUP,
+      text,
+      1.6,
+      DEFAULT_CAPTION_STYLE,
+      37,
+      "Poppins",
+      { frameWidth: 1080, frameHeight: 1920 }
+    );
+    const customized = computeViralCaptionLayout(
+      RAW_LOCKUP,
+      text,
+      1.6,
+      {
+        ...DEFAULT_CAPTION_STYLE,
+        kickerFontFamily: "Noto Sans",
+        headlineFontFamily: "Bebas Neue",
+        tailFontFamily: "Poppins",
+        kickerSizeScale: 140,
+        headlineSizeScale: 125,
+        tailSizeScale: 70,
+        kickerColor: "#22D3EE",
+        headlineColor: "#FB7185",
+        tailColor: "#4ADE80",
+      },
+      37,
+      "Poppins",
+      { frameWidth: 1080, frameHeight: 1920 }
+    );
+
+    const baseLead = base.layers.find((layer) => layer.role === "lead")!;
+    const baseHeadline = base.layers.find((layer) => layer.role === "headline")!;
+    const baseTail = base.layers.find((layer) => layer.role === "subtitle")!;
+    const lead = customized.layers.find((layer) => layer.role === "lead")!;
+    const headline = customized.layers.find((layer) => layer.role === "headline")!;
+    const tail = customized.layers.find((layer) => layer.role === "subtitle")!;
+
+    expect(lead.fontFamily).toBe("Noto Sans");
+    expect(headline.fontFamily).toBe("Bebas Neue");
+    expect(tail.fontFamily).toBe("Poppins");
+    expect(lead.color).toBe("#22D3EE");
+    expect(headline.color).toBe("#FB7185");
+    expect(tail.color).toBe("#4ADE80");
+    expect(lead.fontSize).toBeGreaterThan(baseLead.fontSize);
+    expect(headline.fontSize).toBeGreaterThan(baseHeadline.fontSize);
+    expect(tail.fontSize).toBeLessThan(baseTail.fontSize);
+  });
+
+  it("registers reel-ready templates with varied sizes and caption positions", () => {
+    const reelTemplates = BUILTIN_TEMPLATES.filter((template) =>
+      ["viral-punch", "hook-pop", "neon-pulse"].includes(template.id)
+    );
+
+    expect(reelTemplates).toHaveLength(3);
+    expect(new Set(reelTemplates.map((template) => template.fontSize)).size).toBeGreaterThan(1);
+    expect(new Set(reelTemplates.map((template) => template.position.y)).size).toBeGreaterThan(1);
+  });
+
+  it("round-trips saved lockup tier styling through the template schema", () => {
+    const template = BUILTIN_TEMPLATES.find((item) => item.id === "red-lockup")!;
+    const customized = {
+      ...template,
+      lockupTextStyles: {
+        kicker: { color: "#22D3EE", sizeScale: 125, x: 12, alignment: "center" as const },
+        headline: { fontFamily: "Bebas Neue", color: "#FB7185", sizeScale: 140 },
+        tail: { fontFamily: "Noto Sans", color: "#4ADE80", sizeScale: 80, y: 62 },
+      },
+    };
+    const restored = captionTemplateSchema.parse(JSON.parse(JSON.stringify(customized)));
+    const style = templateToCaptionStyle(restored);
+
+    expect(style.kickerColor).toBe("#22D3EE");
+    expect(style.kickerSizeScale).toBe(125);
+    expect(style.kickerX).toBe(12);
+    expect(style.kickerAlignment).toBe("center");
+    expect(style.headlineFontFamily).toBe("Bebas Neue");
+    expect(style.headlineSizeScale).toBe(140);
+    expect(style.tailFontFamily).toBe("Noto Sans");
+    expect(style.tailColor).toBe("#4ADE80");
+    expect(style.tailY).toBe(62);
   });
 
   it("protects against overflow on long words and 1, 2, 3, and 12-word captions", () => {

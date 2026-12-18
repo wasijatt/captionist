@@ -7,6 +7,7 @@ import type { CaptionSegment, CaptionStyle } from "@/lib/captions/types";
 import { toVtt } from "@/lib/captions/formats";
 import type { CaptionTemplate } from "@/lib/templates/schema";
 import { computePreviewFrameState } from "@/lib/templates/renderer";
+import { computeScatteredCaptionLayout } from "@/lib/templates/scatterRenderer";
 import LottieTemplatePreview from "./LottieTemplatePreview";
 
 interface CaptionVideoPlayerProps {
@@ -419,7 +420,55 @@ export default function CaptionVideoPlayer({
               </div>
             )}
 
-            {activeCaptions.length > 0 && !lottieRaw && (
+            {activeCaptions.length > 0 && !lottieRaw && template.wordLayout === "bottom-scatter" && (
+              <div
+                data-testid="scattered-caption-overlay"
+                aria-label="Scattered bottom caption overlay"
+                className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+              >
+                {activeCaptions.flatMap((segment) =>
+                  computeScatteredCaptionLayout(
+                    segment,
+                    currentTime,
+                    template,
+                    captionStyle,
+                    stageWidth,
+                    stageHeight
+                  ).map((word, index) => (
+                    <span
+                      key={`${segment.id}-${index}`}
+                      dir={captionStyle.rtl ? "rtl" : "ltr"}
+                      style={{
+                        position: "absolute",
+                        left: `${word.x}%`,
+                        top: `${word.y}%`,
+                        transform: `translate(-50%, -50%) translate(${word.translateX}px, ${word.translateY}px) scale(${word.scale})`,
+                        transformOrigin: "center",
+                        fontFamily: `"${captionStyle.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif`,
+                        fontSize: `${word.fontSize}px`,
+                        fontWeight: captionStyle.bold ? 800 : 400,
+                        lineHeight: 1.05,
+                        color: word.color,
+                        opacity: word.opacity,
+                        whiteSpace: "nowrap",
+                        textAlign: "center",
+                        textShadow: `0 2px 6px rgba(0,0,0,0.85), 0 0 14px ${template.colors.outline}`,
+                        WebkitTextStroke:
+                          captionStyle.outlineWidth > 0
+                            ? `${Math.max(0.5, captionStyle.outlineWidth * stageHeight / 1080)}px ${template.colors.outline}`
+                            : undefined,
+                        willChange: "transform, opacity",
+                        transition: "transform 90ms ease-out, opacity 90ms linear",
+                      }}
+                    >
+                      {word.text}
+                    </span>
+                  ))
+                )}
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && template.wordLayout !== "bottom-scatter" && (
               <div
                 data-testid="live-caption-overlay"
                 style={{

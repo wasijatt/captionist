@@ -19,10 +19,27 @@ export const templateAnimationTypeSchema = z.enum([
 
 export type TemplateAnimationType = z.infer<typeof templateAnimationTypeSchema>;
 
+const lockupTextTierStyleSchema = z.object({
+  fontFamily: z.string().optional(),
+  sizeScale: z.number().min(40).max(220).optional(),
+  color: z.string().optional(),
+  x: z.number().min(0).max(100).optional(),
+  y: z.number().min(0).max(100).optional(),
+  alignment: z.enum(["left", "center", "right"]).optional(),
+});
+
 export const captionTemplateSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   kind: z.enum(["standard", "lockup"]).optional(),
+  wordLayout: z.enum(["standard", "bottom-scatter"]).optional(),
+  scatter: z.object({
+    horizontalSpread: z.number().min(50).max(90),
+    verticalSpread: z.number().min(18).max(40),
+    sizeVariation: z.number().min(0).max(25),
+    motionDistance: z.number().min(0).max(120),
+    motionDurationMs: z.number().min(180).max(1000),
+  }).optional(),
   supportedScripts: z.array(z.enum(["latin", "urdu", "devanagari", "english"])).optional(),
   lockup: z.record(z.string(), z.unknown()).optional(),
   category: z.enum(["Bold", "Creator", "Minimal", "Kinetic", "Social", "Urdu & Roman", "Extraordinary"]),
@@ -62,6 +79,11 @@ export const captionTemplateSchema = z.object({
   italic: z.boolean().default(false),
   letterSpacing: z.number().min(0).max(12).default(0),
   raw: z.unknown().optional(),
+  lockupTextStyles: z.object({
+    kicker: lockupTextTierStyleSchema.optional(),
+    headline: lockupTextTierStyleSchema.optional(),
+    tail: lockupTextTierStyleSchema.optional(),
+  }).optional(),
   fixedText: z.boolean().optional(),
   imported: z.boolean().optional(),
   baseId: z.string().optional(),
@@ -75,6 +97,7 @@ export type CaptionTemplate = z.infer<typeof captionTemplateSchema>;
  */
 export function templateToCaptionStyle(template: CaptionTemplate): CaptionStyle {
   const y = template.position.y;
+  const tiers = template.lockupTextStyles;
   return {
     fontFamily: template.fontFamily,
     fontSize: template.fontSize,
@@ -97,15 +120,29 @@ export function templateToCaptionStyle(template: CaptionTemplate): CaptionStyle 
     marginV: Math.max(16, Math.round(((100 - y) / 100) * 1080 * 0.45)),
     positionX: template.position.x,
     positionY: y,
-    kickerAlignment: "left",
-    headlineAlignment: "center",
-    tailAlignment: "right",
-    kickerX: 4,
-    kickerY: 50,
-    headlineX: 50,
-    headlineY: 50,
-    tailX: 96,
-    tailY: 50,
+    kickerAlignment: tiers?.kicker?.alignment ?? "left",
+    headlineAlignment: tiers?.headline?.alignment ?? "center",
+    tailAlignment: tiers?.tail?.alignment ?? "right",
+    kickerX: tiers?.kicker?.x ?? 4,
+    kickerY: tiers?.kicker?.y ?? 50,
+    headlineX: tiers?.headline?.x ?? 50,
+    headlineY: tiers?.headline?.y ?? 50,
+    tailX: tiers?.tail?.x ?? 96,
+    tailY: tiers?.tail?.y ?? 50,
+    kickerFontFamily: tiers?.kicker?.fontFamily,
+    headlineFontFamily: tiers?.headline?.fontFamily,
+    tailFontFamily: tiers?.tail?.fontFamily,
+    kickerSizeScale: tiers?.kicker?.sizeScale ?? 100,
+    headlineSizeScale: tiers?.headline?.sizeScale ?? 100,
+    tailSizeScale: tiers?.tail?.sizeScale ?? 100,
+    kickerColor: tiers?.kicker?.color,
+    headlineColor: tiers?.headline?.color,
+    tailColor: tiers?.tail?.color,
+    scatterHorizontalSpread: template.scatter?.horizontalSpread ?? 86,
+    scatterVerticalSpread: template.scatter?.verticalSpread ?? 28,
+    scatterSizeVariation: template.scatter?.sizeVariation ?? 18,
+    scatterMotionDistance: template.scatter?.motionDistance ?? 32,
+    scatterMotionDurationMs: template.scatter?.motionDurationMs ?? 420,
     maxWordsPerLine: template.maxWordsPerLine,
     wordsPerCaption: 5,
     smallTextScale: 100,

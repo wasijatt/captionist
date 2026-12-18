@@ -1,0 +1,40 @@
+{
+  "id": "viral-punch",
+  "name": "Viral Punch",
+  "category": "Social",
+  "fontFamily": "Bebas Neue",
+  "fontWeight": 700,
+  "fontSize": 72,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#FACC15",
+    "outline": "#111827",
+    "shadow": "#111827",
+    "background": "#111827"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0.72,
+  "outlineWidth": 4,
+  "shadow": 3,
+  "boxPadding": 12,
+  "boxRadius": 10,
+  "position": {
+    "x": 50,
+    "y": 76,
+    "alignment": "center"
+  },
+  "maxWordsPerLine": 3,
+  "uppercase": true,
+  "animation": {
+    "type": "pop-word",
+    "speed": 1.15,
+    "intensity": 1.2,
+    "fallback": "canvas"
+  },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": true,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 1
+}
