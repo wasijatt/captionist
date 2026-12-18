@@ -2,28 +2,32 @@
 
 export const EXTRAORDINARY_TEMPLATES: unknown[] = [
   {
-    "id": "caption-templete",
-    "name": "Viral Content Intro",
+    "id": "red-lockup",
+    "name": "Red Lockup",
+    "kind": "lockup",
     "category": "Extraordinary",
-    "fontFamily": "Poppins-Medium",
+    "supportedScripts": [
+      "latin"
+    ],
+    "fontFamily": "Poppins",
     "fontWeight": 400,
     "fontSize": 37,
     "colors": {
       "text": "#FFFFFF",
       "highlight": "#D90002",
       "outline": "#000000",
-      "shadow": "#000000",
+      "shadow": "#510606",
       "background": "#000000"
     },
     "backgroundEnabled": false,
-    "backgroundOpacity": 0.75,
-    "outlineWidth": 1,
+    "backgroundOpacity": 0,
+    "outlineWidth": 0,
     "shadow": 3,
-    "boxPadding": 10,
-    "boxRadius": 8,
+    "boxPadding": 0,
+    "boxRadius": 0,
     "position": {
       "x": 50,
-      "y": 50,
+      "y": 67.3,
       "alignment": "center"
     },
     "maxWordsPerLine": 4,
@@ -37,9 +41,108 @@ export const EXTRAORDINARY_TEMPLATES: unknown[] = [
     "rtl": false,
     "urduFriendly": false,
     "exportsViaCanvas": true,
-    "featured": false,
+    "featured": true,
     "italic": false,
     "letterSpacing": 0,
+    "source": {
+      "lottie": "/templates/extraordinary/source/Caption_templete.json",
+      "preview": "/templates/extraordinary/source/Caption_templete_preview.mp4"
+    },
+    "calibration": {
+      "heroFont": "Libre Bodoni Bold",
+      "heroSizeCorrection": 0.84,
+      "effectiveGlowOpacity": 0.5,
+      "aeBlurToSigma": 0.5
+    },
+    "lockup": {
+      "canvas": {
+        "width": 545,
+        "height": 959,
+        "fps": 60
+      },
+      "tiers": {
+        "kicker": {
+          "fontFamily": "Poppins-Medium",
+          "fontWeight": 500,
+          "fontSize": 37,
+          "color": "#FFFFFF",
+          "baselineDesign": 585.5,
+          "shadow": {
+            "color": "#000000",
+            "offsetX": 0.5,
+            "offsetY": 0.5,
+            "blur": 2
+          }
+        },
+        "hero": {
+          "fontFamily": "Libre Bodoni",
+          "fontWeight": 700,
+          "fontSize": 132,
+          "renderFontSize": 110.88,
+          "color": "#D90002",
+          "inkCenterRatio": 0.4987,
+          "baselineDesign": 645.5,
+          "shadow": {
+            "color": "#510606",
+            "offsetX": 1.5,
+            "offsetY": 1.5,
+            "blur": 5.5
+          },
+          "glow": {
+            "color": "#FF0000",
+            "blur": 8.1,
+            "opacity": 0.5
+          }
+        },
+        "tail": {
+          "fontFamily": "Poppins",
+          "fontWeight": 400,
+          "fontSize": 35,
+          "color": "#FFFFFF",
+          "baselineDesign": 678,
+          "gapDesign": 15.6,
+          "shadow": {
+            "color": "#000000",
+            "offsetX": 0.5,
+            "offsetY": 0.5,
+            "blur": 2
+          }
+        }
+      },
+      "animation": {
+        "kickerFrame": 20,
+        "heroStartFrame": 30,
+        "heroEndFrame": 60,
+        "heroRiseDesign": 30,
+        "tailFrames": [
+          58,
+          69,
+          81
+        ],
+        "easing": [
+          0.333,
+          0,
+          0.171,
+          1
+        ],
+        "defaultStartDelayMs": 0,
+        "originalStartDelayFrames": 20
+      },
+      "layout": {
+        "safeWidthRatio": 0.92,
+        "safeMarginRatio": 0.03,
+        "kickerNestleGapDesign": 5.4,
+        "kickerBaselineGapDesign": 60,
+        "tailBaselineGapDesign": 32.5,
+        "tailRightInsetDesign": 2.3,
+        "tailClearanceDesign": 5.5,
+        "stackGapDesign": 10,
+        "minimumUniformScale": 0.35
+      },
+      "heroWordChoice": "second",
+      "kickerPlacement": "nestle",
+      "wordsPerCaption": 5
+    },
     "raw": {
       "v": "5.12.2",
       "fr": 60,
@@ -6929,6 +7032,7 @@ export const EXTRAORDINARY_TEMPLATES: unknown[] = [
         }
       ]
     },
-    "imported": true
+    "imported": true,
+    "fixedText": false
   }
 ];

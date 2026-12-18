@@ -4,8 +4,10 @@ import { resegmentByWordCount } from "../lib/captions/merge";
 import { BUILTIN_TEMPLATES } from "../lib/templates/registry";
 import { computePreviewFrameState } from "../lib/templates/renderer";
 import { computeViralCaptionLayout } from "../lib/templates/viralCaptionRenderer";
+import fs from "node:fs";
+import path from "node:path";
 
-const RAW_LOCKUP = BUILTIN_TEMPLATES.find((t) => t.id === "caption-templete")?.raw ?? {
+const RAW_LOCKUP = BUILTIN_TEMPLATES.find((t) => t.id === "red-lockup")?.raw ?? {
   w: 545,
   h: 959,
   fr: 60,
@@ -27,6 +29,28 @@ function rectsOverlap(
 }
 
 describe("Part 2: Red Lockup template integration", () => {
+  it("matches the fidelity values in the source Lottie and red-lockup template data", () => {
+    const source = JSON.parse(fs.readFileSync(
+      path.join(process.cwd(), "templates", "extraordinary", "source", "Caption_templete.json"),
+      "utf8"
+    ));
+    const template = JSON.parse(fs.readFileSync(
+      path.join(process.cwd(), "templates", "extraordinary", "red-lockup.json"),
+      "utf8"
+    ));
+
+    expect(source.w).toBe(template.lockup.canvas.width);
+    expect(source.h).toBe(template.lockup.canvas.height);
+    expect(source.fr).toBe(template.lockup.canvas.fps);
+    expect(template.lockup.tiers.kicker.fontSize).toBe(37);
+    expect(template.lockup.tiers.hero.renderFontSize).toBe(132 * 0.84);
+    expect(template.lockup.tiers.tail.fontSize).toBe(35);
+    expect(template.lockup.animation.heroStartFrame).toBe(30);
+    expect(template.lockup.animation.heroEndFrame).toBe(60);
+    expect(template.lockup.animation.tailFrames).toEqual([58, 69, 81]);
+    expect(template.lockup.animation.heroRiseDesign).toBe(30);
+    expect(template.lockup.animation.easing).toEqual([0.333, 0, 0.171, 1]);
+  });
   it("invariant: rendered tokens always equal tokens(caption.text) even when segment.words is stale", () => {
     const template = BUILTIN_TEMPLATES.find((t) => t.id === "bold-highlight") ?? BUILTIN_TEMPLATES[0];
     const seg = {

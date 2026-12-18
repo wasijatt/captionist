@@ -31,6 +31,23 @@ function findTextStyle(raw) {
 
 function importer(raw, fileStem, index) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  if (raw.kind === "lockup") {
+    return {
+      ...raw,
+      fontFamily: raw.tiers?.kicker?.fontFamily || raw.fontFamily || "Poppins",
+      raw: raw.source?.lottie
+        ? (() => {
+            try {
+              return JSON.parse(fs.readFileSync(path.join(root, "templates", "extraordinary", "source", path.basename(raw.source.lottie)), "utf8"));
+            } catch {
+              return undefined;
+            }
+          })()
+        : undefined,
+      imported: true,
+      fixedText: false,
+    };
+  }
   const { textLayers, style } = findTextStyle(raw);
   if (!textLayers.length && raw.v && raw.fr) return null;
 

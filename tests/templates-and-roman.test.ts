@@ -79,7 +79,7 @@ describe("Part 3: Template JSON validation & ASS/Preview rendering", () => {
   });
 
   it("renders every generated word in the dynamic preview layout", () => {
-    const template = BUILTIN_TEMPLATES.find((item) => item.id === "caption-templete")!;
+    const template = BUILTIN_TEMPLATES.find((item) => item.id === "red-lockup")!;
     const style = templateToCaptionStyle(template);
     const caption = "this generated caption keeps every word in the template";
     const layout = computeViralCaptionLayout(template.raw, caption, 2, style, template.fontSize, template.fontFamily);
@@ -112,7 +112,7 @@ describe("Part 3: Template JSON validation & ASS/Preview rendering", () => {
       };
       const textLayers = cloned.layers.filter((layer: { ty: number }) => layer.ty === 5);
       const logical = textLayers.find((layer: { nm: string }) => layer.nm === "Content ");
-      expect(logical?.t?.d.k[0].s.t).toBe("two three");
+      expect(logical?.t?.d.k[0].s.t).toBe("two");
       expect(logical?.t?.d.k[0].s.fc).toEqual([171 / 255, 205 / 255, 239 / 255]);
       expect(textLayers.find((layer) => layer.nm === "Creat")?.t?.d.k[0].s.t).toBe("one");
     }
@@ -127,12 +127,12 @@ describe("Part 3: Template JSON validation & ASS/Preview rendering", () => {
   });
 
   it("registers the reference video as a dynamic Lottie template with its red headline accent", () => {
-    const template = BUILTIN_TEMPLATES.find((item) => item.id === "caption-templete");
+    const template = BUILTIN_TEMPLATES.find((item) => item.id === "red-lockup");
     const referenceJson = JSON.parse(
-      fs.readFileSync(path.join(process.cwd(), "templates", "extraordinary", "caption-templete.json"), "utf8")
+      fs.readFileSync(path.join(process.cwd(), "templates", "extraordinary", "source", "Caption_templete.json"), "utf8")
     );
-    expect(template?.name).toBe("Viral Content Intro");
-    expect(template?.fixedText).toBeUndefined();
+    expect(template?.name).toBe("Red Lockup");
+    expect(template?.fixedText).toBe(false);
     expect(template?.raw).toEqual(referenceJson);
     expect(template?.colors.text).toBe("#FFFFFF");
     expect(template?.colors.highlight).toBe("#D90002");

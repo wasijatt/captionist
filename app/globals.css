@@ -17,6 +17,22 @@
 }
 
 @font-face {
+  font-family: "Poppins-Medium";
+  src: url("/fonts/Poppins-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Libre Bodoni";
+  src: url("/fonts/LibreBodoni-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Bebas Neue";
   src: url("/fonts/BebasNeue-Regular.ttf") format("truetype");
   font-weight: 400 700;
