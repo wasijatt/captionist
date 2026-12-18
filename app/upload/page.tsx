@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
+  BookOpen,
   CheckCircle2,
   Download,
   FileAudio,
@@ -64,6 +65,8 @@ import ThemeToggle from "@/components/ThemeToggle";
 import CaptionVideoPlayer from "@/components/CaptionVideoPlayer";
 import CaptionDesignPanel from "@/components/CaptionDesignPanel";
 import CaptionTimeline from "@/components/CaptionTimeline";
+import MyDictionaryModal, { loadUserDictionary, saveUserDictionary } from "@/components/MyDictionaryModal";
+import { applyCanonicalLexicon, getLexiconForScript, type UserDictionaryEntry } from "@/lib/captions/lexicon";
 import type { FFmpeg } from "@ffmpeg/ffmpeg";
 import { getDefaultOutputScript, OUTPUT_FORMAT_CONFIG, OUTPUT_FORMAT_IDS, SOURCE_LANGUAGE_CONFIG, SOURCE_LANGUAGE_IDS } from "@/lib/languages";
 
@@ -116,6 +119,9 @@ export default function UploadPage() {
   const [customTemplates, setCustomTemplates] = useState<CaptionTemplate[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [featuredIds, setFeaturedIds] = useState<string[]>([]);
+  const [userDictionary, setUserDictionary] = useState<UserDictionaryEntry[]>([]);
+  const [dictOpen, setDictOpen] = useState(false);
+  const [dictSuggestion, setDictSuggestion] = useState<{ wrong: string; right: string } | null>(null);
   const [activeTemplateId, setActiveTemplateId] = useState<string>(DEFAULT_TEMPLATE_ID);
   const [captionStyle, setCaptionStyle] = useState<CaptionStyle>(() =>
     templateToCaptionStyle(BUILTIN_TEMPLATES[0])
@@ -125,6 +131,7 @@ export default function UploadPage() {
     setCustomTemplates(loadCustomTemplates());
     setFavoriteIds(loadFavoriteTemplateIds());
     setFeaturedIds(loadFeaturedOverrideIds());
+    setUserDictionary(loadUserDictionary());
   }, []);
 
   const activeTemplate = useMemo(
@@ -296,6 +303,24 @@ export default function UploadPage() {
   };
 
   const updateCaption = (id: string, patch: Partial<CaptionSegment>) => {
+    const existing = captions.find((c) => c.id === id);
+    if (existing && typeof patch.text === "string") {
+      const oldWords = existing.text.trim().split(/\s+/).filter(Boolean);
+      const newWords = patch.text.trim().split(/\s+/).filter(Boolean);
+      if (oldWords.length === newWords.length) {
+        const diffs: Array<{ wrong: string; right: string }> = [];
+        for (let i = 0; i < oldWords.length; i++) {
+          const w = oldWords[i].replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+          const r = newWords[i].replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+          if (w && r && w.toLowerCase() !== r.toLowerCase() && w.length >= 2 && r.length >= 2) {
+            diffs.push({ wrong: w.toLowerCase(), right: r });
+          }
+        }
+        if (diffs.length === 1) {
+          setDictSuggestion(diffs[0]);
+        }
+      }
+    }
     const next = captions.map((caption) => {
       if (caption.id !== id) return caption;
       const merged = { ...caption, ...patch };
@@ -306,6 +331,29 @@ export default function UploadPage() {
     });
     setCaptions(next);
     pushHistory(next);
+  };
+
+  const acceptDictSuggestion = () => {
+    if (!dictSuggestion) return;
+    const filtered = userDictionary.filter(
+      (e) => e.wrong.toLowerCase() !== dictSuggestion.wrong.toLowerCase()
+    );
+    const nextDict: UserDictionaryEntry[] = [
+      { id: `${Date.now()}`, wrong: dictSuggestion.wrong, right: dictSuggestion.right },
+      ...filtered,
+    ];
+    setUserDictionary(nextDict);
+    saveUserDictionary(nextDict);
+    const lexicon = getLexiconForScript(outputScript);
+    const updatedCaptions = captions.map((c) => {
+      const fixed = applyCanonicalLexicon(c.text, lexicon, nextDict);
+      return fixed === c.text
+        ? c
+        : { ...c, text: fixed, words: alignWordsToText(fixed, c.start, c.end, c.words) };
+    });
+    setCaptions(updatedCaptions);
+    pushHistory(updatedCaptions);
+    setDictSuggestion(null);
   };
 
   const undo = () => {
@@ -617,6 +665,7 @@ export default function UploadPage() {
             outputScript,
             inputLanguage,
             suggestEmojis,
+            userDictionary,
             glossary: glossary
               .split(/[;,]/)
               .map((item) => item.trim())
@@ -1022,6 +1071,13 @@ export default function UploadPage() {
               </div>
 
               <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setDictOpen(true)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold hover:border-emerald-500 dark:border-slate-700"
+                >
+                  <BookOpen size={13} /> My dictionary{userDictionary.length ? ` (${userDictionary.length})` : ""}
+                </button>
                 <button type="button" onClick={undo} aria-label="Undo" className="rounded-lg border border-slate-200 p-1.5 dark:border-slate-700">
                   <RotateCcw size={14} />
                 </button>
@@ -1033,6 +1089,31 @@ export default function UploadPage() {
                 </button>
               </div>
             </div>
+
+            {dictSuggestion && (
+              <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-xs">
+                <span>
+                  Always write <strong>{dictSuggestion.right}</strong> instead of{" "}
+                  <strong>{dictSuggestion.wrong}</strong>?
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={acceptDictSuggestion}
+                    className="rounded bg-emerald-500 px-2 py-0.5 font-bold text-slate-950"
+                  >
+                    Save rule
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDictSuggestion(null)}
+                    className="rounded px-1.5 py-0.5 text-slate-500 hover:text-slate-800"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            )}
 
             {showSearch && (
               <div className="mb-2.5 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 p-2 text-xs dark:border-slate-800">
@@ -1200,6 +1281,12 @@ export default function UploadPage() {
           onChange={setCaptionStyle}
         />
       </div>
+      <MyDictionaryModal
+        open={dictOpen}
+        entries={userDictionary}
+        onClose={() => setDictOpen(false)}
+        onChange={setUserDictionary}
+      />
     </main>
   );
 }

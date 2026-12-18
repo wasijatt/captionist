@@ -1,0 +1,422 @@
+[
+  {
+    "id": "g-1",
+    "input": "meri web kafi had tak ban chuki hy magar ab is me ye language nahin aa rahi",
+    "expected": "meri web kafi had tak ban chuki hai magar ab is mein ye language nahi aa rahi"
+  },
+  {
+    "id": "g-2",
+    "input": "aaj kal log jiyada tar mobile par videos dekhte hain",
+    "expected": "aaj kal log ziyada tar mobile par videos dekhte hain"
+  },
+  {
+    "id": "g-3",
+    "input": "ye saphar bahut lamba hy lakin humein wakt par pahunchna jaroori hai",
+    "expected": "ye safar bohat lamba hai lekin humein waqt par pahunchna zaroori hai"
+  },
+  {
+    "id": "g-4",
+    "input": "is cheez ka koi phaida nahin aur dono mein kafi pharq hai",
+    "expected": "is cheez ka koi faida nahi aur dono mein kafi farq hai"
+  },
+  {
+    "id": "g-5",
+    "input": "phikr na karein phauran kaam shuru karte hain jab phursat mile",
+    "expected": "fikr na karein fauran kaam shuru karte hain jab fursat mile"
+  },
+  {
+    "id": "g-6",
+    "input": "jindagi mein mehnet karna bahut jaroori hai warna mushkal ho jati hai",
+    "expected": "zindagi mein mehnat karna bohat zaroori hai warna mushkil ho jati hai"
+  },
+  {
+    "id": "g-7",
+    "input": "aap ki jaban bahut jabardast hai aur andaz bhi achha hai",
+    "expected": "aap ki zaban bohat zabardast hai aur andaz bhi acha hai"
+  },
+  {
+    "id": "g-8",
+    "input": "kyunki internet slow tha is liye video upload nai hui",
+    "expected": "kyunke internet slow tha is liye video upload nahi hui"
+  },
+  {
+    "id": "g-9",
+    "input": "thik hai bhai fir kal subah baat karte hain",
+    "expected": "theek hai bhai phir kal subah baat karte hain"
+  },
+  {
+    "id": "g-10",
+    "input": "abi tak mujhe aap ka jawaab nahi mila",
+    "expected": "abhi tak mujhe aap ka jawab nahi mila"
+  },
+  {
+    "id": "g-11",
+    "input": "ye bilkull sahi tarika hai kaam karne ka",
+    "expected": "ye bilkul sahi tareeqa hai kaam karne ka"
+  },
+  {
+    "id": "g-12",
+    "input": "sirph ek kosish aur karni hai shaid kamyabi mil jaye",
+    "expected": "sirf ek koshish aur karni hai shayad kamyabi mil jaye"
+  },
+  {
+    "id": "g-13",
+    "input": "mujhe is khabr ke bare mein kuchh nahi pata",
+    "expected": "mujhe is khabar ke bare mein kuch nahi pata"
+  },
+  {
+    "id": "g-14",
+    "input": "aap ka sawaal bahut ahem hai mein abi batata hoon",
+    "expected": "aap ka sawal bohat ahem hai mein abhi batata hoon"
+  },
+  {
+    "id": "g-15",
+    "input": "jameen par kafi paani jama ho gaya hai",
+    "expected": "zameen par kafi paani jama ho gaya hai"
+  },
+  {
+    "id": "g-16",
+    "input": "ye kaisay ho sakta hai ke tumhe jaroorat hi na pare",
+    "expected": "ye kaise ho sakta hai ke tumhe zaroorat hi na pare"
+  },
+  {
+    "id": "g-17",
+    "input": "mager mujhe lagta hai ke ye zyaada behtar tareqa hai",
+    "expected": "magar mujhe lagta hai ke ye ziyada behtar tareeqa hai"
+  },
+  {
+    "id": "g-18",
+    "input": "bohot dino baad phir se saphar shuru kiya hai",
+    "expected": "bohat dino baad phir se safar shuru kiya hai"
+  },
+  {
+    "id": "g-19",
+    "input": "agar aap zyada mehnt karein ge to phaida bhi ziyada hoga",
+    "expected": "agar aap ziyada mehnat karein ge to faida bhi ziyada hoga"
+  },
+  {
+    "id": "g-20",
+    "input": "unhen waqat ki koi phikr nahi thi kionke sab kuchh theak tha",
+    "expected": "unhein waqt ki koi fikr nahi thi kyunke sab kuch theek tha"
+  },
+  {
+    "id": "g-21",
+    "input": "is baat mein aur us baat mein jameen aasman ka phark hai",
+    "expected": "is baat mein aur us baat mein zameen aasman ka farq hai"
+  },
+  {
+    "id": "g-22",
+    "input": "fouran jawab do warna mushkel barh jaye gi",
+    "expected": "fauran jawab do warna mushkil barh jaye gi"
+  },
+  {
+    "id": "g-23",
+    "input": "accha to tumne bilkol sahi faisla kiya hai",
+    "expected": "acha to tumne bilkul sahi faisla kiya hai"
+  },
+  {
+    "id": "g-24",
+    "input": "shayed wo abhi phursat mein nahi hai lakin kal zarur aaye ga",
+    "expected": "shayad wo abhi fursat mein nahi hai lekin kal zaroor aaye ga"
+  },
+  {
+    "id": "g-25",
+    "input": "hamari zindgi mein har sawaal ka jwab milna aasan nahi hota",
+    "expected": "hamari zindagi mein har sawal ka jawab milna aasan nahi hota"
+  },
+  {
+    "id": "g-26",
+    "input": "kuchh log jiyada bolte hain mager kaam srif thora karte hain",
+    "expected": "kuch log ziyada bolte hain magar kaam sirf thoda karte hain"
+  },
+  {
+    "id": "g-27",
+    "input": "jabardast koshesh thi lekn nateeja waisa nahin nikla",
+    "expected": "zabardast koshish thi lekin nateeja waisa nahi nikla"
+  },
+  {
+    "id": "g-28",
+    "input": "mein ne kaha tha ke jaroorat parne par phauran call karna",
+    "expected": "mein ne kaha tha ke zaroorat parne par fauran call karna"
+  },
+  {
+    "id": "g-29",
+    "input": "kiu tum itni phikr karte ho jab sab thik ho jaye ga",
+    "expected": "kyun tum itni fikr karte ho jab sab theek ho jaye ga"
+  },
+  {
+    "id": "g-30",
+    "input": "kesay samjhaon ke ye saphar sirph hamara nahi sab ka hai",
+    "expected": "kaise samjhaon ke ye safar sirf hamara nahi sab ka hai"
+  },
+  {
+    "id": "g-31",
+    "input": "bahot se log ziada paise kamane ke liye mehnet karte hain",
+    "expected": "bohat se log ziyada paise kamane ke liye mehnat karte hain"
+  },
+  {
+    "id": "g-32",
+    "input": "agar aap ko koi khabr mile to fir mujhe batana",
+    "expected": "agar aap ko koi khabar mile to phir mujhe batana"
+  },
+  {
+    "id": "g-33",
+    "input": "is ka fayda tab hoga jab aap bilkull imaandari se kaam karein ge",
+    "expected": "is ka faida tab hoga jab aap bilkul imaandari se kaam karein ge"
+  },
+  {
+    "id": "g-34",
+    "input": "jaban par qaboo rakhna jindagi mein boht zaroori hai",
+    "expected": "zaban par qaboo rakhna zindagi mein bohat zaroori hai"
+  },
+  {
+    "id": "g-35",
+    "input": "unhon ne kaha ke ye mushkal waqat bhi guzar jaye ga",
+    "expected": "unhon ne kaha ke ye mushkil waqt bhi guzar jaye ga"
+  },
+  {
+    "id": "g-36",
+    "input": "kya aap ne nayi video dekhi jo bohot jabardast bani hai",
+    "expected": "kya aap ne nayi video dekhi jo bohat zabardast bani hai"
+  },
+  {
+    "id": "g-37",
+    "input": "laiken mein abhi is bare mein kuchh nahi keh sakta",
+    "expected": "lekin mein abhi is bare mein kuch nahi keh sakta"
+  },
+  {
+    "id": "g-38",
+    "input": "tumne jo tariqa bataya wo theak hai mager thoda mushkal hai",
+    "expected": "tumne jo tareeqa bataya wo theek hai magar thoda mushkil hai"
+  },
+  {
+    "id": "g-39",
+    "input": "srif ek baar koshis kar ke dekho shayd baat ban jaye",
+    "expected": "sirf ek baar koshish kar ke dekho shayad baat ban jaye"
+  },
+  {
+    "id": "g-40",
+    "input": "ye jameen hamare buzurgo ki hai aur is par hamara haq hai",
+    "expected": "ye zameen hamare buzurgo ki hai aur is par hamara haq hai"
+  },
+  {
+    "id": "g-41",
+    "input": "meri web kafi had tak ban chuki hy magar ab is me ye language nahin aa rahi aur sab thik hai",
+    "expected": "meri web kafi had tak ban chuki hai magar ab is mein ye language nahi aa rahi aur sab theek hai"
+  },
+  {
+    "id": "g-42",
+    "input": "aaj kal log jiyada tar mobile par videos dekhte hain aur sab thik hai",
+    "expected": "aaj kal log ziyada tar mobile par videos dekhte hain aur sab theek hai"
+  },
+  {
+    "id": "g-43",
+    "input": "ye saphar bahut lamba hy lakin humein wakt par pahunchna jaroori hai aur sab thik hai",
+    "expected": "ye safar bohat lamba hai lekin humein waqt par pahunchna zaroori hai aur sab theek hai"
+  },
+  {
+    "id": "g-44",
+    "input": "is cheez ka koi phaida nahin aur dono mein kafi pharq hai aur sab thik hai",
+    "expected": "is cheez ka koi faida nahi aur dono mein kafi farq hai aur sab theek hai"
+  },
+  {
+    "id": "g-45",
+    "input": "phikr na karein phauran kaam shuru karte hain jab phursat mile aur sab thik hai",
+    "expected": "fikr na karein fauran kaam shuru karte hain jab fursat mile aur sab theek hai"
+  },
+  {
+    "id": "g-46",
+    "input": "jindagi mein mehnet karna bahut jaroori hai warna mushkal ho jati hai aur sab thik hai",
+    "expected": "zindagi mein mehnat karna bohat zaroori hai warna mushkil ho jati hai aur sab theek hai"
+  },
+  {
+    "id": "g-47",
+    "input": "aap ki jaban bahut jabardast hai aur andaz bhi achha hai aur sab thik hai",
+    "expected": "aap ki zaban bohat zabardast hai aur andaz bhi acha hai aur sab theek hai"
+  },
+  {
+    "id": "g-48",
+    "input": "kyunki internet slow tha is liye video upload nai hui aur sab thik hai",
+    "expected": "kyunke internet slow tha is liye video upload nahi hui aur sab theek hai"
+  },
+  {
+    "id": "g-49",
+    "input": "thik hai bhai fir kal subah baat karte hain aur sab thik hai",
+    "expected": "theek hai bhai phir kal subah baat karte hain aur sab theek hai"
+  },
+  {
+    "id": "g-50",
+    "input": "abi tak mujhe aap ka jawaab nahi mila aur sab thik hai",
+    "expected": "abhi tak mujhe aap ka jawab nahi mila aur sab theek hai"
+  },
+  {
+    "id": "g-51",
+    "input": "ye bilkull sahi tarika hai kaam karne ka aur sab thik hai",
+    "expected": "ye bilkul sahi tareeqa hai kaam karne ka aur sab theek hai"
+  },
+  {
+    "id": "g-52",
+    "input": "sirph ek kosish aur karni hai shaid kamyabi mil jaye aur sab thik hai",
+    "expected": "sirf ek koshish aur karni hai shayad kamyabi mil jaye aur sab theek hai"
+  },
+  {
+    "id": "g-53",
+    "input": "mujhe is khabr ke bare mein kuchh nahi pata aur sab thik hai",
+    "expected": "mujhe is khabar ke bare mein kuch nahi pata aur sab theek hai"
+  },
+  {
+    "id": "g-54",
+    "input": "aap ka sawaal bahut ahem hai mein abi batata hoon aur sab thik hai",
+    "expected": "aap ka sawal bohat ahem hai mein abhi batata hoon aur sab theek hai"
+  },
+  {
+    "id": "g-55",
+    "input": "jameen par kafi paani jama ho gaya hai aur sab thik hai",
+    "expected": "zameen par kafi paani jama ho gaya hai aur sab theek hai"
+  },
+  {
+    "id": "g-56",
+    "input": "ye kaisay ho sakta hai ke tumhe jaroorat hi na pare aur sab thik hai",
+    "expected": "ye kaise ho sakta hai ke tumhe zaroorat hi na pare aur sab theek hai"
+  },
+  {
+    "id": "g-57",
+    "input": "mager mujhe lagta hai ke ye zyaada behtar tareqa hai aur sab thik hai",
+    "expected": "magar mujhe lagta hai ke ye ziyada behtar tareeqa hai aur sab theek hai"
+  },
+  {
+    "id": "g-58",
+    "input": "bohot dino baad phir se saphar shuru kiya hai aur sab thik hai",
+    "expected": "bohat dino baad phir se safar shuru kiya hai aur sab theek hai"
+  },
+  {
+    "id": "g-59",
+    "input": "agar aap zyada mehnt karein ge to phaida bhi ziyada hoga aur sab thik hai",
+    "expected": "agar aap ziyada mehnat karein ge to faida bhi ziyada hoga aur sab theek hai"
+  },
+  {
+    "id": "g-60",
+    "input": "unhen waqat ki koi phikr nahi thi kionke sab kuchh theak tha aur sab thik hai",
+    "expected": "unhein waqt ki koi fikr nahi thi kyunke sab kuch theek tha aur sab theek hai"
+  },
+  {
+    "id": "g-61",
+    "input": "is baat mein aur us baat mein jameen aasman ka phark hai aur sab thik hai",
+    "expected": "is baat mein aur us baat mein zameen aasman ka farq hai aur sab theek hai"
+  },
+  {
+    "id": "g-62",
+    "input": "fouran jawab do warna mushkel barh jaye gi aur sab thik hai",
+    "expected": "fauran jawab do warna mushkil barh jaye gi aur sab theek hai"
+  },
+  {
+    "id": "g-63",
+    "input": "accha to tumne bilkol sahi faisla kiya hai aur sab thik hai",
+    "expected": "acha to tumne bilkul sahi faisla kiya hai aur sab theek hai"
+  },
+  {
+    "id": "g-64",
+    "input": "shayed wo abhi phursat mein nahi hai lakin kal zarur aaye ga aur sab thik hai",
+    "expected": "shayad wo abhi fursat mein nahi hai lekin kal zaroor aaye ga aur sab theek hai"
+  },
+  {
+    "id": "g-65",
+    "input": "hamari zindgi mein har sawaal ka jwab milna aasan nahi hota aur sab thik hai",
+    "expected": "hamari zindagi mein har sawal ka jawab milna aasan nahi hota aur sab theek hai"
+  },
+  {
+    "id": "g-66",
+    "input": "kuchh log jiyada bolte hain mager kaam srif thora karte hain aur sab thik hai",
+    "expected": "kuch log ziyada bolte hain magar kaam sirf thoda karte hain aur sab theek hai"
+  },
+  {
+    "id": "g-67",
+    "input": "jabardast koshesh thi lekn nateeja waisa nahin nikla aur sab thik hai",
+    "expected": "zabardast koshish thi lekin nateeja waisa nahi nikla aur sab theek hai"
+  },
+  {
+    "id": "g-68",
+    "input": "mein ne kaha tha ke jaroorat parne par phauran call karna aur sab thik hai",
+    "expected": "mein ne kaha tha ke zaroorat parne par fauran call karna aur sab theek hai"
+  },
+  {
+    "id": "g-69",
+    "input": "kiu tum itni phikr karte ho jab sab thik ho jaye ga aur sab thik hai",
+    "expected": "kyun tum itni fikr karte ho jab sab theek ho jaye ga aur sab theek hai"
+  },
+  {
+    "id": "g-70",
+    "input": "kesay samjhaon ke ye saphar sirph hamara nahi sab ka hai aur sab thik hai",
+    "expected": "kaise samjhaon ke ye safar sirf hamara nahi sab ka hai aur sab theek hai"
+  },
+  {
+    "id": "g-71",
+    "input": "bahot se log ziada paise kamane ke liye mehnet karte hain aur sab thik hai",
+    "expected": "bohat se log ziyada paise kamane ke liye mehnat karte hain aur sab theek hai"
+  },
+  {
+    "id": "g-72",
+    "input": "agar aap ko koi khabr mile to fir mujhe batana aur sab thik hai",
+    "expected": "agar aap ko koi khabar mile to phir mujhe batana aur sab theek hai"
+  },
+  {
+    "id": "g-73",
+    "input": "is ka fayda tab hoga jab aap bilkull imaandari se kaam karein ge aur sab thik hai",
+    "expected": "is ka faida tab hoga jab aap bilkul imaandari se kaam karein ge aur sab theek hai"
+  },
+  {
+    "id": "g-74",
+    "input": "jaban par qaboo rakhna jindagi mein boht zaroori hai aur sab thik hai",
+    "expected": "zaban par qaboo rakhna zindagi mein bohat zaroori hai aur sab theek hai"
+  },
+  {
+    "id": "g-75",
+    "input": "unhon ne kaha ke ye mushkal waqat bhi guzar jaye ga aur sab thik hai",
+    "expected": "unhon ne kaha ke ye mushkil waqt bhi guzar jaye ga aur sab theek hai"
+  },
+  {
+    "id": "g-76",
+    "input": "kya aap ne nayi video dekhi jo bohot jabardast bani hai aur sab thik hai",
+    "expected": "kya aap ne nayi video dekhi jo bohat zabardast bani hai aur sab theek hai"
+  },
+  {
+    "id": "g-77",
+    "input": "laiken mein abhi is bare mein kuchh nahi keh sakta aur sab thik hai",
+    "expected": "lekin mein abhi is bare mein kuch nahi keh sakta aur sab theek hai"
+  },
+  {
+    "id": "g-78",
+    "input": "tumne jo tariqa bataya wo theak hai mager thoda mushkal hai aur sab thik hai",
+    "expected": "tumne jo tareeqa bataya wo theek hai magar thoda mushkil hai aur sab theek hai"
+  },
+  {
+    "id": "g-79",
+    "input": "srif ek baar koshis kar ke dekho shayd baat ban jaye aur sab thik hai",
+    "expected": "sirf ek baar koshish kar ke dekho shayad baat ban jaye aur sab theek hai"
+  },
+  {
+    "id": "g-80",
+    "input": "ye jameen hamare buzurgo ki hai aur is par hamara haq hai aur sab thik hai",
+    "expected": "ye zameen hamare buzurgo ki hai aur is par hamara haq hai aur sab theek hai"
+  },
+  {
+    "id": "g-81",
+    "input": "aaj ke daur mein internet par sahi khabr dhundna boht mushkel ho gaya hai kyunki har koi jiyada views ke liye kuchh bhi likh deta hai",
+    "expected": "aaj ke daur mein internet par sahi khabar dhundna bohat mushkil ho gaya hai kyunke har koi ziyada views ke liye kuch bhi likh deta hai"
+  },
+  {
+    "id": "g-82",
+    "input": "jab aap kisi naye saphar par nikalte hain to shuru mein thoda dar lagta hai lakin agar mehnet aur koshis jari rakhein to zarur kamyabi milti hai",
+    "expected": "jab aap kisi naye safar par nikalte hain to shuru mein thoda dar lagta hai lekin agar mehnat aur koshish jari rakhein to zaroor kamyabi milti hai"
+  },
+  {
+    "id": "g-83",
+    "input": "phir se wahi sawaal samne aa gaya hai jis ka jwab dena abhi bilkull aasan nahi hai magar phauran koi hal nikalna pare ga",
+    "expected": "phir se wahi sawal samne aa gaya hai jis ka jawab dena abhi bilkul aasan nahi hai magar fauran koi hal nikalna pare ga"
+  },
+  {
+    "id": "g-84",
+    "input": "is website par captions banana ab itna asaan ho gaya hai ke aap phursat mein baith kar apni puri jindagi ki kahaniyan share kar sakte hain",
+    "expected": "is website par captions banana ab itna aasan ho gaya hai ke aap fursat mein baith kar apni puri zindagi ki kahaniyan share kar sakte hain"
+  }
+]

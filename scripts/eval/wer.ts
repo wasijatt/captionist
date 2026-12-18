@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { isLatinScriptOnly, looksLikeEnglishTranslation } from "../../lib/captions/transliteration";
+import { applyCanonicalLexicon, BUILTIN_ROMAN_URDU_LEXICON } from "../../lib/captions/lexicon";
 
 const ROMAN_URDU_VARIANTS: Record<string, string> = {
   hay: "hai",
@@ -36,6 +37,19 @@ export function stripSrt(text: string): string {
     .toLowerCase();
 }
 
+export function computeCanonicalSpellingAccuracy(hypothesisText: string): number {
+  const tokens = stripSrt(hypothesisText).split(/\s+/).filter(Boolean);
+  if (!tokens.length) return 1;
+  let canonicalCount = 0;
+  for (const token of tokens) {
+    const fixed = applyCanonicalLexicon(token, BUILTIN_ROMAN_URDU_LEXICON);
+    if (fixed.toLowerCase() === token.toLowerCase()) {
+      canonicalCount += 1;
+    }
+  }
+  return Number((canonicalCount / tokens.length).toFixed(4));
+}
+
 export function computeWer(referenceText: string, hypothesisText: string, normalizeRomanUrdu = true) {
   const rawRef = stripSrt(referenceText).split(/\s+/).filter(Boolean);
   const rawHyp = stripSrt(hypothesisText).split(/\s+/).filter(Boolean);
@@ -60,11 +74,14 @@ export function computeWer(referenceText: string, hypothesisText: string, normal
   }
   const distance = row[hypothesis.length][reference.length];
   const wer = reference.length ? distance / reference.length : 0;
+  const canonicalSpellingAccuracy = computeCanonicalSpellingAccuracy(hypothesisText);
+
   return {
     referenceWords: reference.length,
     hypothesisWords: hypothesis.length,
     levenshteinDistance: distance,
     wer: Number(wer.toFixed(4)),
+    canonicalSpellingAccuracy,
   };
 }
 
@@ -91,14 +108,11 @@ if (typeof process !== "undefined" && process.argv[1]?.endsWith("wer.ts")) {
   const referencePath = value("--reference");
   const hypothesisPath = value("--hypothesis");
   const mode = value("--normalize") ?? "roman-urdu";
-  const language = value("--language") as "roman-urdu" | "hinglish" | undefined;
   if (!referencePath) {
     console.log("Usage: npm run eval:wer -- --reference reference.srt [--hypothesis hypothesis.srt] [--normalize roman-urdu|none]");
     process.exit(0);
   }
   const ref = fs.readFileSync(referencePath, "utf8");
   const hyp = hypothesisPath ? fs.readFileSync(hypothesisPath, "utf8") : "";
-  const report: Record<string, unknown> = { ...computeWer(ref, hyp, mode !== "none") };
-  if (language) report.languageQuality = evaluateLanguageErrors(hyp, language);
-  console.log(JSON.stringify(report, null, 2));
+  console.log(JSON.stringify(computeWer(ref, hyp, mode !== "none"), null, 2));
 }

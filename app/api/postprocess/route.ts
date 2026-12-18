@@ -6,6 +6,7 @@ import type { CaptionSegment } from "@/lib/captions/types";
 import { getOutputFormatConfig, getSourceLanguageConfig, type SourceLanguage } from "@/lib/languages";
 import { loadOutputPrompt } from "@/lib/captions/prompt-loader";
 import { transliterateToLatin, validateRomanOutput } from "@/lib/captions/transliteration";
+import { applyCanonicalLexicon, getLexiconForScript } from "@/lib/captions/lexicon";
 
 const wordSchema = z.object({
   text: z.string(),
@@ -34,6 +35,10 @@ const schema = z.object({
   outputScript: z.string(),
   inputLanguage: z.string(),
   glossary: z.array(z.string()).max(200).optional(),
+  userDictionary: z
+    .array(z.object({ wrong: z.string().min(1).max(80), right: z.string().min(1).max(80) }))
+    .max(500)
+    .optional(),
   suggestEmojis: z.boolean().optional().default(false),
 });
 
@@ -45,19 +50,27 @@ export async function POST(request: Request) {
     const sourceConfig = getSourceLanguageConfig(body.inputLanguage);
     const outputConfig = getOutputFormatConfig(body.outputScript);
     const scriptInstruction = await loadOutputPrompt(body.outputScript);
-    const glossary = body.glossary?.length
-      ? `Glossary (use these exact spellings): ${body.glossary.join(", ")}`
+    const userDictTerms = (body.userDictionary ?? []).map((entry) => `${entry.wrong} -> ${entry.right}`);
+    const combinedGlossary = [...(body.glossary ?? []), ...userDictTerms];
+    const glossary = combinedGlossary.length
+      ? `Glossary (use these exact spellings): ${combinedGlossary.join(", ")}`
       : "Glossary: none";
     const emojiNote = body.suggestEmojis
       ? "Optional: you may add at most one relevant emoji at the end of key emotional or action segments."
       : "Do NOT add any emojis.";
+    const wantsPairs =
+      (body.outputScript === "roman-urdu" || body.outputScript === "roman") &&
+      (body.inputLanguage === "urdu" || body.inputLanguage === "roman-urdu");
+    const pairsHint = wantsPairs
+      ? " When the source segment contains Urdu-script words, also include `pairs`: [{\"u\":\"<Urdu word>\",\"r\":\"<roman word>\"}] aligned 1:1 with the output words."
+      : "";
 
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) return NextResponse.json({ error: "GROQ_API_KEY is not configured" }, { status: 503 });
 
     const provider = new GroqLlmProvider();
     const model = process.env.GROQ_LLM_MODEL ?? "llama-3.3-70b-versatile";
-    const systemPrompt = `${scriptInstruction}\n\nSource language: ${body.inputLanguage}. Output: ${outputConfig.label}.\n${glossary}\n${emojiNote}\nReturn ONLY a JSON array of objects with keys id, start, end, text. Keep EVERY id and timestamp identical, and keep every segment's word count within +/-15% of its input.`;
+    const systemPrompt = `${scriptInstruction}\n\nSource language: ${body.inputLanguage}. Output: ${outputConfig.label}.\n${glossary}\n${emojiNote}${pairsHint}\nReturn ONLY a JSON array of objects with keys id, start, end, text. Keep EVERY id and timestamp identical, and keep every segment's word count within +/-15% of its input.`;
 
     const finalSegments: CaptionSegment[] = [];
     const revertedIds: string[] = [];
@@ -151,8 +164,18 @@ export async function POST(request: Request) {
       }
     }
 
+    const lexicon = getLexiconForScript(body.outputScript);
+    const normalizedSegments = finalSegments.map((segment) => {
+      const fixedText = applyCanonicalLexicon(segment.text, lexicon, body.userDictionary ?? []);
+      if (fixedText === segment.text) return segment;
+      return {
+        ...segment,
+        text: fixedText,
+      };
+    });
+
     return NextResponse.json({
-      segments: finalSegments,
+      segments: normalizedSegments,
       retriedBatches,
       revertedIds,
       warnings,

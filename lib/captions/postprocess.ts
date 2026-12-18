@@ -1,5 +1,6 @@
 import type { CaptionSegment } from "./types";
 import { alignWordsToText } from "./merge";
+import { applyConsonantValidatorToText, type WordPair } from "./lexicon";
 
 export interface PostprocessValidation {
   validAll: boolean;
@@ -29,10 +30,18 @@ export function isWordCountWithinTolerance(
   return diffRatio <= tolerance;
 }
 
+export interface ParsedPostprocessCandidate {
+  id: string;
+  start: number;
+  end: number;
+  text: string;
+  pairs?: WordPair[];
+}
+
 /**
  * Strip markdown code fences and parse JSON array from an LLM completion.
  */
-export function parsePostprocessJson(raw: string): Array<{ id: string; start: number; end: number; text: string }> {
+export function parsePostprocessJson(raw: string): ParsedPostprocessCandidate[] {
   const trimmed = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
   const parsed = JSON.parse(trimmed);
   if (!Array.isArray(parsed)) {
@@ -43,6 +52,11 @@ export function parsePostprocessJson(raw: string): Array<{ id: string; start: nu
     start: Number(item?.start),
     end: Number(item?.end),
     text: String(item?.text ?? ""),
+    pairs: Array.isArray(item?.pairs)
+      ? item.pairs
+          .filter((p: unknown): p is { u?: unknown; r?: unknown } => Boolean(p && typeof p === "object"))
+          .map((p: { u?: unknown; r?: unknown }) => ({ u: String(p.u ?? ""), r: String(p.r ?? "") }))
+      : undefined,
   }));
 }
 
@@ -52,9 +66,9 @@ export function parsePostprocessJson(raw: string): Array<{ id: string; start: nu
  */
 export function validateAndMergePostprocess(
   inputSegments: CaptionSegment[],
-  candidates: Array<{ id: string; start: number; end: number; text: string }>
+  candidates: ParsedPostprocessCandidate[]
 ): PostprocessValidation {
-  const candidateById = new Map<string, { id: string; start: number; end: number; text: string }>();
+  const candidateById = new Map<string, ParsedPostprocessCandidate>();
   for (const cand of candidates) {
     if (cand.id && !candidateById.has(cand.id)) {
       candidateById.set(cand.id, cand);
@@ -92,7 +106,8 @@ export function validateAndMergePostprocess(
       return { ...inputSeg };
     }
 
-    const cleanedText = cand.text.trim();
+    const cleanedRaw = cand.text.trim();
+    const { text: cleanedText } = applyConsonantValidatorToText(cleanedRaw, cand.pairs);
     if (!isWordCountWithinTolerance(inputSeg.text, cleanedText, 0.15)) {
       const inWords = countWords(inputSeg.text);
       const outWords = countWords(cleanedText);
