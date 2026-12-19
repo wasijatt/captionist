@@ -605,10 +605,10 @@ export default function UploadPage() {
 
       const silences = parseSilenceDetectLogs(silenceLogs, audioDuration);
       const chunkPlans = planSilenceChunks(audioDuration, silences, decodedSamples, sampleRate, {
-        minDuration: 25,
-        targetDuration: 32,
-        maxDuration: 40,
-        overlap: 3,
+        minDuration: 15,
+        targetDuration: 20,
+        maxDuration: 25,
+        overlap: 2.5,
       });
 
       const chunks: Array<{ offset: number; segments: CaptionSegment[] }> = [];
@@ -1379,4 +1379,4 @@ async function getDuration(file: File) {
       resolve(60);
     };
   });
-}   
+}

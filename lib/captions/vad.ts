@@ -173,7 +173,7 @@ function findLowestEnergyPoint(
 }
 
 /**
- * Plan 25-40s audio chunks split on silence points (or lowest-energy valleys) with 3s overlap.
+ * Plan 15-25s audio chunks split on silence points (or lowest-energy valleys) with 2-3s overlap.
  */
 export function planSilenceChunks(
   totalDuration: number,
@@ -188,10 +188,10 @@ export function planSilenceChunks(
   } = {}
 ): ChunkPlan[] {
   const safeDuration = Math.max(0.5, totalDuration);
-  const minDuration = options.minDuration ?? 25;
-  const targetDuration = options.targetDuration ?? 32;
-  const maxDuration = options.maxDuration ?? 40;
-  const overlap = options.overlap ?? 3;
+  const minDuration = options.minDuration ?? 15;
+  const targetDuration = options.targetDuration ?? 20;
+  const maxDuration = options.maxDuration ?? 25;
+  const overlap = options.overlap ?? 2.5;
 
   if (safeDuration <= maxDuration) {
     return [{ index: 0, start: 0, end: Number(safeDuration.toFixed(3)), splitReason: "end" }];

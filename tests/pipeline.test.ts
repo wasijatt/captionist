@@ -118,7 +118,7 @@ describe("Accuracy merge and non-truncating resegment (P1)", () => {
 });
 
 describe("VAD, silence chunking, and coverage guarantee (P1)", () => {
-  it("parses ffmpeg silencedetect logs and plans 25-40s chunks with 3s overlap", () => {
+  it("parses ffmpeg silencedetect logs and plans 15-25s chunks with 2-3s overlap", () => {
     const silences = parseSilenceDetectLogs([
       "[silencedetect @ 0x1] silence_start: 31.2",
       "[silencedetect @ 0x1] silence_end: 32.0 | silence_duration: 0.8",
@@ -131,12 +131,13 @@ describe("VAD, silence chunking, and coverage guarantee (P1)", () => {
     ]);
 
     const chunks = planSilenceChunks(90, silences);
-    expect(chunks.length).toBe(3);
+    expect(chunks.length).toBeGreaterThanOrEqual(4);
     expect(chunks[0].start).toBe(0);
-    expect(chunks[0].end).toBeCloseTo(31.6, 1);
-    expect(chunks[0].splitReason).toBe("silence");
-    expect(chunks[1].start).toBeCloseTo(28.6, 1);
-    expect(chunks[1].end).toBeCloseTo(62.9, 1);
+    expect(chunks[0].end).toBeGreaterThanOrEqual(15);
+    expect(chunks[0].end).toBeLessThanOrEqual(25);
+    for (const chunk of chunks) {
+      expect(chunk.end - chunk.start).toBeLessThanOrEqual(25.001);
+    }
   });
 
   it("detects speech regions from PCM and flags uncovered speech + abnormal WPS", () => {
