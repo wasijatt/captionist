@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-19",
+  "config": "baseline",
+  "overall": {
+    "clips": 0,
+    "wer": 0,
+    "cer": 0,
+    "englishWordAccuracy": 0,
+    "canonicalSpellingRate": 0,
+    "missingWordRate": 0,
+    "extraWordRate": 0
+  },
+  "clips": []
+}

@@ -1,12 +1,12 @@
 # CaptionForge evaluation set
 
-Place human-reference caption files and matching audio under `scripts/eval/samples/hinglish`, `roman-urdu`, `urdu-script`, `hindi`, or `english`.
+See `../../eval/README.md` for the canonical golden-set layout.
 
-For each sample, provide:
-- `sample.wav` or `.flac` (audio)
-- `reference.srt` (human-corrected captions)
-- optional `metadata.json` with provider, prompt, and model values
+The harness supports:
 
-Run `npm run eval:wer -- --sample scripts/eval/samples/hinglish/example.wav --reference scripts/eval/samples/hinglish/reference.srt`.
+```powershell
+npm run eval -- --config baseline
+npm run eval:wer -- --reference reference.srt --hypothesis hypothesis.srt --normalize roman-urdu
+```
 
-The script reports word error rate, substitutions, insertions, and deletions.
+Golden clips belong under `eval/clips/` and human references under `eval/refs/`.
