@@ -1,6 +1,7 @@
 import type { CaptionSegment } from "./types";
 import { alignWordsToText } from "./merge";
 import { applyConsonantValidatorToText, type WordPair } from "./lexicon";
+import { isCharacterChangeWithinLimit } from "./quality";
 
 export interface PostprocessValidation {
   validAll: boolean;
@@ -116,6 +117,13 @@ export function validateAndMergePostprocess(
       reasons.push(
         `Word count out of +/-15% bounds for ${inputSeg.id}: input=${inWords}, output=${outWords}`
       );
+      return { ...inputSeg };
+    }
+
+    if (!isCharacterChangeWithinLimit(inputSeg.text, cleanedText, 0.25)) {
+      invalidIds.push(inputSeg.id);
+      revertedIds.push(inputSeg.id);
+      reasons.push(`Character change exceeds 25% for segment ${inputSeg.id}`);
       return { ...inputSeg };
     }
 
