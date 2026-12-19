@@ -73,6 +73,10 @@ export interface CaptionStyle {
   scatterHorizontalSpread?: number;
   scatterVerticalSpread?: number;
   scatterSizeVariation?: number;
+  scatterMinFontSize?: number;
+  scatterMaxFontSize?: number;
+  scatterGroupSize?: 3 | 4;
+  scatterColorVariation?: number;
   scatterMotionDistance?: number;
   scatterMotionDurationMs?: number;
   maxWordsPerLine: number;

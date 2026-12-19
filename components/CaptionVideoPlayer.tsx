@@ -108,8 +108,8 @@ export default function CaptionVideoPlayer({
       const boxHeight = el.clientHeight;
       if (video && video.videoWidth > 0 && video.videoHeight > 0 && boxWidth > 0 && boxHeight > 0) {
         const scale = Math.min(boxWidth / video.videoWidth, boxHeight / video.videoHeight);
-        setStageHeight(Math.max(120, video.videoHeight * scale));
-        setStageWidth(Math.max(120, video.videoWidth * scale));
+        setStageHeight(video.videoHeight * scale);
+        setStageWidth(video.videoWidth * scale);
       } else if (boxHeight > 0) {
         setStageHeight(boxHeight);
         setStageWidth(boxWidth);
@@ -293,6 +293,10 @@ export default function CaptionVideoPlayer({
 
   const scaleFactor = stageHeight / 1080;
   const scaledFontPx = Math.max(12, Math.round(scaleFactor * captionStyle.fontSize));
+  const liveCaptionWidth = Math.min(
+    88,
+    Math.min(captionStyle.positionX, 100 - captionStyle.positionX) * 2
+  );
   const scaledPaddingY = Math.max(3, Math.round(scaleFactor * (template.boxPadding * 0.6)));
   const scaledPaddingX = Math.max(6, Math.round(scaleFactor * template.boxPadding));
   const textAlign = captionStyle.alignment;
@@ -424,7 +428,12 @@ export default function CaptionVideoPlayer({
               <div
                 data-testid="scattered-caption-overlay"
                 aria-label="Scattered bottom caption overlay"
-                className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{
+                  width: `${stageWidth}px`,
+                  height: `${stageHeight}px`,
+                  transform: "translate(-50%, -50%)",
+                }}
               >
                 {activeCaptions.flatMap((segment) =>
                   computeScatteredCaptionLayout(
@@ -470,23 +479,31 @@ export default function CaptionVideoPlayer({
 
             {activeCaptions.length > 0 && !lottieRaw && template.wordLayout !== "bottom-scatter" && (
               <div
-                data-testid="live-caption-overlay"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10"
                 style={{
-                  left: `${captionStyle.positionX}%`,
-                  top: `${captionStyle.positionY}%`,
+                  width: `${stageWidth}px`,
+                  height: `${stageHeight}px`,
                   transform: "translate(-50%, -50%)",
-                  width: "88%",
-                  textAlign,
                 }}
-                className="pointer-events-none absolute z-10 flex flex-col items-center gap-1"
               >
-                {activeCaptions.map((segment) => {
-                  const frame = computePreviewFrameState(segment, currentTime, template, captionStyle);
-                  return (
-                    <div
-                      key={segment.id}
-                      dir={captionStyle.rtl ? "rtl" : "ltr"}
-                      style={{
+                <div
+                  data-testid="live-caption-overlay"
+                  style={{
+                    left: `${captionStyle.positionX}%`,
+                    top: `${captionStyle.positionY}%`,
+                    transform: "translate(-50%, -50%)",
+                    width: `${liveCaptionWidth}%`,
+                    textAlign,
+                  }}
+                  className="pointer-events-none absolute z-10 flex flex-col items-center gap-1"
+                >
+                  {activeCaptions.map((segment) => {
+                    const frame = computePreviewFrameState(segment, currentTime, template, captionStyle);
+                    return (
+                      <div
+                        key={segment.id}
+                        dir={captionStyle.rtl ? "rtl" : "ltr"}
+                        style={{
                         fontFamily: `"${captionStyle.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif`,
                         fontSize: `${scaledFontPx}px`,
                         fontWeight: captionStyle.bold ? 700 : 400,
@@ -504,36 +521,37 @@ export default function CaptionVideoPlayer({
                         borderRadius: captionStyle.background ? `${template.boxRadius}px` : "0px",
                         textShadow: outlineShadow,
                         maxWidth: "100%",
-                      }}
-                    >
-                      {frame.lines.map((line, lIdx) => (
-                        <div key={lIdx} className="flex flex-wrap justify-center gap-x-[0.28em]">
-                          {line.words.map((w, wIdx) => (
-                            <span
-                              key={`${lIdx}-${wIdx}`}
-                              style={{
-                                display: "inline-block",
-                                color: w.color,
-                                opacity: w.opacity,
-                                transform: `translate(${w.translateX}px, ${w.translateY}px) scale(${w.scale})`,
-                                backgroundColor: w.pillBackground,
-                                padding: w.pillBackground ? "0.05em 0.28em" : undefined,
-                                borderRadius: w.pillBackground ? "6px" : undefined,
-                                borderBottom:
-                                  w.underlineProgress > 0
-                                    ? `3px solid ${captionStyle.activeWordColor}`
-                                    : undefined,
-                                transition: "transform 60ms linear, color 60ms linear",
-                              }}
-                            >
-                              {w.text}
-                            </span>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  );
-                })}
+                        }}
+                      >
+                        {frame.lines.map((line, lIdx) => (
+                          <div key={lIdx} className="flex flex-wrap justify-center gap-x-[0.28em]">
+                            {line.words.map((w, wIdx) => (
+                              <span
+                                key={`${lIdx}-${wIdx}`}
+                                style={{
+                                  display: "inline-block",
+                                  color: w.color,
+                                  opacity: w.opacity,
+                                  transform: `translate(${w.translateX}px, ${w.translateY}px) scale(${w.scale})`,
+                                  backgroundColor: w.pillBackground,
+                                  padding: w.pillBackground ? "0.05em 0.28em" : undefined,
+                                  borderRadius: w.pillBackground ? "6px" : undefined,
+                                  borderBottom:
+                                    w.underlineProgress > 0
+                                      ? `3px solid ${captionStyle.activeWordColor}`
+                                      : undefined,
+                                  transition: "transform 60ms linear, color 60ms linear",
+                                }}
+                              >
+                                {w.text}
+                              </span>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </>

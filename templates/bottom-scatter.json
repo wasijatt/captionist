@@ -8,6 +8,10 @@
     "horizontalSpread": 86,
     "verticalSpread": 28,
     "sizeVariation": 18,
+    "minFontSize": 18,
+    "maxFontSize": 55,
+    "groupSize": 4,
+    "colorVariation": 35,
     "motionDistance": 32,
     "motionDurationMs": 420
   },

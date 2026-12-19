@@ -135,6 +135,28 @@ describe("mocked language route integration", () => {
     expect(mockedFetch).not.toHaveBeenCalled();
   });
 
+  it("applies Hinglish j/z, ee, and proper-name corrections after model output", async () => {
+    process.env.GROQ_API_KEY = "test-key";
+    const text = "Jindagee mein mehnat karni hai in Kailifornia, phool khil gaye";
+    const content = JSON.stringify([{ id: "s1", start: 0, end: 3, text }]);
+    const mockedFetch = vi.fn(async () =>
+      new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: 200 })
+    );
+    vi.stubGlobal("fetch", mockedFetch);
+    const response = await postprocessPost(new Request("http://localhost/api/postprocess", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        segments: [{ id: "s1", start: 0, end: 3, text }],
+        outputScript: "roman",
+        inputLanguage: "hinglish",
+      }),
+    }));
+    const data = await response.json();
+    expect(response.status).toBe(200);
+    expect(data.segments[0].text).toBe("Zindagi mein mehnat karni hai in California, phol khil gaye");
+  });
+
   it("retries English Roman output and returns marked source transliteration, never English", async () => {
     process.env.GROQ_API_KEY = "test-key";
     const english = JSON.stringify([{ id: "s1", start: 0, end: 2, text: "I did not understand this" }]);

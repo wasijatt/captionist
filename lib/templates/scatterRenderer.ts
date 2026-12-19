@@ -67,9 +67,19 @@ export function computeScatteredCaptionLayout(
   if (!words.length || frameWidth <= 0 || frameHeight <= 0) return [];
 
   const scaleFactor = frameHeight / 1080;
-  const baseFontSize = Math.max(14, style.fontSize * scaleFactor);
   const variation =
     clamp(style.scatterSizeVariation ?? template.scatter?.sizeVariation ?? 18, 0, 25) / 100;
+  const minFontSize = clamp(style.scatterMinFontSize ?? template.scatter?.minFontSize ?? 18, 18, 55);
+  const maxFontSize = clamp(
+    style.scatterMaxFontSize ?? template.scatter?.maxFontSize ?? 55,
+    minFontSize,
+    55
+  );
+  const groupSize = (style.scatterGroupSize ?? template.scatter?.groupSize ?? 4) === 3 ? 3 : 4;
+  const sizeSteps = groupSize === 3 ? [0.94, 0.14, 0.44] : [0.94, 0.12, 0.48, 0.1];
+  const verticalSteps = groupSize === 3 ? [0.2, 0.74, 0.43] : [0.18, 0.72, 0.42, 0.84];
+  const colorVariation =
+    clamp(style.scatterColorVariation ?? template.scatter?.colorVariation ?? 35, 0, 100) / 100;
   const horizontalSpread = clamp(
     style.scatterHorizontalSpread ?? template.scatter?.horizontalSpread ?? 86,
     50,
@@ -84,7 +94,7 @@ export function computeScatteredCaptionLayout(
   const horizontalMax = 100 - horizontalMin;
   const verticalMax = 92;
   const verticalMin = verticalMax - verticalSpread;
-  const verticalInset = clamp((baseFontSize / frameHeight) * 55, 2, 8);
+  const verticalInset = clamp((maxFontSize * scaleFactor / frameHeight) * 55, 2, 8);
   const motionDistance =
     clamp(style.scatterMotionDistance ?? template.scatter?.motionDistance ?? 32, 0, 120) *
     scaleFactor;
@@ -96,8 +106,11 @@ export function computeScatteredCaptionLayout(
 
   return words.flatMap((word, index) => {
     const seed = stableHash(`${segmentSeed}:${word.text.toLowerCase()}:${index}`);
-    const sizeFactor = 1 + (seededUnit(seed, 3) * 2 - 1) * variation;
-    let fontSize = baseFontSize * sizeFactor;
+    const sizeJitter = (seededUnit(seed, 3) * 2 - 1) * variation * 0.15;
+    const isLoneFinalWord = index === words.length - 1 && index % groupSize === 0;
+    const stepIndex = index % groupSize;
+    const sizeRatio = clamp((isLoneFinalWord ? 0.12 : sizeSteps[stepIndex]) + sizeJitter, 0, 1);
+    let fontSize = (minFontSize + (maxFontSize - minFontSize) * sizeRatio) * scaleFactor;
     const zoneWidth = frameWidth * horizontalSpread / 100;
     const estimatedWidth = word.text.length * fontSize * 0.66;
     if (estimatedWidth > zoneWidth) fontSize *= zoneWidth / Math.max(1, estimatedWidth);
@@ -110,10 +123,21 @@ export function computeScatteredCaptionLayout(
     const maxX = horizontalMax - halfWidthPercent;
     const minY = Math.max(verticalMin + halfHeightPercent + verticalInset * 0.2, 60);
     const maxY = verticalMax - halfHeightPercent - verticalInset * 0.2;
+    const xCell = horizontalSpread / words.length;
+    const targetX = horizontalMin + xCell * (index + 0.5);
+    const xRadius = xCell * 0.42;
+    const rangedMinX = Math.max(minX, targetX - xRadius);
+    const rangedMaxX = Math.min(maxX, targetX + xRadius);
+    const placeMinX = rangedMinX <= rangedMaxX ? rangedMinX : minX;
+    const placeMaxX = rangedMinX <= rangedMaxX ? rangedMaxX : maxX;
+    const targetY = minY + (maxY - minY) * (isLoneFinalWord ? 0.72 : verticalSteps[stepIndex]);
+    const yRadius = (maxY - minY) * 0.1;
+    const placeMinY = Math.max(minY, targetY - yRadius);
+    const placeMaxY = Math.min(maxY, targetY + yRadius);
     const padX = frameWidth * 0.012;
     const padY = frameHeight * 0.008;
-    let x = minX + seededUnit(seed, 1) * Math.max(0, maxX - minX);
-    let y = minY + seededUnit(seed, 2) * Math.max(0, maxY - minY);
+    let x = placeMinX + seededUnit(seed, 1) * Math.max(0, placeMaxX - placeMinX);
+    let y = placeMinY + seededUnit(seed, 2) * Math.max(0, placeMaxY - placeMinY);
     let bestBounds: WordBounds = {
       left: (x / 100) * frameWidth - wordWidth / 2 - padX,
       right: (x / 100) * frameWidth + wordWidth / 2 + padX,
@@ -124,9 +148,9 @@ export function computeScatteredCaptionLayout(
 
     for (let attempt = 0; attempt < 32; attempt++) {
       const candidateX =
-        minX + seededUnit(seed, attempt * 2 + 1) * Math.max(0, maxX - minX);
+        placeMinX + seededUnit(seed, attempt * 2 + 1) * Math.max(0, placeMaxX - placeMinX);
       const candidateY =
-        minY + seededUnit(seed, attempt * 2 + 2) * Math.max(0, maxY - minY);
+        placeMinY + seededUnit(seed, attempt * 2 + 2) * Math.max(0, placeMaxY - placeMinY);
       const bounds = {
         left: (candidateX / 100) * frameWidth - wordWidth / 2 - padX,
         right: (candidateX / 100) * frameWidth + wordWidth / 2 + padX,
@@ -159,6 +183,8 @@ export function computeScatteredCaptionLayout(
       ? clamp((segment.end - currentTime) / 0.18, 0, 1)
       : 1;
     const active = currentTime >= word.start && currentTime <= word.end;
+    const highlight = active && style.activeWordHighlight;
+    const variedColor = seededUnit(seed, 6) < colorVariation;
     const text = style.uppercase ? word.text.toUpperCase() : word.text;
 
     return [{
@@ -166,7 +192,7 @@ export function computeScatteredCaptionLayout(
       x,
       y,
       fontSize,
-      color: active && style.activeWordHighlight ? style.activeWordColor : style.color,
+      color: highlight || variedColor ? style.activeWordColor : style.color,
       opacity: entrance * fadeOut,
       scale: 0.94 + entrance * 0.06,
       translateX: (x < 50 ? -1 : 1) * motionDistance * (1 - entrance),

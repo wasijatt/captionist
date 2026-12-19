@@ -42,14 +42,23 @@ function matchCase(source: string, target: string): string {
   return target.toLowerCase();
 }
 
+function collapseRepeatedVowels(word: string): string {
+  return word.replace(/([aeiou])\1+/giu, "$1");
+}
+
 function buildLookupMap(
   lexicon: LexiconMap,
-  userDictionary: UserDictionaryEntry[] = []
+  userDictionary: UserDictionaryEntry[] = [],
+  singleVowelStyle = false
 ): Map<string, string> {
   const lookup = new Map<string, string>();
   for (const [canonical, variants] of Object.entries(lexicon)) {
-    const cleanCanonical = canonical.trim();
+    const sourceCanonical = canonical.trim();
+    const cleanCanonical = singleVowelStyle ? collapseRepeatedVowels(sourceCanonical) : sourceCanonical;
     if (!cleanCanonical) continue;
+    if (sourceCanonical.toLowerCase() !== cleanCanonical.toLowerCase()) {
+      lookup.set(sourceCanonical.toLowerCase(), cleanCanonical);
+    }
     for (const variant of variants) {
       const key = variant.trim().toLowerCase();
       if (key && !lookup.has(key)) {
@@ -75,10 +84,11 @@ function buildLookupMap(
 export function applyCanonicalLexicon(
   text: string,
   lexicon: LexiconMap,
-  userDictionary: UserDictionaryEntry[] = []
+  userDictionary: UserDictionaryEntry[] = [],
+  singleVowelStyle = false
 ): string {
   if (!text) return text;
-  const lookup = buildLookupMap(lexicon, userDictionary);
+  const lookup = buildLookupMap(lexicon, userDictionary, singleVowelStyle);
   if (lookup.size === 0) return text;
 
   return text.replace(/(^|[^\p{L}\p{N}_])([\p{L}\p{N}]+)(?=$|[^\p{L}\p{N}_])/gu, (match, prefix: string, word: string) => {

@@ -56,6 +56,25 @@ describe("Part 1: Roman Urdu & Hinglish canonical spelling", () => {
     }
   });
 
+  it("corrects common z/j and f/ph errors with the Hinglish lexicon without changing valid j/ph words", () => {
+    const input =
+      "Jiyada tar, saphar! Phaida aur phikr; jindagi, jindagee, jaban, jameen, jabardast. Jawab, jagah, jana; phir, phool, phal, phailna. Kailifornia";
+    const output = applyCanonicalLexicon(input, BUILTIN_HINGLISH_LEXICON);
+    expect(output).toBe(
+      "Zyada tar, safar! Faida aur fikr; zindagi, zindagi, zaban, zameen, zabardast. Jawab, jagah, jana; phir, phool, phal, phailna. California"
+    );
+  });
+
+  it("uses single vowels for known Hinglish words but preserves standard English spelling", () => {
+    const output = applyCanonicalLexicon(
+      "aap ka naam phool neend hai California",
+      BUILTIN_HINGLISH_LEXICON,
+      [],
+      true
+    );
+    expect(output).toBe("ap ka nam phol nend hai California");
+  });
+
   it("preserves capitalization, punctuation, and leaves ambiguous/unknown words untouched", () => {
     const input = "Jiyada tar, Saphar! main aur mein video caption.";
     const output = applyCanonicalLexicon(input, BUILTIN_ROMAN_URDU_LEXICON);
@@ -97,5 +116,8 @@ describe("Part 1: Roman Urdu & Hinglish canonical spelling", () => {
     const hiPrompt = fs.readFileSync(path.join(process.cwd(), "prompts", "hinglish.md"), "utf8");
     expect((ruPrompt.match(/^\d+\.\s+Input:/gm) ?? []).length).toBeGreaterThanOrEqual(40);
     expect((hiPrompt.match(/^\d+\.\s+Input:/gm) ?? []).length).toBeGreaterThanOrEqual(40);
+    expect(hiPrompt).toContain("SPELLING AUDIT BEFORE RETURNING JSON");
+    expect(hiPrompt).toContain("NOT a global letter replacement");
+    expect(hiPrompt).toContain("do not double `a`, `e`, or `o`");
   });
 });

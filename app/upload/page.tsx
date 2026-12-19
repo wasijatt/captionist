@@ -227,6 +227,10 @@ export default function UploadPage() {
               horizontalSpread: captionStyle.scatterHorizontalSpread ?? 86,
               verticalSpread: captionStyle.scatterVerticalSpread ?? 28,
               sizeVariation: captionStyle.scatterSizeVariation ?? 18,
+              minFontSize: captionStyle.scatterMinFontSize ?? 18,
+              maxFontSize: captionStyle.scatterMaxFontSize ?? 55,
+              groupSize: captionStyle.scatterGroupSize ?? 4,
+              colorVariation: captionStyle.scatterColorVariation ?? 35,
               motionDistance: captionStyle.scatterMotionDistance ?? 32,
               motionDurationMs: captionStyle.scatterMotionDurationMs ?? 420,
             },
@@ -388,7 +392,7 @@ export default function UploadPage() {
     saveUserDictionary(nextDict);
     const lexicon = getLexiconForScript(outputScript);
     const updatedCaptions = captions.map((c) => {
-      const fixed = applyCanonicalLexicon(c.text, lexicon, nextDict);
+      const fixed = applyCanonicalLexicon(c.text, lexicon, nextDict, outputScript === "roman");
       return fixed === c.text
         ? c
         : { ...c, text: fixed, words: alignWordsToText(fixed, c.start, c.end, c.words) };
@@ -1304,7 +1308,6 @@ export default function UploadPage() {
           favoriteIds={favoriteIds}
           featuredIds={featuredIds}
           style={captionStyle}
-          sampleText={captions[0]?.text ?? "meri web kafi had tak ban chuki hai"}
           onSelectTemplate={handleSelectTemplate}
           onResetToTemplate={() => setCaptionStyle(templateToCaptionStyle(activeTemplate))}
           onSaveCustomTemplate={handleSaveCustomTemplate}

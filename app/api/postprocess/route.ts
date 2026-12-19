@@ -166,7 +166,12 @@ export async function POST(request: Request) {
 
     const lexicon = getLexiconForScript(body.outputScript);
     const normalizedSegments = finalSegments.map((segment) => {
-      const fixedText = applyCanonicalLexicon(segment.text, lexicon, body.userDictionary ?? []);
+      const fixedText = applyCanonicalLexicon(
+        segment.text,
+        lexicon,
+        body.userDictionary ?? [],
+        body.outputScript === "roman"
+      );
       if (fixedText === segment.text) return segment;
       return {
         ...segment,

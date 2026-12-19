@@ -29,7 +29,6 @@ interface CaptionDesignPanelProps {
   favoriteIds: string[];
   featuredIds: string[];
   style: CaptionStyle;
-  sampleText: string;
   onSelectTemplate: (template: CaptionTemplate) => void;
   onResetToTemplate: () => void;
   onSaveCustomTemplate: (name: string) => void;
@@ -100,7 +99,6 @@ export default function CaptionDesignPanel({
   favoriteIds,
   featuredIds,
   style,
-  sampleText,
   onSelectTemplate,
   onResetToTemplate,
   onSaveCustomTemplate,
@@ -157,10 +155,7 @@ export default function CaptionDesignPanel({
     }
   };
 
-  const previewSnippet = useMemo(() => {
-    const words = sampleText.trim().split(/\s+/).filter(Boolean).slice(0, 4);
-    return words.length ? words.join(" ") : "meri web kafi had";
-  }, [sampleText]);
+  const previewSnippet = "Create content that connects";
 
   return (
     <aside className="panel flex h-full flex-col overflow-hidden">
@@ -243,7 +238,7 @@ export default function CaptionDesignPanel({
               ))}
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2">
               {filteredTemplates.map((tpl) => {
                 const isSelected = tpl.id === activeTemplate.id;
                 const isFav = favoriteIds.includes(tpl.id);
@@ -270,7 +265,7 @@ export default function CaptionDesignPanel({
                         : "border-slate-200 hover:border-emerald-400 "
                     } ${blockedByScript ? "cursor-not-allowed opacity-55" : ""}`}
                   >
-                    {/* Live thumbnail with user's own text */}
+                    {/* Consistent sample text makes template styles easier to compare. */}
                     <div className="mb-1.5 grid h-14 place-items-center overflow-hidden rounded-lg bg-slate-950 px-1.5 text-center">
                       {tpl.raw ? (
                         <LottieTemplatePreview
@@ -317,10 +312,7 @@ export default function CaptionDesignPanel({
                         }}
                         className="line-clamp-1 text-[11px]"
                       >
-                        {thumbText}{" "}
-                        <span style={{ color: tpl.colors.highlight }}>
-                          {tpl.rtl ? "بہتر" : tpl.uppercase ? "NOW" : "hai"}
-                        </span>
+                        {thumbText}
                       </span>
                       )}
                     </div>
@@ -606,7 +598,47 @@ export default function CaptionDesignPanel({
                       step: 1,
                       value: style.scatterSizeVariation ?? 18,
                       unit: "%",
-                      help: "Make each word's size more distinct or more uniform.",
+                      help: "Add a small amount of variation around the stepped word sizes.",
+                    },
+                    {
+                      label: "Minimum font size",
+                      key: "scatterMinFontSize",
+                      min: 18,
+                      max: 55,
+                      step: 1,
+                      value: style.scatterMinFontSize ?? 18,
+                      unit: "px",
+                      help: "Smallest word size in the scatter sequence.",
+                    },
+                    {
+                      label: "Maximum font size",
+                      key: "scatterMaxFontSize",
+                      min: 18,
+                      max: 55,
+                      step: 1,
+                      value: style.scatterMaxFontSize ?? 55,
+                      unit: "px",
+                      help: "Largest word size; only one word per step approaches this size.",
+                    },
+                    {
+                      label: "Words per step",
+                      key: "scatterGroupSize",
+                      min: 3,
+                      max: 4,
+                      step: 1,
+                      value: style.scatterGroupSize ?? 4,
+                      unit: " words",
+                      help: "Repeat a large-medium-small staircase every three or four words.",
+                    },
+                    {
+                      label: "Color variation",
+                      key: "scatterColorVariation",
+                      min: 0,
+                      max: 100,
+                      step: 5,
+                      value: style.scatterColorVariation ?? 35,
+                      unit: "%",
+                      help: "How often words use the accent color instead of the main text color.",
                     },
                     {
                       label: "Entrance distance",
@@ -640,12 +672,47 @@ export default function CaptionDesignPanel({
                         max={control.max}
                         step={control.step}
                         value={control.value}
-                        onChange={(e) => patch({ [control.key]: Number(e.target.value) })}
+                        onChange={(e) => {
+                          const value = Number(e.target.value);
+                          if (control.key === "scatterMinFontSize") {
+                            patch({ scatterMinFontSize: Math.min(value, style.scatterMaxFontSize ?? 55) });
+                          } else if (control.key === "scatterMaxFontSize") {
+                            patch({ scatterMaxFontSize: Math.max(value, style.scatterMinFontSize ?? 18) });
+                          } else if (control.key === "scatterGroupSize") {
+                            patch({ scatterGroupSize: value === 3 ? 3 : 4 });
+                          } else if (control.key === "scatterColorVariation") {
+                            patch({ scatterColorVariation: value });
+                          } else {
+                            patch({ [control.key]: value });
+                          }
+                        }}
                         aria-label={control.label}
                         className="mt-1 w-full accent-violet-600"
                       />
                     </label>
                   ))}
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="text-[10px] font-semibold text-slate-600">
+                      Main color
+                      <input
+                        type="color"
+                        value={style.color}
+                        onChange={(e) => patch({ color: e.target.value })}
+                        aria-label="Scatter main color"
+                        className="mt-1 h-8 w-full cursor-pointer rounded border border-violet-200 bg-transparent"
+                      />
+                    </label>
+                    <label className="text-[10px] font-semibold text-slate-600">
+                      Accent color
+                      <input
+                        type="color"
+                        value={style.activeWordColor}
+                        onChange={(e) => patch({ activeWordColor: e.target.value })}
+                        aria-label="Scatter accent color"
+                        className="mt-1 h-8 w-full cursor-pointer rounded border border-violet-200 bg-transparent"
+                      />
+                    </label>
+                  </div>
                 </div>
               </details>
             )}
@@ -666,18 +733,20 @@ export default function CaptionDesignPanel({
                 </select>
               </label>
 
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-500">Size ({style.fontSize}px)</span>
-                <input
-                  type="range"
-                  min={24}
-                  max={84}
-                  step={2}
-                  value={style.fontSize}
-                  onChange={(e) => patch({ fontSize: Number(e.target.value) })}
-                  className="w-32 accent-emerald-500"
-                />
-              </div>
+              {activeTemplate.wordLayout !== "bottom-scatter" && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500">Size ({style.fontSize}px)</span>
+                  <input
+                    type="range"
+                    min={24}
+                    max={84}
+                    step={2}
+                    value={style.fontSize}
+                    onChange={(e) => patch({ fontSize: Number(e.target.value) })}
+                    className="w-32 accent-emerald-500"
+                  />
+                </div>
+              )}
 
               <div className="flex items-center justify-between gap-2">
                 <span className="text-slate-500">Words / line ({style.maxWordsPerLine})</span>
