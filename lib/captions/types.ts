@@ -24,6 +24,8 @@ export interface CaptionSegment {
   text: string;
   words?: WordTiming[];
   lines?: CaptionLine[];
+  alternatives?: Array<{ text: string; source: string; score: number }>;
+
   confidence?: number;
   avgLogprob?: number;
   noSpeechProb?: number;

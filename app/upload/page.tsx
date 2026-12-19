@@ -68,6 +68,7 @@ import Toggle from "@/components/Toggle";
 import CaptionTimeline from "@/components/CaptionTimeline";
 import MyDictionaryModal, { loadUserDictionary, saveUserDictionary } from "@/components/MyDictionaryModal";
 import { applyCanonicalLexicon, getLexiconForScript, type UserDictionaryEntry } from "@/lib/captions/lexicon";
+import { exportJsonlCorrections, loadCorrections, saveCorrection, type SavedCorrection } from "@/lib/learning";
 import type { FFmpeg } from "@ffmpeg/ffmpeg";
 import { getDefaultOutputScript, OUTPUT_FORMAT_CONFIG, OUTPUT_FORMAT_IDS, SOURCE_LANGUAGE_CONFIG, SOURCE_LANGUAGE_IDS } from "@/lib/languages";
 
@@ -97,6 +98,8 @@ export default function UploadPage() {
   const [autoCompare, setAutoCompare] = useState(false);
   const [suggestEmojis, setSuggestEmojis] = useState(false);
   const [exportResolution, setExportResolution] = useState<ExportResolution>("original");
+  const [saveLearningConsent, setSaveLearningConsent] = useState(false);
+  const [savedCorrections, setSavedCorrections] = useState<SavedCorrection[]>([]);
 
   const [captions, setCaptions] = useState<CaptionSegment[]>([]);
   const [progress, setProgress] = useState(0);
@@ -108,6 +111,7 @@ export default function UploadPage() {
   const [showSearch, setShowSearch] = useState(false);
   const [history, setHistory] = useState<CaptionSegment[][]>([]);
   const [undoIndex, setUndoIndex] = useState(-1);
+  const [uncertainReviewIndex, setUncertainReviewIndex] = useState(0);
   const [seekRequest, setSeekRequest] = useState<{ time: number; seq: number } | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -133,6 +137,7 @@ export default function UploadPage() {
     setFavoriteIds(loadFavoriteTemplateIds());
     setFeaturedIds(loadFeaturedOverrideIds());
     setUserDictionary(loadUserDictionary());
+    setSavedCorrections(loadCorrections());
   }, []);
 
   const activeTemplate = useMemo(
@@ -364,6 +369,14 @@ export default function UploadPage() {
         }
         if (diffs.length === 1) {
           setDictSuggestion(diffs[0]);
+          if (saveLearningConsent) {
+            setSavedCorrections(saveCorrection({
+              wrong: diffs[0].wrong,
+              right: diffs[0].right,
+              fullSentence: patch.text,
+              timestamp: Date.now(),
+            }));
+          }
         }
       }
     }
@@ -911,6 +924,36 @@ export default function UploadPage() {
     pushHistory(next);
   };
 
+  const exportTrainingData = () => {
+    const jsonl = exportJsonlCorrections(savedCorrections);
+    triggerBlobDownload(new Blob([jsonl], { type: "application/x-ndjson" }), "captionist-corrections.jsonl");
+  };
+
+  const saveGoldenSample = () => {
+    if (!captions.length) return;
+    const id = `golden-${Date.now()}`;
+    const payload = {
+      id,
+      language: inputLanguage,
+      audio: file?.name ?? null,
+      text: captions.map((segment) => segment.text).join(" "),
+      segments: captions.map(({ id: segmentId, start, end, text }) => ({ id: segmentId, start, end, text })),
+      notes: "Human-corrected Captionist golden sample",
+    };
+    triggerBlobDownload(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `${id}.json`);
+  };
+
+  const reviewNextUncertain = () => {
+    const uncertain = captions
+      .map((caption, index) => ({ caption, index }))
+      .filter(({ caption }) => caption.needsReview || (caption.confidence ?? 1) < 0.55);
+    if (!uncertain.length) return;
+    const next = uncertain[uncertainReviewIndex % uncertain.length];
+    setUncertainReviewIndex((current) => current + 1);
+    setSelectedId(next.caption.id);
+    seekToTime(next.caption.start);
+  };
+
   return (
     <main className="flex h-dvh min-h-0 flex-col overflow-hidden bg-slate-50 ">
       <header className="h-[64px] shrink-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur  ">
@@ -986,6 +1029,12 @@ export default function UploadPage() {
             >
               <Download size={14} /> Export MP4
             </button>
+            <button type="button" onClick={saveGoldenSample} disabled={!captions.length} className="export-button disabled:opacity-40">
+              Save golden
+            </button>
+            <button type="button" onClick={exportTrainingData} disabled={!savedCorrections.length} className="export-button disabled:opacity-40">
+              Export training
+            </button>
           </div>
         </div>
       </header>
@@ -1053,6 +1102,11 @@ export default function UploadPage() {
                 checked={suggestEmojis}
                 onChange={setSuggestEmojis}
                 label="LLM emoji accents"
+              />
+              <Toggle
+                checked={saveLearningConsent}
+                onChange={setSaveLearningConsent}
+                label="Save corrections for learning"
               />
             </div>
           </div>
@@ -1266,6 +1320,22 @@ export default function UploadPage() {
                           </button>
                         </div>
                       </div>
+
+                      {caption.alternatives?.length ? (
+                        <div className="mt-1 flex flex-wrap gap-1" onClick={(e) => e.stopPropagation()}>
+                          {caption.alternatives.slice(0, 4).map((alternative) => (
+                            <button
+                              key={`${alternative.source}-${alternative.text}`}
+                              type="button"
+                              onClick={() => updateCaption(caption.id, { text: alternative.text, needsReview: false })}
+                              className="rounded-full border border-amber-300 px-2 py-0.5 text-[10px] hover:bg-amber-50"
+                              title={`${alternative.source} • ${Math.round(alternative.score * 100)}%`}
+                            >
+                              {alternative.text}
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
                     </div>
                   );
                 })
