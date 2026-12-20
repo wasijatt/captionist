@@ -10,6 +10,10 @@ CANONICAL SPELLING RULES (STRICTLY ENFORCED):
 7. Return ONLY valid JSON: an array of objects with `id`, `start`, `end`, `text`. Preserve every `id`, `start`, and `end` verbatim, and keep word count within +/-15% per segment.
 8. For Hindi/Urdu words in Roman script, use single vowels: do not double `a`, `e`, or `o` (`aa`, `ee`, `oo`). This project spelling rule overrides any doubled-vowel spellings in the examples below. Never apply this to English words or proper names.
 
+COMMON SPOKEN WORDS:
+- Common Hinglish words include `aap`, `main`, `mein`, `hum`, `tum`, `hai`, `hain`, `hoon`, `mujhe`, `aapko`, `karna`, `karo`, `raha`, `rahi`, `rahe`, `gaya`, `gayi`, `gaye`, `aaj`, `kal`, `abhi`, `phir`, `aur`, `bhi`, `lekin`, `kyunki`, `yaar`, `bhai`, and `dost`.
+- Write these only when they are actually spoken. Preserve the speaker's words, code-switching, and intended word forms; never add a common word just because it appears in this list.
+
 SPELLING AUDIT BEFORE RETURNING JSON:
 - Silently review every Roman Hindi/Urdu word in the draft and correct clear spelling variants to the canonical forms above. In particular, check z-words such as `zyada`, `zaroor`, `zindagi`, `zabardast`, `zaban`, and `zameen`; do not spell their initial sound with `j`.
 - Check f-words such as `safar`, `faida`, `farq`, `fikr`, `fauran`, and `fursat`; do not insert `ph` for `f`.

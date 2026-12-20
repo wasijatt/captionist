@@ -6,7 +6,12 @@ import type { CaptionSegment } from "@/lib/captions/types";
 import { getOutputFormatConfig, getSourceLanguageConfig, type SourceLanguage } from "@/lib/languages";
 import { loadOutputPrompt } from "@/lib/captions/prompt-loader";
 import { transliterateToLatin, validateRomanOutput } from "@/lib/captions/transliteration";
-import { applyCanonicalLexicon, getLexiconForScript } from "@/lib/captions/lexicon";
+import {
+  applyCanonicalLexicon,
+  buildLexiconPromptContext,
+  getLexiconForScript,
+} from "@/lib/captions/lexicon";
+import { alignWordsToText } from "@/lib/captions/merge";
 
 const wordSchema = z.object({
   text: z.string(),
@@ -70,7 +75,8 @@ export async function POST(request: Request) {
 
     const provider = new GroqLlmProvider();
     const model = process.env.GROQ_LLM_MODEL ?? "llama-3.3-70b-versatile";
-    const systemPrompt = `${scriptInstruction}\n\nSource language: ${body.inputLanguage}. Output: ${outputConfig.label}.\n${glossary}\n${emojiNote}${pairsHint}\nReturn ONLY a JSON array of objects with keys id, start, end, text. Keep EVERY id and timestamp identical, and keep every segment's word count within +/-15% of its input.`;
+    const lexiconContext = buildLexiconPromptContext(body.outputScript, body.userDictionary ?? []);
+    const systemPrompt = `${scriptInstruction}\n\n${lexiconContext ? `${lexiconContext}\n\n` : ""}Source language: ${body.inputLanguage}. Output: ${outputConfig.label}.\n${glossary}\n${emojiNote}${pairsHint}\nReturn ONLY a JSON array of objects with keys id, start, end, text. Keep EVERY id and timestamp identical, and keep every segment's word count within +/-15% of its input.`;
 
     const finalSegments: CaptionSegment[] = [];
     const revertedIds: string[] = [];
@@ -170,12 +176,14 @@ export async function POST(request: Request) {
         segment.text,
         lexicon,
         body.userDictionary ?? [],
-        body.outputScript === "roman"
+        body.outputScript === "roman",
+        body.outputScript === "roman-urdu"
       );
       if (fixedText === segment.text) return segment;
       return {
         ...segment,
         text: fixedText,
+        words: alignWordsToText(fixedText, segment.start, segment.end, segment.words),
       };
     });
 

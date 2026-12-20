@@ -65,6 +65,14 @@ describe("Part 1: Roman Urdu & Hinglish canonical spelling", () => {
     );
   });
 
+  it("normalizes common Hinglish conversational words and informal spellings", () => {
+    const output = applyCanonicalLexicon(
+      "Apko mai hen krna rhi gye wla btao",
+      BUILTIN_HINGLISH_LEXICON
+    );
+    expect(output).toBe("Aapko main hain karna rahi gaye wala batao");
+  });
+
   it("uses single vowels for known Hinglish words but preserves standard English spelling", () => {
     const output = applyCanonicalLexicon(
       "aap ka naam phool neend hai California",

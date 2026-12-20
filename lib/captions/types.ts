@@ -24,6 +24,7 @@ export interface CaptionSegment {
   text: string;
   words?: WordTiming[];
   lines?: CaptionLine[];
+  locked?: boolean;
   alternatives?: Array<{ text: string; source: string; score: number }>;
 
   confidence?: number;
@@ -34,6 +35,28 @@ export interface CaptionSegment {
   sourceLanguage?: string;
   outputScript?: string;
 }
+
+export interface CaptionLineSettings {
+  wordsPerLine: number;
+  maxCharsPerLine: number;
+  maxDurationSeconds: number;
+  minDurationSeconds: number;
+  breakAtPauses: boolean;
+  pauseThresholdMs: number;
+  breakAtPunctuation: boolean;
+  balanceLines: boolean;
+}
+
+export const DEFAULT_CAPTION_LINE_SETTINGS: CaptionLineSettings = {
+  wordsPerLine: 5,
+  maxCharsPerLine: 42,
+  maxDurationSeconds: 4.0,
+  minDurationSeconds: 0.8,
+  breakAtPauses: true,
+  pauseThresholdMs: 350,
+  breakAtPunctuation: true,
+  balanceLines: true,
+};
 
 export interface CaptionStyle {
   fontFamily: string;

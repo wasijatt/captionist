@@ -128,6 +128,14 @@ describe("Part 3: Template JSON validation & ASS/Preview rendering", () => {
 
   it("registers the reference video as a dynamic Lottie template with its red headline accent", () => {
     const template = BUILTIN_TEMPLATES.find((item) => item.id === "red-lockup");
+    expect(template).toBeDefined();
+    expect(templateToCaptionStyle(template!).wordsPerCaption).toBe(5);
+    expect(
+      templateToCaptionStyle({
+        ...template!,
+        lockup: { ...template!.lockup, wordsPerCaption: 4 },
+      }).wordsPerCaption
+    ).toBe(4);
     const referenceJson = JSON.parse(
       fs.readFileSync(path.join(process.cwd(), "templates", "extraordinary", "source", "Caption_templete.json"), "utf8")
     );

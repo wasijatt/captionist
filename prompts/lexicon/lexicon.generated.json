@@ -1,0 +1,4376 @@
+{
+  "urdu": [
+    {
+      "canonical": "hai",
+      "urduScript": "ہے",
+      "meaning": "is",
+      "variants": [
+        "hy",
+        "hay"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "ziyada",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jiyada",
+        "zyada",
+        "ziada",
+        "zyaada",
+        "jyada",
+        "zyadah",
+        "ziyadah"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "theek",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "thik",
+        "thick",
+        "theak",
+        "thek"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "acha",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "achha",
+        "accha",
+        "achcha",
+        "achaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kyun",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kyu",
+        "kiun",
+        "kion",
+        "kyon",
+        "kiu"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kyunke",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kyunki",
+        "kiunke",
+        "kyuke",
+        "kyunkay",
+        "kionke"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "lekin",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "lakin",
+        "laiken",
+        "lekn"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "magar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "mager",
+        "magr"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "nahi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "nahin",
+        "nahee",
+        "nai",
+        "nhi"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kuch",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kuchh",
+        "kch"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kaise",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kese",
+        "kaisay",
+        "kesay"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "phir",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "fir",
+        "pher"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "abhi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "abi",
+        "abhee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zaroor",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jaroor",
+        "zarur",
+        "jarur",
+        "zaror"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zaroorat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jaroorat",
+        "zarurat",
+        "jarurat",
+        "zarorat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zindagi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jindagi",
+        "zindgi",
+        "jindgi",
+        "zindagee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zabardast",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jabardast",
+        "zabrdast",
+        "jabrdast"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zaban",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jaban",
+        "zuban",
+        "juban",
+        "zabaan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zameen",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jameen",
+        "zamin",
+        "jamin"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "safar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "saphar",
+        "safr"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "faida",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phaida",
+        "faeda",
+        "fayda",
+        "phayda"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "farq",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pharq",
+        "fark",
+        "phark"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fikr",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phikr",
+        "fikar",
+        "phikar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fauran",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phauran",
+        "fouran",
+        "phouran"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fursat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phursat",
+        "furst"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "bilkul",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "bilkull",
+        "bilkol"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sirf",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sirph",
+        "srif",
+        "siraf"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shayad",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "shaid",
+        "shayd",
+        "shayid",
+        "shayed",
+        "sayed"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "tareeqa",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tariqa",
+        "tarika",
+        "tareqa",
+        "tareeka"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "koshish",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "koshis",
+        "kosish",
+        "koshesh"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mushkil",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "mushkal",
+        "mushkel",
+        "mushqil"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mehnat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "mehnet",
+        "mehnt",
+        "mihnat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "waqt",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "vaqt",
+        "wakt",
+        "waqat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khabar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khabr",
+        "khbar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sawal",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sawaal",
+        "swal"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jawab",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jawaab",
+        "jwab"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zamana",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "zamaana"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zimmedar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jimmedar",
+        "zimedar",
+        "jimedar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zimmedari",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jimmedari",
+        "zimedari"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zyadati",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jyadati",
+        "ziyadati",
+        "jiyadati"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zulm",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "julm",
+        "zulum"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zaalim",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jaalim",
+        "zalim"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zaya",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jaya",
+        "zaaya"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zaahir",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jaahir"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zehn",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jehn",
+        "zehan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zehni",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jehni",
+        "zehnee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zikr",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jikr",
+        "zikar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zinda",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jinda",
+        "zindah"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zanjeer",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "janjeer",
+        "zanjir"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zevar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jevar",
+        "zewar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zaroori",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jaroori",
+        "zaruri",
+        "jaruri"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zariya",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jariya",
+        "zarea",
+        "zareeya"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zameer",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jameer"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "faisla",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phaisla",
+        "faisala",
+        "fasla"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fauj",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phauj",
+        "foj"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fauji",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phauji",
+        "foji"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fiza",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phiza"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "farz",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pharz",
+        "faraz"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "farzi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pharzi",
+        "farzee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "farishta",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pharishta"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "farmaish",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pharmaish",
+        "farmayish"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fasad",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phasad",
+        "fasaad"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fasal",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phasal",
+        "fasl"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fatah",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phatah",
+        "fateh"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fankar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phankar",
+        "fankaar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fan",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "faqeer",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phaqeer",
+        "fakir",
+        "faqir"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "faraar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pharaar",
+        "farar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "faramosh",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pharamosh"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "farigh",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pharigh",
+        "farig"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "farman",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pharman",
+        "farmaan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fash",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phash"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fazool",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phazool",
+        "fuzool",
+        "fazul"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fehrist",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phehrist",
+        "fihrist"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fitrat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phitrat",
+        "fitrt"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fitna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phitna",
+        "fitnah"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fizaon",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phizaon"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "fursatein",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "phursatein"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khwahish",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khahish",
+        "khwaish",
+        "khaish"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khush",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khus",
+        "khushh"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khushi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khusi",
+        "khushee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khatam",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khatm"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khayal",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khyal",
+        "khayaal"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khauf",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khaof",
+        "khof"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khair",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kher"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khairiyat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kheriyat",
+        "khairyat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khas",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khaas"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khatra",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khatrah",
+        "khtra"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khidki",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khirki",
+        "khidkee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khidmat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khidmt"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khilaaf",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khilaf"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khud",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khood"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khuda",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khudaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khamosh",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [],
+      "autoReplace": true
+    },
+    {
+      "canonical": "ghalat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "galat",
+        "ghalt"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "ghalti",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "galti",
+        "ghalati"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "ghareeb",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "gareeb",
+        "gharib"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "ghussa",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "gussa",
+        "ghusa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "ghair",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "gair"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "ghaib",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "gaib",
+        "ghayab"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "ghaur",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "gaur",
+        "ghor"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "qareeb",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kareeb",
+        "qarib"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "qismat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kismat",
+        "qismt"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "qanoon",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kanoon",
+        "qanun"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "qadam",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kadam",
+        "qadm"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "qatal",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "katal",
+        "qatl"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "qaid",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kaid",
+        "qed"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "qeemti",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "keemti",
+        "qimti"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "qeemat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "keemat",
+        "qimat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "qissa",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kissa",
+        "qisa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "qurbani",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kurbani"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "qudrat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kudrat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "qubool",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kubool",
+        "qabul"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shukriya",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sukriya",
+        "shukria",
+        "shukrya"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shuru",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "suru",
+        "shuruu",
+        "shuroo"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shehar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sahar",
+        "shahar",
+        "shehr"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shauq",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sauk",
+        "shok",
+        "shoq"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shaam",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "saam",
+        "sham"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shadi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sadi",
+        "shaadi"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shamil",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "samil",
+        "shaamil"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shanakht",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sanakht"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shart",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sart"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sharm",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sarm",
+        "sharam"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sher",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "ser"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shor",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sor"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shikaar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sikaar",
+        "shikar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shikayat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sikayat",
+        "shikaayat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shisha",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sisa",
+        "sheesha"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "chahiye",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "chahye",
+        "chaheye",
+        "chahie"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "chalo",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "chlo"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "chalta",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "chlta"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "chalti",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "chlti"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "chalte",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "chlte"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "choti",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "chhoti",
+        "chotee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "chota",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "chhota",
+        "chotaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "chhod",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "chhor",
+        "chod"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "chup",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "chupp"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "chehra",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "chehrah",
+        "chehraa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "cheez",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "chiz",
+        "cheej"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "cheezen",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "chizen",
+        "cheezein"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dost",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dosth"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dosti",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dostee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "duniya",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dunya",
+        "duniyaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dukaan",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dukan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dukh",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dil",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dill"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "din",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dinn"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dimaagh",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dimag",
+        "dimaag",
+        "dimagh"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dekhna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dekhnaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dekho",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dekhoo"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dekha",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dekhaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dekh",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "daikh"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "deyr",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "der",
+        "daer"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "desh",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [],
+      "autoReplace": true
+    },
+    {
+      "canonical": "doosra",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dusra",
+        "doosraa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "doosri",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dusri",
+        "doosree"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "doosre",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dusre",
+        "doosray"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dono",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "donon"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dauran",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "doran"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "daur",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dor"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "daulat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dolat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dawa",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dawaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dawai",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dawayi",
+        "davaai"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "darwaza",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "darwaaza",
+        "darwaja"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dard",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "drd"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "darya",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dariya"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dastak",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dastk"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "daawat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dawat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "deewar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "diwar",
+        "deewaar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "deewana",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "diwana",
+        "dewana"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dhoka",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dhokha",
+        "dhokaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dhund",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dhundh"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dhoop",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dhup"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "dhyan",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "dhyaan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jaan",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jaaan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jaana",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jana",
+        "jaanaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jaata",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jata"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jaate",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jate"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jagah",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jgah",
+        "jagha"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jaldi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jaldee",
+        "jldi"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jamana",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jmana"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "janab",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "janaab"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jangal",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jungle"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "janna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jannaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jannat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jannath"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jawani",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jawaani"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jeet",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jit"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jeetna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jitna"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jism",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jisam"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "joota",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "juta"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jhooth",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jhootha",
+        "jhoot",
+        "jhut"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "jawaan",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jawan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kaam",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kam"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kahan",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khaan",
+        "kahaan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kahani",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kahaani",
+        "khanee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kahin",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kahi",
+        "kaheen"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kal",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kall"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kamzor",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kamjor"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kamzori",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kamjori"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khabrein",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khabren"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khana",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khaana"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khareed",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kharid"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khareedna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kharidna"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khel",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khail"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khelna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khailna"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khet",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khait"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "khushiyaan",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "khushiyan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kitaab",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kitab"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kitna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "ktna"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kitni",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "ktni"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kitne",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "ktne"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "koi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "koee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kaun",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kon",
+        "koun"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kaunsa",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "konsa",
+        "kounsa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kaunsi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "konsi",
+        "kounsi"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "kya",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kia",
+        "kyaa"
+      ],
+      "autoReplace": false
+    },
+    {
+      "canonical": "kyunkar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "kiunkar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "laazmi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "lazmi",
+        "laajmi"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "laakh",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "lakh"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "ladka",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "larka",
+        "ladkaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "ladki",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "larki",
+        "ladkee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "lafz",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "lafaz",
+        "laphz"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "lagta",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "lgta"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "lagti",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "lgti"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "lagte",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "lgte"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "lambi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "lambee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "lamba",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "lambaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "lehaza",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "lihaza"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "lena",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "laina"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "log",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "loog"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "logon",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "logoon"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "maaf",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "maaph",
+        "maf"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "maafi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "maaphi",
+        "mafi"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "maamla",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "mamla",
+        "maamlaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "maanna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "manna"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "maaloom",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "maloom",
+        "malum"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "maqsad",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "maksad"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "masla",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "maslaa",
+        "masala"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "masail",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "masayil"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "matlab",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "mtlb",
+        "matlb"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "maujood",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "mojood",
+        "maujud"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mauqa",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "moka",
+        "mauka"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mazaa",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "maza",
+        "maja"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mazboot",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "majboot",
+        "mazbut"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mazdoor",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "majdoor",
+        "mazdur"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mazhab",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "majhab"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mazaq",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "majaq",
+        "mazak"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mehmaan",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "mehman"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mehrbani",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "meharbani",
+        "meherbani"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mili",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "milee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "milna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "milnaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "milti",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "miltee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "minnat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "minnt"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "misaal",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "misal"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mohabbat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "muhabbat",
+        "mohabat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mubarak",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "mubaarak"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "muddat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mufeed",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "mupheed",
+        "mufid"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mujhe",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "mjhe",
+        "mujhay"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mulk",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "mulak"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mumkin",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "mumken"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "munasib",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "munaasib"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "muntazir",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "muntajir"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "muqabla",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "mukabla",
+        "muqaabla"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "muraad",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "murad"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "musibat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "museebat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "muskurahat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "muskuraahat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mustaqbil",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "mustakbil"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mutabiq",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "mutabik"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "naach",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "nach"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "naam",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "nam"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "naaz",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "naaj"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "naseeb",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "nasib"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "nazar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "najar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "nazariya",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "najariya"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "nazdeek",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "najdeek",
+        "nazdik"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "neend",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "nind"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "neeche",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "niche",
+        "neechay"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "nek",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "naik"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "nigaah",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "nigah"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "nikalna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "niklna"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "nishaan",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "nishan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "nuksaan",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "nuqsaan",
+        "nuksan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "paani",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pani"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "paas",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pas"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "pagal",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "paagal"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "pehla",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pahla",
+        "pehlaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "pehli",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pahli",
+        "pehlee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "pehle",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pahle",
+        "pehlay"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "pehchan",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pahchan",
+        "pehchaan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "paida",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "peda"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "paise",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pese",
+        "paisay"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "paisa",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pesa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "pakka",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "paka"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "parwah",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "parwa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "pasand",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "psand"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "pata",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pta"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "patthar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pathar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "peeche",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "piche",
+        "peechay"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "pighalna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pighlna"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "pyaar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pyar",
+        "piar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "pyaara",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "pyara"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "raah",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "rah"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "raat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "rat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "raaz",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "raaj"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "rakha",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "rkha"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "rakhna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "rkhna"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "rang",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "rung"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "rasta",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "raasta"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "rawaiya",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "ravaiya"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "rishta",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "rishtaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "roshni",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "roshnee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "roz",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "roj",
+        "rooz"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "rozana",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "rojana",
+        "rozaana"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "rukaawat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "rukawat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "rukh",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "rookh"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "rukna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "rookna"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "saaf",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "saaph",
+        "saf"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "saal",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sal"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sab",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sb"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sabar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sabr"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sach",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "such"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sacha",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sachha"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sada",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sadaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sahi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sahee",
+        "sahih"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "saja",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [],
+      "autoReplace": true
+    },
+    {
+      "canonical": "salam",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "salaam"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "samajh",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "smjh",
+        "samjh"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "samajhna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "smjhna"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "samundar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "samandar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sanjeeda",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sanjida"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sasta",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sastaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "saza",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sehat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sihat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shabash",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "shabaash"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shaheed",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "shahid"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shakal",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "shakl"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shaks",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "shakhs"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shandar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "shaandar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sharab",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sharaab"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shareef",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sharif",
+        "shreef"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shaukeen",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "shokin"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "shukar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "shukr"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sifarish",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sipharish"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sikhana",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sikhaana"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "silsila",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "silsilaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "seedha",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sidha",
+        "seedhaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "seekhna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sikhna"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "soch",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sooch"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sochna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "soochna"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "subah",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "subha",
+        "subh"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sukoon",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sukun"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "sunna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "sunnaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "soorat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "surat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "taaqat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "taqat",
+        "takat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "taareef",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tarif",
+        "taarif",
+        "taareeph"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "taareekh",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tarikh",
+        "tareekh"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "tabiyat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tabiat",
+        "tabiyyat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "takleef",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "taklif",
+        "takleeph"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "talaash",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "talash"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "taleem",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "talim"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "tamaam",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tamam"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "tanha",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tanhaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "taraash",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tarash"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "taraqqi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tarakki",
+        "taraqi"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "taraf",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "trf",
+        "tarph"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "tasveer",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tasvir",
+        "tasweer"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "tawajjoh",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tawajo",
+        "tawajjo"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "tayaar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "taiyar",
+        "tayar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "tez",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tej",
+        "taiz"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "tezi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "teji",
+        "taizi"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "thaka",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "thakaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "thanda",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "thandaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "thoda",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "thora",
+        "thodaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "thodi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "thori",
+        "thodee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "tohfa",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tohpha",
+        "tohfaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "tujhe",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tujhay"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "tumhara",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tmhara",
+        "tumhaara"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "tumhari",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tmhari"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "tumhe",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "tumhein"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "umeed",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "umid",
+        "ummeed"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "umr",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "umar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "unhein",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "unhen"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "unka",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "unkaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "unki",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "unkee"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "unke",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "unkay"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "upar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "oopar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "waada",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "wada",
+        "waadaa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "waapis",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "wapas",
+        "wapis"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "wajah",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "waja",
+        "wajha"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "wahan",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "whaan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "waqai",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "wakai",
+        "waqayi"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "warna",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "varna"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "wazeefa",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "wajeefa",
+        "wazifa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "wazeer",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "wajeer",
+        "wazir"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "wazan",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "wajan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "yaad",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "yad"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "yaar",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "yar"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "yahan",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "yhaan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "yaqeen",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "yakeen",
+        "yaqin"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "yaqeenan",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "yakeenan"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "yateem",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "yatim"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "ye",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "yeh"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "wo",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "woh"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zahir",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jahir"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zaika",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jaika",
+        "zaiqa"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zakham",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jakham",
+        "zakhm"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zakhmi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jakhmi"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zamanat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jamanat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zanana",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "janana"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zarra",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jarra"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zeenat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jeenat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "ziddi",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jiddi"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zillat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jillat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zina",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jina"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "ziyarat",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jiyarat"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zor",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jor"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zukaam",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "jukaam",
+        "zukam"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "zulfo",
+      "urduScript": "",
+      "meaning": "",
+      "variants": [
+        "julfo"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "inshaAllah",
+      "urduScript": "ان شاء اللہ",
+      "meaning": "God willing",
+      "variants": [
+        "insha allah",
+        "inshallah"
+      ],
+      "autoReplace": true
+    }
+  ],
+  "english": [
+    {
+      "canonical": "video",
+      "urduScript": "",
+      "meaning": "English noun",
+      "variants": [
+        "vidio",
+        "vedio",
+        "vdeo"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "caption",
+      "urduScript": "",
+      "meaning": "English noun",
+      "variants": [
+        "capshun",
+        "capton",
+        "caspton"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "mobile",
+      "urduScript": "",
+      "meaning": "English noun",
+      "variants": [
+        "mobail",
+        "moble"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "website",
+      "urduScript": "",
+      "meaning": "English noun",
+      "variants": [
+        "websait",
+        "web site"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "language",
+      "urduScript": "",
+      "meaning": "English noun",
+      "variants": [
+        "lenguage",
+        "langauge"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "AI",
+      "urduScript": "",
+      "meaning": "Acronym",
+      "variants": [
+        "ai"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "CSS",
+      "urduScript": "",
+      "meaning": "Acronym",
+      "variants": [
+        "css"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "PDF",
+      "urduScript": "",
+      "meaning": "Acronym",
+      "variants": [
+        "pdf"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "API",
+      "urduScript": "",
+      "meaning": "Acronym",
+      "variants": [
+        "api"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "reels",
+      "urduScript": "",
+      "meaning": "English noun",
+      "variants": [
+        "realz",
+        "reels"
+      ],
+      "autoReplace": true
+    }
+  ],
+  "names": [
+    {
+      "canonical": "YouTube",
+      "urduScript": "",
+      "meaning": "Brand",
+      "variants": [
+        "you tube",
+        "youtub",
+        "utube"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "Captionist",
+      "urduScript": "",
+      "meaning": "Brand",
+      "variants": [
+        "captionest"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "Groq",
+      "urduScript": "",
+      "meaning": "Brand",
+      "variants": [
+        "grok"
+      ],
+      "autoReplace": true
+    },
+    {
+      "canonical": "Instagram",
+      "urduScript": "",
+      "meaning": "Brand",
+      "variants": [
+        "instgram",
+        "insta gram"
+      ],
+      "autoReplace": true
+    }
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "title": "Z vs J",
+      "rule": "Urdu letters ز ذ ض ظ always map to z (ziyada, zaroor, zindagi, zameen, zabardast). Never use j for z."
+    },
+    {
+      "id": "R2",
+      "title": "F vs PH",
+      "rule": "Urdu ف always maps to f (safar, faida, farq, fikr, fauran, fursat). Use ph only for aspirated پھ (phir, phool, phal)."
+    },
+    {
+      "id": "R3",
+      "title": "English & Acronyms",
+      "rule": "Keep English words in standard English spelling and preserve uppercase acronyms (AI, CSS, PDF, API)."
+    },
+    {
+      "id": "R4",
+      "title": "Context-sensitive words",
+      "rule": "Never auto-replace context-sensitive words like main/mein or kya/kiya; let the LLM decide from context."
+    }
+  ],
+  "tests": [
+    {
+      "id": "g-1",
+      "input": "meri web kafi had tak ban chuki hy magar ab is mein ye language nahin aa rahi",
+      "expected": "meri web kaafi had tak ban chuki hai magar ab is mein ye language nahi aa rahi",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-2",
+      "input": "aaj kal log jiyada tar mobile par videos dekhte hain",
+      "expected": "aaj kal log ziyada tar mobile par videos dekhte hain",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-3",
+      "input": "ye saphar bahut lamba hy lakin humein wakt par pahunchna jaroori hai",
+      "expected": "ye safar bohat lamba hai lekin humein waqt par pahunchna zaroori hai",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-4",
+      "input": "is cheez ka koi phaida nahin aur dono mein kafi pharq hai",
+      "expected": "is cheez ka koi faida nahi aur dono mein kaafi farq hai",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-5",
+      "input": "phikr na karein phauran kaam shuru karte hain jab phursat mile",
+      "expected": "fikr na karein fauran kaam shuru karte hain jab fursat mile",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-6",
+      "input": "jindagi mein mehnet karna bahut jaroori hai warna mushkal ho jati hai",
+      "expected": "zindagi mein mehnat karna bohat zaroori hai warna mushkil ho jaati hai",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-7",
+      "input": "aap ki jaban bahut jabardast hai aur andaz bhi achha hai",
+      "expected": "aap ki zaban bohat zabardast hai aur andaz bhi acha hai",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-8",
+      "input": "kyunki internet slow tha is liye video upload nai hui",
+      "expected": "kyunke internet slow tha is liye video upload nahi hui",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-9",
+      "input": "thik hai bhai fir kal subah baat karte hain",
+      "expected": "theek hai bhai phir kal subah baat karte hain",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-10",
+      "input": "abi tak mujhe aap ka jawaab nahi mila",
+      "expected": "abhi tak mujhe aap ka jawab nahi mila",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-11",
+      "input": "ye bilkull sahi tarika hai kaam karne ka",
+      "expected": "ye bilkul sahi tareeqa hai kaam karne ka",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-12",
+      "input": "sirph ek kosish aur karni hai shaid kamyabi mil jaye",
+      "expected": "sirf ek koshish aur karni hai shayad kamyabi mil jaye",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-13",
+      "input": "mujhe is khabr ke bare mein kuchh nahi pata",
+      "expected": "mujhe is khabar ke bare mein kuch nahi pata",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-14",
+      "input": "aap ka sawaal bahut ahem hai mein abi batata hoon",
+      "expected": "aap ka sawal bohat ahem hai mein abhi batata hoon",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-15",
+      "input": "jameen par kafi paani jama ho gaya hai",
+      "expected": "zameen par kaafi paani jama ho gaya hai",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-16",
+      "input": "ye kaisay ho sakta hai ke tumhe jaroorat hi na pare",
+      "expected": "ye kaise ho sakta hai ke tumhe zaroorat hi na pare",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-17",
+      "input": "mager mujhe lagta hai ke ye zyaada behtar tareqa hai",
+      "expected": "magar mujhe lagta hai ke ye ziyada behtar tareeqa hai",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-18",
+      "input": "bohot dino baad phir se saphar shuru kiya hai",
+      "expected": "bohat dino baad phir se safar shuru kiya hai",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-19",
+      "input": "agar aap zyada mehnt karein ge to phaida bhi ziyada hoga",
+      "expected": "agar aap ziyada mehnat karein ge to faida bhi ziyada hoga",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-20",
+      "input": "unhen waqat ki koi phikr nahi thi kionke sab kuchh theak tha",
+      "expected": "unhein waqt ki koi fikr nahi thi kyunke sab kuch theek tha",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-21",
+      "input": "is baat mein aur us baat mein jameen aasman ka phark hai",
+      "expected": "is baat mein aur us baat mein zameen aasman ka farq hai",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-22",
+      "input": "fouran jawab do warna mushkel barh jaye gi",
+      "expected": "fauran jawab do warna mushkil barh jaye gi",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-23",
+      "input": "accha to tumne bilkol sahi faisla kiya hai",
+      "expected": "acha to tumne bilkul sahi faisla kiya hai",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-24",
+      "input": "shayed wo abhi phursat mein nahi hai lakin kal zarur aaye ga",
+      "expected": "shayad wo abhi fursat mein nahi hai lekin kal zaroor aaye ga",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-25",
+      "input": "hamari zindgi mein har sawaal ka jwab milna aasan nahi hota",
+      "expected": "hamari zindagi mein har sawal ka jawab milna aasan nahi hota",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-26",
+      "input": "kuchh log jiyada bolte hain mager kaam srif thora karte hain",
+      "expected": "kuch log ziyada bolte hain magar kaam sirf thoda karte hain",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-27",
+      "input": "jabardast koshesh thi lekn nateeja waisa nahin nikla",
+      "expected": "zabardast koshish thi lekin nateeja waisa nahi nikla",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-28",
+      "input": "mein ne kaha tha ke jaroorat parne par phauran call karna",
+      "expected": "mein ne kaha tha ke zaroorat parne par fauran call karna",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-29",
+      "input": "kiu tum itni phikr karte ho jab sab thik ho jaye ga",
+      "expected": "kyun tum itni fikr karte ho jab sab theek ho jaye ga",
+      "notes": "Golden Roman Urdu sentence"
+    },
+    {
+      "id": "g-30",
+      "input": "kesay samjhaon ke ye saphar sirph hamara nahi sab ka hai",
+      "expected": "kaise samjhaon ke ye safar sirf hamara nahi sab ka hai",
+      "notes": "Golden Roman Urdu sentence"
+    }
+  ]
+}

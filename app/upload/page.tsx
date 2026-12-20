@@ -10,19 +10,24 @@ import {
   FileAudio,
   Film,
   LoaderCircle,
+  Lock,
   Merge,
   RotateCcw,
   Scissors,
   Search,
   Sparkles,
   Trash2,
+  Unlock,
 } from "lucide-react";
 import {
+  CaptionLineSettings,
   CaptionSegment,
   CaptionStyle,
+  DEFAULT_CAPTION_LINE_SETTINGS,
   InputLanguage,
   OutputScript,
 } from "@/lib/captions/types";
+import { segmentCaptionLines } from "@/lib/captions/segmenter";
 import {
   alignWordsToText,
   DroppedSegmentLog,
@@ -64,10 +69,20 @@ import {
 } from "@/lib/templates/exportVideo";
 import CaptionVideoPlayer from "@/components/CaptionVideoPlayer";
 import CaptionDesignPanel from "@/components/CaptionDesignPanel";
+import CaptionLinesPanel, {
+  loadCaptionLineSettings,
+  saveCaptionLineSettings,
+} from "@/components/CaptionLinesPanel";
 import Toggle from "@/components/Toggle";
 import CaptionTimeline from "@/components/CaptionTimeline";
 import MyDictionaryModal, { loadUserDictionary, saveUserDictionary } from "@/components/MyDictionaryModal";
-import { applyCanonicalLexicon, getLexiconForScript, type UserDictionaryEntry } from "@/lib/captions/lexicon";
+import UnreviewedWordsPanel, { loadIgnoredWords, saveIgnoredWords } from "@/components/UnreviewedWordsPanel";
+import {
+  applyCanonicalLexicon,
+  collectUnreviewedWords,
+  getLexiconForScript,
+  type UserDictionaryEntry,
+} from "@/lib/captions/lexicon";
 import { exportJsonlCorrections, loadCorrections, saveCorrection, type SavedCorrection } from "@/lib/learning";
 import type { FFmpeg } from "@ffmpeg/ffmpeg";
 import { getDefaultOutputScript, OUTPUT_FORMAT_CONFIG, OUTPUT_FORMAT_IDS, SOURCE_LANGUAGE_CONFIG, SOURCE_LANGUAGE_IDS } from "@/lib/languages";
@@ -125,20 +140,66 @@ export default function UploadPage() {
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [featuredIds, setFeaturedIds] = useState<string[]>([]);
   const [userDictionary, setUserDictionary] = useState<UserDictionaryEntry[]>([]);
+  const [ignoredWords, setIgnoredWords] = useState<string[]>([]);
   const [dictOpen, setDictOpen] = useState(false);
   const [dictSuggestion, setDictSuggestion] = useState<{ wrong: string; right: string } | null>(null);
   const [activeTemplateId, setActiveTemplateId] = useState<string>(DEFAULT_TEMPLATE_ID);
   const [captionStyle, setCaptionStyle] = useState<CaptionStyle>(() =>
     templateToCaptionStyle(BUILTIN_TEMPLATES[0])
   );
+  const [lineSettings, setLineSettings] = useState<CaptionLineSettings>(() => ({
+    ...DEFAULT_CAPTION_LINE_SETTINGS,
+  }));
+
+  const projectKey = file ? `${file.name}:${file.size}:${file.lastModified}` : "default";
 
   useEffect(() => {
-    setCustomTemplates(loadCustomTemplates());
-    setFavoriteIds(loadFavoriteTemplateIds());
-    setFeaturedIds(loadFeaturedOverrideIds());
-    setUserDictionary(loadUserDictionary());
-    setSavedCorrections(loadCorrections());
+    setLineSettings(loadCaptionLineSettings(projectKey));
+  }, [projectKey]);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      setCustomTemplates(loadCustomTemplates());
+      setFavoriteIds(loadFavoriteTemplateIds());
+      setFeaturedIds(loadFeaturedOverrideIds());
+      setUserDictionary(loadUserDictionary());
+      setIgnoredWords(loadIgnoredWords());
+      setSavedCorrections(loadCorrections());
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
+
+  const unreviewedWordSet = useMemo(() => {
+    const items = collectUnreviewedWords(captions, userDictionary, ignoredWords);
+    return new Set(items.map((item) => item.word.toLowerCase()));
+  }, [captions, userDictionary, ignoredWords]);
+
+  const handleCorrectUnreviewedWord = (wrong: string, right: string) => {
+    const filtered = userDictionary.filter((e) => e.wrong.toLowerCase() !== wrong.toLowerCase());
+    const nextDict: UserDictionaryEntry[] = [
+      { id: `${wrong.toLowerCase()}-${right}`, wrong, right },
+      ...filtered,
+    ];
+    setUserDictionary(nextDict);
+    saveUserDictionary(nextDict);
+    const lexicon = getLexiconForScript(outputScript);
+    const updatedCaptions = captions.map((c) => {
+      const fixed = applyCanonicalLexicon(c.text, lexicon, nextDict, outputScript === "roman", outputScript === "roman-urdu");
+      return fixed === c.text
+        ? c
+        : { ...c, text: fixed, words: alignWordsToText(fixed, c.start, c.end, c.words) };
+    });
+    setCaptions(updatedCaptions);
+    pushHistory(updatedCaptions);
+  };
+
+  const handleIgnoreUnreviewedWord = (word: string) => {
+    const clean = word.trim().toLowerCase();
+    if (!clean || ignoredWords.includes(clean)) return;
+    const next = [...ignoredWords, clean];
+    setIgnoredWords(next);
+    saveIgnoredWords(next);
+  };
 
   const activeTemplate = useMemo(
     () => getTemplateById(activeTemplateId, customTemplates),
@@ -166,7 +227,19 @@ export default function UploadPage() {
 
   const handleSelectTemplate = (tpl: CaptionTemplate) => {
     setActiveTemplateId(tpl.id);
-    setCaptionStyle(templateToCaptionStyle(tpl));
+    const nextStyle = templateToCaptionStyle(tpl);
+    setCaptionStyle(nextStyle);
+    if (typeof tpl.lockup?.wordsPerCaption === "number" && captions.length) {
+      const nextSettings: CaptionLineSettings = {
+        ...lineSettings,
+        wordsPerLine: nextStyle.wordsPerCaption,
+      };
+      setLineSettings(nextSettings);
+      saveCaptionLineSettings(projectKey, nextSettings);
+      const nextCaptions = segmentCaptionLines(captions, nextSettings);
+      setCaptions(nextCaptions);
+      pushHistory(nextCaptions);
+    }
   };
 
   const handleSaveCustomTemplate = (name: string) => {
@@ -382,8 +455,21 @@ export default function UploadPage() {
     }
     const next = captions.map((caption) => {
       if (caption.id !== id) return caption;
-      const merged = { ...caption, ...patch };
-      if (typeof patch.text === "string" || typeof patch.start === "number" || typeof patch.end === "number") {
+      const isManualEdit =
+        typeof patch.text === "string" ||
+        typeof patch.start === "number" ||
+        typeof patch.end === "number";
+      const merged: CaptionSegment = {
+        ...caption,
+        ...patch,
+        locked:
+          typeof patch.locked === "boolean"
+            ? patch.locked
+            : isManualEdit
+              ? true
+              : caption.locked,
+      };
+      if (isManualEdit) {
         merged.words = alignWordsToText(merged.text, merged.start, merged.end, caption.words);
       }
       return merged;
@@ -446,6 +532,7 @@ export default function UploadPage() {
       text: "New caption line",
       words: alignWordsToText("New caption line", start, end),
       confidence: 1,
+      locked: true,
     };
     const next = [...captions, newSeg].sort((a, b) => a.start - b.start);
     setCaptions(next);
@@ -458,20 +545,44 @@ export default function UploadPage() {
     if (index < 0) return;
     const parts = splitSegment(captions[index]);
     if (!parts) return;
-    const next = [...captions.slice(0, index), parts[0], parts[1], ...captions.slice(index + 1)];
+    const lockedParts: [CaptionSegment, CaptionSegment] = [
+      { ...parts[0], locked: true },
+      { ...parts[1], locked: true },
+    ];
+    const next = [...captions.slice(0, index), lockedParts[0], lockedParts[1], ...captions.slice(index + 1)];
     setCaptions(next);
-    setSelectedId(parts[0].id);
+    setSelectedId(lockedParts[0].id);
     pushHistory(next);
   };
 
   const handleMergeWithNext = (id: string) => {
     const index = captions.findIndex((c) => c.id === id);
     if (index < 0 || index >= captions.length - 1) return;
-    const combined = mergeAdjacentSegments(captions[index], captions[index + 1]);
+    const combined: CaptionSegment = {
+      ...mergeAdjacentSegments(captions[index], captions[index + 1]),
+      locked: true,
+    };
     const next = [...captions.slice(0, index), combined, ...captions.slice(index + 2)];
     setCaptions(next);
     setSelectedId(combined.id);
     pushHistory(next);
+  };
+
+  const handleLineSettingsChange = (nextSettings: CaptionLineSettings) => {
+    setLineSettings(nextSettings);
+    saveCaptionLineSettings(projectKey, nextSettings);
+    if (captions.length) {
+      const nextCaptions = segmentCaptionLines(captions, nextSettings);
+      setCaptions(nextCaptions);
+      pushHistory(nextCaptions);
+    }
+  };
+
+  const handleResplitCaptions = () => {
+    if (!captions.length) return;
+    const nextCaptions = segmentCaptionLines(captions, lineSettings);
+    setCaptions(nextCaptions);
+    pushHistory(nextCaptions);
   };
 
   const transcribeWindow = async (
@@ -737,15 +848,23 @@ export default function UploadPage() {
           throw new Error(payload.error ?? "Post-processing failed");
         }
         const processed = (await post.json()) as { segments: CaptionSegment[]; warnings?: string[] };
-        merged = resegment(processed.segments, 42);
+        merged = processed.segments;
         postprocessWarnings = processed.warnings ?? [];
       }
 
-      setCaptions(merged);
+      const effectiveLineSettings: CaptionLineSettings =
+        typeof activeTemplate.lockup?.wordsPerCaption === "number"
+          ? {
+              ...lineSettings,
+              wordsPerLine: templateToCaptionStyle(activeTemplate).wordsPerCaption,
+            }
+          : lineSettings;
+      const finalCaptions = segmentCaptionLines(merged, effectiveLineSettings);
+      setCaptions(finalCaptions);
       const processingNote = postprocessWarnings.length ? ` • Review needed: ${postprocessWarnings.join("; ")}` : "";
       setTranscriptionInfo(`Transcribed as: ${actualWhisperLanguage} → ${OUTPUT_FORMAT_CONFIG[outputScript].label} (model: ${actualModel})${processingNote}`);
-      setSelectedId(merged[0]?.id ?? null);
-      setHistory([merged]);
+      setSelectedId(finalCaptions[0]?.id ?? null);
+      setHistory([finalCaptions]);
       setUndoIndex(0);
       setProgress(100);
       setStep("Ready to review");
@@ -1152,6 +1271,21 @@ export default function UploadPage() {
             </div>
           )}
 
+          <UnreviewedWordsPanel
+            captions={captions}
+            userDictionary={userDictionary}
+            ignoredWords={ignoredWords}
+            onCorrectWord={handleCorrectUnreviewedWord}
+            onIgnoreWord={handleIgnoreUnreviewedWord}
+            onJumpToSegment={(segId) => {
+              const target = captions.find((c) => c.id === segId);
+              if (target) {
+                setSelectedId(target.id);
+                seekToTime(target.start);
+              }
+            }}
+          />
+
           <div className="panel flex min-h-0 flex-1 flex-col p-3">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -1216,6 +1350,14 @@ export default function UploadPage() {
               </div>
             )}
 
+            <CaptionLinesPanel
+              settings={lineSettings}
+              lockedCount={captions.filter((c) => c.locked).length}
+              hasCaptions={captions.length > 0}
+              onChange={handleLineSettingsChange}
+              onResplit={handleResplitCaptions}
+            />
+
             <div className="max-h-[420px] flex-1 space-y-1.5 overflow-y-auto pr-1">
               {captions.length === 0 ? (
                 <div className="grid h-48 place-items-center text-center text-xs text-slate-400">
@@ -1271,6 +1413,27 @@ export default function UploadPage() {
                             className="w-full resize-none rounded bg-transparent px-1 py-0.5 text-sm font-medium focus:outline-none"
                           />
 
+                          {caption.text
+                            .split(/\s+/)
+                            .some((tok) => unreviewedWordSet.has(tok.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "").toLowerCase())) && (
+                            <p className="px-1 text-[11px] text-slate-500">
+                              {caption.text.split(/(\s+)/).map((part, pIdx) => {
+                                const clean = part.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "").toLowerCase();
+                                if (clean && unreviewedWordSet.has(clean)) {
+                                  return (
+                                    <span
+                                      key={pIdx}
+                                      className="underline decoration-dotted decoration-slate-400 underline-offset-4"
+                                    >
+                                      {part}
+                                    </span>
+                                  );
+                                }
+                                return <span key={pIdx}>{part}</span>;
+                              })}
+                            </p>
+                          )}
+
                           <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
                             <input
                               type="number"
@@ -1309,6 +1472,22 @@ export default function UploadPage() {
                         </div>
 
                         <div className="flex items-center gap-0.5">
+                          <button
+                            type="button"
+                            title={caption.locked ? "Locked (click to unlock for auto re-split)" : "Unlocked (click to lock against auto re-split)"}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              updateCaption(caption.id, { locked: !caption.locked });
+                            }}
+                            className={`rounded p-1 ${
+                              caption.locked
+                                ? "text-amber-600 hover:text-amber-700"
+                                : "text-slate-300 hover:text-slate-600"
+                            }`}
+                            aria-label={caption.locked ? "Unlock caption line" : "Lock caption line"}
+                          >
+                            {caption.locked ? <Lock size={12} /> : <Unlock size={12} />}
+                          </button>
                           <button type="button" title="Split line" onClick={(e) => { e.stopPropagation(); handleSplitById(caption.id); }} className="rounded p-1 text-slate-400 hover:text-emerald-500" aria-label="Split caption">
                             <Scissors size={13} />
                           </button>
@@ -1386,8 +1565,11 @@ export default function UploadPage() {
           onToggleFavorite={toggleFavorite}
           onToggleFeatured={toggleFeatured}
           onResegmentByWordCount={(count) => {
+            const nextSettings: CaptionLineSettings = { ...lineSettings, wordsPerLine: count };
+            setLineSettings(nextSettings);
+            saveCaptionLineSettings(projectKey, nextSettings);
             if (!captions.length) return;
-            const next = resegmentByWordCount(captions, count);
+            const next = segmentCaptionLines(captions, nextSettings);
             setCaptions(next);
             pushHistory(next);
           }}

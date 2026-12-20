@@ -102,6 +102,7 @@ export type CaptionTemplate = z.infer<typeof captionTemplateSchema>;
 export function templateToCaptionStyle(template: CaptionTemplate): CaptionStyle {
   const y = template.position.y;
   const tiers = template.lockupTextStyles;
+  const configuredWordsPerCaption = template.lockup?.wordsPerCaption;
   return {
     fontFamily: template.fontFamily,
     fontSize: template.fontSize,
@@ -152,7 +153,10 @@ export function templateToCaptionStyle(template: CaptionTemplate): CaptionStyle 
     scatterMotionDistance: template.scatter?.motionDistance ?? 32,
     scatterMotionDurationMs: template.scatter?.motionDurationMs ?? 420,
     maxWordsPerLine: template.maxWordsPerLine,
-    wordsPerCaption: 5,
+    wordsPerCaption:
+      typeof configuredWordsPerCaption === "number" && Number.isFinite(configuredWordsPerCaption)
+        ? Math.max(2, Math.min(10, Math.round(configuredWordsPerCaption)))
+        : 5,
     smallTextScale: 100,
     animationEnabled: template.animation.type !== "none",
     animationSpeed: template.animation.speed,
