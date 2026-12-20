@@ -25,6 +25,8 @@ export interface CaptionSegment {
   words?: WordTiming[];
   lines?: CaptionLine[];
   locked?: boolean;
+  templateId?: string | null;
+  styleOverrides?: Partial<CaptionStyle> | null;
   alternatives?: Array<{ text: string; source: string; score: number }>;
 
   confidence?: number;

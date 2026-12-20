@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   BookOpen,
+  Check,
   CheckCircle2,
   Download,
   FileAudio,
@@ -12,6 +13,7 @@ import {
   LoaderCircle,
   Lock,
   Merge,
+  Palette,
   RotateCcw,
   Scissors,
   Search,
@@ -62,6 +64,15 @@ import {
 } from "@/lib/templates/registry";
 import { CaptionTemplate, templateToCaptionStyle } from "@/lib/templates/schema";
 import { renderTemplateToAss } from "@/lib/templates/renderer";
+import {
+  anySegmentExportsViaCanvas,
+  findCompatibleFallbackTemplate,
+  resolveEffectiveSegmentTemplate,
+} from "@/lib/templates/perLine";
+import LineTemplatePopover, {
+  loadRecentTemplateIds,
+  pushRecentTemplateId,
+} from "@/components/LineTemplatePopover";
 import {
   exportViaCanvasRecorder,
   VerificationResult,
@@ -150,12 +161,25 @@ export default function UploadPage() {
   const [lineSettings, setLineSettings] = useState<CaptionLineSettings>(() => ({
     ...DEFAULT_CAPTION_LINE_SETTINGS,
   }));
+  const [openTemplatePopoverId, setOpenTemplatePopoverId] = useState<string | null>(null);
+  const [selectedLineIds, setSelectedLineIds] = useState<string[]>([]);
+  const [recentTemplateIds, setRecentTemplateIds] = useState<string[]>([]);
+  const lastSelectedIndexRef = useRef<number | null>(null);
+
+  const allTemplates = useMemo(
+    () => [...BUILTIN_TEMPLATES, ...customTemplates],
+    [customTemplates]
+  );
 
   const projectKey = file ? `${file.name}:${file.size}:${file.lastModified}` : "default";
 
   useEffect(() => {
     setLineSettings(loadCaptionLineSettings(projectKey));
   }, [projectKey]);
+
+  useEffect(() => {
+    setRecentTemplateIds(loadRecentTemplateIds());
+  }, []);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => {
@@ -585,6 +609,59 @@ export default function UploadPage() {
     pushHistory(nextCaptions);
   };
 
+  const handleToggleLineSelect = (id: string, index: number, shiftKey: boolean) => {
+    if (shiftKey && lastSelectedIndexRef.current !== null) {
+      const start = Math.min(lastSelectedIndexRef.current, index);
+      const end = Math.max(lastSelectedIndexRef.current, index);
+      const rangeIds = captions.slice(start, end + 1).map((c) => c.id);
+      setSelectedLineIds((prev) => Array.from(new Set([...prev, ...rangeIds])));
+    } else {
+      setSelectedLineIds((prev) =>
+        prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      );
+      lastSelectedIndexRef.current = index;
+    }
+  };
+
+  const handleAssignLineTemplate = (id: string, templateId: string) => {
+    setRecentTemplateIds(pushRecentTemplateId(templateId));
+    const next = captions.map((c) =>
+      c.id === id ? { ...c, templateId, locked: true } : c
+    );
+    setCaptions(next);
+    pushHistory(next);
+    setOpenTemplatePopoverId(null);
+  };
+
+  const handleResetLineTemplate = (id: string) => {
+    const next = captions.map((c) =>
+      c.id === id ? { ...c, templateId: null, styleOverrides: null } : c
+    );
+    setCaptions(next);
+    pushHistory(next);
+    setOpenTemplatePopoverId(null);
+  };
+
+  const handleApplyTemplateToAll = (templateId: string) => {
+    setRecentTemplateIds(pushRecentTemplateId(templateId));
+    const next = captions.map((c) => ({ ...c, templateId, locked: true }));
+    setCaptions(next);
+    pushHistory(next);
+    setOpenTemplatePopoverId(null);
+  };
+
+  const handleApplyTemplateToSelected = (templateId: string) => {
+    if (!selectedLineIds.length) return;
+    setRecentTemplateIds(pushRecentTemplateId(templateId));
+    const selectedSet = new Set(selectedLineIds);
+    const next = captions.map((c) =>
+      selectedSet.has(c.id) ? { ...c, templateId, locked: true } : c
+    );
+    setCaptions(next);
+    pushHistory(next);
+    setOpenTemplatePopoverId(null);
+  };
+
   const transcribeWindow = async (
     ffmpeg: FFmpeg,
     start: number,
@@ -902,8 +979,15 @@ export default function UploadPage() {
     const targetHeight =
       exportResolution === "1080p" ? 1080 : exportResolution === "720p" ? 720 : undefined;
 
+    const hasCanvasLine = anySegmentExportsViaCanvas(
+      captions,
+      activeTemplate,
+      effectiveStyle,
+      allTemplates
+    );
+
     try {
-      if (transparentOnly || activeTemplate.exportsViaCanvas) {
+      if (transparentOnly || hasCanvasLine) {
         setStep(
           transparentOnly
             ? "Rendering transparent captions overlay..."
@@ -914,6 +998,7 @@ export default function UploadPage() {
           captions,
           template: activeTemplate,
           style: effectiveStyle,
+          allTemplates,
           transparentOnly,
           targetHeight,
           durationSeconds: duration || undefined,
@@ -936,7 +1021,7 @@ export default function UploadPage() {
       const fetchFile = fetchFileRef.current;
       if (!fetchFile || !file) throw new Error("The video file reader is unavailable.");
 
-      const assContent = renderTemplateToAss(captions, activeTemplate, effectiveStyle);
+      const assContent = renderTemplateToAss(captions, activeTemplate, effectiveStyle, allTemplates);
       if (!assContent.includes("Dialogue:")) {
         throw new Error("No non-empty captions available to burn into MP4.");
       }
@@ -1029,7 +1114,7 @@ export default function UploadPage() {
           ? toVtt(captions)
           : kind === "txt"
             ? toTxt(captions)
-            : renderTemplateToAss(captions, activeTemplate, effectiveStyle);
+            : renderTemplateToAss(captions, activeTemplate, effectiveStyle, allTemplates);
     triggerBlobDownload(new Blob([content], { type: "text/plain;charset=utf-8" }), `captionist.${kind}`);
   };
 
@@ -1293,6 +1378,14 @@ export default function UploadPage() {
                 <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600  ">
                   {captions.length}
                 </span>
+                {anySegmentExportsViaCanvas(captions, activeTemplate, effectiveStyle, allTemplates) && (
+                  <span
+                    className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800"
+                    title="One or more lines use a canvas-only template (e.g. Red Lockup)"
+                  >
+                    exports via canvas
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center gap-1.5">
@@ -1367,9 +1460,16 @@ export default function UploadPage() {
                 captions.map((caption, index) => {
                   const isActive = currentTime >= caption.start && currentTime <= caption.end;
                   const isSelected = selectedId === caption.id;
+                  const isMultiSelected = selectedLineIds.includes(caption.id);
                   const isLowConfidence =
                     typeof caption.confidence === "number" && caption.confidence < 0.55;
                   const needsAttention = Boolean(caption.needsReview || isLowConfidence);
+                  const resolvedTpl = resolveEffectiveSegmentTemplate(
+                    caption,
+                    activeTemplate,
+                    effectiveStyle,
+                    allTemplates
+                  );
 
                   return (
                     <div
@@ -1387,6 +1487,22 @@ export default function UploadPage() {
                       }`}
                     >
                       <div className="flex items-start gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleToggleLineSelect(caption.id, index, e.shiftKey);
+                          }}
+                          aria-label={isMultiSelected ? "Deselect line" : "Select line"}
+                          title="Select line (Shift-click for range)"
+                          className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                            isMultiSelected
+                              ? "border-emerald-700 bg-emerald-700 text-white"
+                              : "border-slate-300 bg-white text-transparent hover:border-emerald-600"
+                          }`}
+                        >
+                          <Check size={10} />
+                        </button>
                         <span
                           className={`mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold ${
                             isActive || isSelected
@@ -1468,6 +1584,46 @@ export default function UploadPage() {
                                 <AlertTriangle size={10} /> Review
                               </span>
                             )}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setOpenTemplatePopoverId((prev) =>
+                                  prev === caption.id ? null : caption.id
+                                );
+                              }}
+                              className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold transition-colors ${
+                                resolvedTpl.isCustom
+                                  ? "border border-emerald-500/60 bg-emerald-50 text-emerald-900"
+                                  : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                              }`}
+                              title="Assign template to this line"
+                            >
+                              <span
+                                className="inline-block h-2 w-2 rounded-full border border-slate-300"
+                                style={{ backgroundColor: resolvedTpl.template.colors.highlight }}
+                              />
+                              <Palette size={10} />
+                              <span>{resolvedTpl.isCustom ? resolvedTpl.template.name : "Template"}</span>
+                            </button>
+                            {resolvedTpl.incompatible && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  const compat = findCompatibleFallbackTemplate(
+                                    resolvedTpl.detectedScript,
+                                    allTemplates,
+                                    activeTemplate
+                                  );
+                                  handleAssignLineTemplate(caption.id, compat.id);
+                                }}
+                                className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900 hover:bg-amber-100"
+                                title="Template does not support this line's script; click to switch to a compatible template"
+                              >
+                                <AlertTriangle size={10} /> Use compatible template
+                              </button>
+                            )}
                           </div>
                         </div>
 
@@ -1499,6 +1655,23 @@ export default function UploadPage() {
                           </button>
                         </div>
                       </div>
+
+                      {openTemplatePopoverId === caption.id && (
+                        <LineTemplatePopover
+                          lineText={caption.text}
+                          currentTemplateId={caption.templateId}
+                          projectTemplateId={activeTemplate.id}
+                          allTemplates={allTemplates}
+                          favoriteIds={favoriteIds}
+                          recentIds={recentTemplateIds}
+                          selectedCount={selectedLineIds.length}
+                          onUseForLine={(tplId) => handleAssignLineTemplate(caption.id, tplId)}
+                          onResetLine={() => handleResetLineTemplate(caption.id)}
+                          onApplyToAll={handleApplyTemplateToAll}
+                          onApplyToSelected={handleApplyTemplateToSelected}
+                          onClose={() => setOpenTemplatePopoverId(null)}
+                        />
+                      )}
 
                       {caption.alternatives?.length ? (
                         <div className="mt-1 flex flex-wrap gap-1" onClick={(e) => e.stopPropagation()}>
@@ -1543,6 +1716,7 @@ export default function UploadPage() {
             captions={captions}
             template={activeTemplate}
             captionStyle={effectiveStyle}
+            allTemplates={allTemplates}
             seekRequest={seekRequest}
             onTimeUpdate={handlePlayerTime}
             onReplaceFile={() => fileRef.current?.click()}

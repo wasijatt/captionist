@@ -4,6 +4,7 @@ import { computePreviewFrameState } from "./renderer";
 import { cloneLottieWithCaption } from "./lottieText";
 import { drawViralCaptionToCanvas } from "./viralCaptionRenderer";
 import { computeScatteredCaptionLayout } from "./scatterRenderer";
+import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "./perLine";
 
 const lottieCanvasCache = new Map<string, { canvas: HTMLCanvasElement; animation: any }>();
 
@@ -26,29 +27,36 @@ export function renderCaptionFrameToCanvas(
   segments: CaptionSegment[],
   currentTime: number,
   template: CaptionTemplate,
-  style: CaptionStyle
+  style: CaptionStyle,
+  allTemplates: CaptionTemplate[] = [template]
 ) {
-  if (template.category === "Extraordinary" && template.raw) {
-    const activeSegment = segments.find(
-      (segment) => segment.text.trim() && currentTime >= segment.start && currentTime <= segment.end
-    );
-    const fixedText = Boolean(template.fixedText);
+  const activeSegment = getActiveSegmentForTime(segments, currentTime);
+  if (!activeSegment && !template.fixedText) return;
+
+  const resolved = activeSegment
+    ? resolveEffectiveSegmentTemplate(activeSegment, template, style, allTemplates)
+    : { template, style };
+  const effectiveTemplate = resolved.template;
+  const effectiveStyle = resolved.style;
+
+  if (effectiveTemplate.category === "Extraordinary" && effectiveTemplate.raw) {
+    const fixedText = Boolean(effectiveTemplate.fixedText);
     if (!fixedText) {
       if (activeSegment) {
         drawViralCaptionToCanvas(
           ctx,
-          template.raw,
+          effectiveTemplate.raw,
           activeSegment.text,
           Math.max(0, currentTime - activeSegment.start),
-          style,
-          template.fontSize,
-          template.fontFamily
+          effectiveStyle,
+          effectiveTemplate.fontSize,
+          effectiveTemplate.fontFamily
         );
       }
       return;
     }
 
-    const raw = template.raw as any;
+    const raw = effectiveTemplate.raw as any;
     const animationDuration = Math.max(
       0,
       ((Number(raw.op) || 0) - (Number(raw.ip) || 0)) / (Number(raw.fr) || 60)
@@ -57,7 +65,7 @@ export function renderCaptionFrameToCanvas(
     if (!fixedText && !activeSegment) return;
 
     const activeText = activeSegment?.text ?? "";
-    const cacheKey = `${template.id}:${fixedText ? "fixed" : activeText}:${style.color}:${style.activeWordColor}:${style.fontSize}`;
+    const cacheKey = `${effectiveTemplate.id}:${fixedText ? "fixed" : activeText}:${effectiveStyle.color}:${effectiveStyle.activeWordColor}:${effectiveStyle.fontSize}`;
     let cached = lottieCanvasCache.get(cacheKey);
 
     if (!cached) {
@@ -75,8 +83,8 @@ export function renderCaptionFrameToCanvas(
           animationData: cloneLottieWithCaption(
             raw,
             activeText,
-            style,
-            template.fontSize,
+            effectiveStyle,
+            effectiveTemplate.fontSize,
             !fixedText
           ),
           rendererSettings: { preserveAspectRatio: "xMidYMid meet" },
@@ -102,175 +110,160 @@ export function renderCaptionFrameToCanvas(
       const scale = Math.min(width / lottieWidth, height / lottieHeight);
       const drawWidth = lottieWidth * scale;
       const drawHeight = lottieHeight * scale;
-      const drawX = (style.positionX / 100) * width - drawWidth / 2;
-      const drawY = (style.positionY / 100) * height - drawHeight / 2;
+      const drawX = (effectiveStyle.positionX / 100) * width - drawWidth / 2;
+      const drawY = (effectiveStyle.positionY / 100) * height - drawHeight / 2;
       ctx.drawImage(cached.canvas, drawX, drawY, drawWidth, drawHeight);
     }
     return;
   }
 
-  if (template.wordLayout === "bottom-scatter") {
-    const active = segments.filter(
-      (segment) =>
-        segment.text.trim().length > 0 &&
-        currentTime >= segment.start &&
-        currentTime <= segment.end
-    );
-    if (!active.length) return;
-
+  if (effectiveTemplate.wordLayout === "bottom-scatter" && activeSegment) {
     const scale = height / 1080;
-    const fontWeight = style.bold ? 800 : 400;
+    const fontWeight = effectiveStyle.bold ? 800 : 400;
     ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.direction = style.rtl ? "rtl" : "ltr";
+    ctx.direction = effectiveStyle.rtl ? "rtl" : "ltr";
 
-    for (const segment of active) {
-      const words = computeScatteredCaptionLayout(
-        segment,
-        currentTime,
-        template,
-        style,
-        width,
-        height
+    const words = computeScatteredCaptionLayout(
+      activeSegment,
+      currentTime,
+      effectiveTemplate,
+      effectiveStyle,
+      width,
+      height
+    );
+    for (const word of words) {
+      ctx.save();
+      ctx.globalAlpha = word.opacity;
+      ctx.font = `${fontWeight} ${word.fontSize}px "${effectiveStyle.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif`;
+      ctx.translate(
+        (word.x / 100) * width + word.translateX,
+        (word.y / 100) * height + word.translateY
       );
-      for (const word of words) {
-        ctx.save();
-        ctx.globalAlpha = word.opacity;
-        ctx.font = `${fontWeight} ${word.fontSize}px "${style.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif`;
-        ctx.translate(
-          (word.x / 100) * width + word.translateX,
-          (word.y / 100) * height + word.translateY
+      ctx.scale(word.scale, word.scale);
+
+      const metrics = ctx.measureText(word.text);
+      const padX = word.fontSize * 0.22;
+      const padY = word.fontSize * 0.12;
+      if (effectiveStyle.background) {
+        ctx.fillStyle = hexToRgba(effectiveStyle.backgroundColor, effectiveStyle.backgroundOpacity);
+        ctx.beginPath();
+        ctx.roundRect(
+          -metrics.width / 2 - padX,
+          -word.fontSize * 0.6 - padY,
+          metrics.width + padX * 2,
+          word.fontSize * 1.2 + padY * 2,
+          effectiveTemplate.boxRadius * scale
         );
-        ctx.scale(word.scale, word.scale);
-
-        const metrics = ctx.measureText(word.text);
-        const padX = word.fontSize * 0.22;
-        const padY = word.fontSize * 0.12;
-        if (style.background) {
-          ctx.fillStyle = hexToRgba(style.backgroundColor, style.backgroundOpacity);
-          ctx.beginPath();
-          ctx.roundRect(
-            -metrics.width / 2 - padX,
-            -word.fontSize * 0.6 - padY,
-            metrics.width + padX * 2,
-            word.fontSize * 1.2 + padY * 2,
-            template.boxRadius * scale
-          );
-          ctx.fill();
-        } else if (style.outlineWidth > 0) {
-          ctx.lineWidth = Math.max(1, style.outlineWidth * 2 * scale);
-          ctx.strokeStyle = template.colors.outline;
-          ctx.lineJoin = "round";
-          ctx.strokeText(word.text, 0, 0);
-        }
-
-        ctx.shadowColor = template.colors.shadow || "rgba(0,0,0,0.85)";
-        ctx.shadowBlur = Math.max(2, style.shadowDepth * 2 * scale);
-        ctx.fillStyle = word.color;
-        ctx.fillText(word.text, 0, 0);
-        ctx.restore();
+        ctx.fill();
+      } else if (effectiveStyle.outlineWidth > 0) {
+        ctx.lineWidth = Math.max(1, effectiveStyle.outlineWidth * 2 * scale);
+        ctx.strokeStyle = effectiveTemplate.colors.outline;
+        ctx.lineJoin = "round";
+        ctx.strokeText(word.text, 0, 0);
       }
+
+      ctx.shadowColor = effectiveTemplate.colors.shadow || "rgba(0,0,0,0.85)";
+      ctx.shadowBlur = Math.max(2, effectiveStyle.shadowDepth * 2 * scale);
+      ctx.fillStyle = word.color;
+      ctx.fillText(word.text, 0, 0);
+      ctx.restore();
     }
 
     ctx.restore();
     return;
   }
 
-  const active = segments.filter(
-    (seg) => seg.text.trim().length > 0 && currentTime >= seg.start && currentTime <= seg.end
-  );
-  if (!active.length) return;
+  if (!activeSegment) return;
 
   const scale = height / 1080;
-  const fontSize = Math.max(14, Math.round(style.fontSize * scale));
-  const weight = style.bold ? "700" : "400";
-  const fontStyle = style.italic ? "italic" : "normal";
-  const fontStack = `${fontStyle} ${weight} ${fontSize}px "${style.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif`;
+  const fontSize = Math.max(14, Math.round(effectiveStyle.fontSize * scale));
+  const weight = effectiveStyle.bold ? "700" : "400";
+  const fontStyle = effectiveStyle.italic ? "italic" : "normal";
+  const fontStack = `${fontStyle} ${weight} ${fontSize}px "${effectiveStyle.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif`;
 
   ctx.save();
   ctx.font = fontStack;
   ctx.textBaseline = "middle";
-  ctx.direction = style.rtl ? "rtl" : "ltr";
+  ctx.direction = effectiveStyle.rtl ? "rtl" : "ltr";
 
-  const centerX = (style.positionX / 100) * width;
-  const baseY = (style.positionY / 100) * height;
+  const centerX = (effectiveStyle.positionX / 100) * width;
+  const baseY = (effectiveStyle.positionY / 100) * height;
   const lineHeight = fontSize * 1.3;
 
-  for (const seg of active) {
-    const frame = computePreviewFrameState(seg, currentTime, template, style);
-    ctx.globalAlpha = frame.containerOpacity;
+  const frame = computePreviewFrameState(activeSegment, currentTime, effectiveTemplate, effectiveStyle);
+  ctx.globalAlpha = frame.containerOpacity;
 
-    const totalLines = frame.lines.length;
-    const startY = baseY - ((totalLines - 1) * lineHeight) / 2 + frame.containerTranslateY * scale;
+  const totalLines = frame.lines.length;
+  const startY = baseY - ((totalLines - 1) * lineHeight) / 2 + frame.containerTranslateY * scale;
 
-    frame.lines.forEach((line, lineIdx) => {
-      const y = startY + lineIdx * lineHeight;
-      const spaceWidth = ctx.measureText(" ").width;
-      const wordWidths = line.words.map((w) => ctx.measureText(w.text).width);
-      const totalWidth =
-        wordWidths.reduce((sum, w) => sum + w, 0) + Math.max(0, line.words.length - 1) * spaceWidth;
+  frame.lines.forEach((line, lineIdx) => {
+    const y = startY + lineIdx * lineHeight;
+    const spaceWidth = ctx.measureText(" ").width;
+    const wordWidths = line.words.map((w) => ctx.measureText(w.text).width);
+    const totalWidth =
+      wordWidths.reduce((sum, w) => sum + w, 0) + Math.max(0, line.words.length - 1) * spaceWidth;
 
-      if (style.background) {
-        const padX = Math.round((template.boxPadding || 10) * scale);
-        const padY = Math.round(((template.boxPadding || 10) * 0.6) * scale);
-        const boxX =
-          style.alignment === "left"
-            ? centerX - width * 0.44 - padX
-            : style.alignment === "right"
-              ? centerX + width * 0.44 - totalWidth - padX
-              : centerX - totalWidth / 2 - padX;
-        ctx.fillStyle = hexToRgba(style.backgroundColor, style.backgroundOpacity);
+    if (effectiveStyle.background) {
+      const padX = Math.round((effectiveTemplate.boxPadding || 10) * scale);
+      const padY = Math.round(((effectiveTemplate.boxPadding || 10) * 0.6) * scale);
+      const boxX =
+        effectiveStyle.alignment === "left"
+          ? centerX - width * 0.44 - padX
+          : effectiveStyle.alignment === "right"
+            ? centerX + width * 0.44 - totalWidth - padX
+            : centerX - totalWidth / 2 - padX;
+      ctx.fillStyle = hexToRgba(effectiveStyle.backgroundColor, effectiveStyle.backgroundOpacity);
+      ctx.beginPath();
+      ctx.roundRect(boxX, y - fontSize * 0.65 - padY, totalWidth + padX * 2, fontSize * 1.3 + padY * 2, Math.round(effectiveTemplate.boxRadius * scale));
+      ctx.fill();
+    }
+
+    let cursorX =
+      effectiveStyle.alignment === "left"
+        ? centerX - width * 0.44
+        : effectiveStyle.alignment === "right"
+          ? centerX + width * 0.44 - totalWidth
+          : centerX - totalWidth / 2;
+
+    line.words.forEach((w, wIdx) => {
+      const wWidth = wordWidths[wIdx];
+      ctx.save();
+      ctx.globalAlpha = frame.containerOpacity * w.opacity;
+      const wordCenterX = cursorX + wWidth / 2 + w.translateX * scale;
+      const wordCenterY = y + w.translateY * scale;
+      ctx.translate(wordCenterX, wordCenterY);
+      ctx.scale(w.scale, w.scale);
+
+      if (w.pillBackground) {
+        const px = 8 * scale;
+        const py = 4 * scale;
+        ctx.fillStyle = w.pillBackground;
         ctx.beginPath();
-        ctx.roundRect(boxX, y - fontSize * 0.65 - padY, totalWidth + padX * 2, fontSize * 1.3 + padY * 2, Math.round(template.boxRadius * scale));
+        ctx.roundRect(-wWidth / 2 - px, -fontSize * 0.65 - py, wWidth + px * 2, fontSize * 1.3 + py * 2, 6 * scale);
         ctx.fill();
       }
 
-      let cursorX =
-        style.alignment === "left"
-          ? centerX - width * 0.44
-          : style.alignment === "right"
-            ? centerX + width * 0.44 - totalWidth
-            : centerX - totalWidth / 2;
+      if (!effectiveStyle.background && effectiveStyle.outlineWidth > 0) {
+        ctx.lineWidth = Math.max(1, effectiveStyle.outlineWidth * 2 * scale);
+        ctx.strokeStyle = effectiveTemplate.colors.outline || "#000000";
+        ctx.lineJoin = "round";
+        ctx.strokeText(w.text, -wWidth / 2, 0);
+      }
 
-      line.words.forEach((w, wIdx) => {
-        const wWidth = wordWidths[wIdx];
-        ctx.save();
-        ctx.globalAlpha = frame.containerOpacity * w.opacity;
-        const wordCenterX = cursorX + wWidth / 2 + w.translateX * scale;
-        const wordCenterY = y + w.translateY * scale;
-        ctx.translate(wordCenterX, wordCenterY);
-        ctx.scale(w.scale, w.scale);
+      ctx.fillStyle = w.color;
+      ctx.fillText(w.text, -wWidth / 2, 0);
 
-        if (w.pillBackground) {
-          const px = 8 * scale;
-          const py = 4 * scale;
-          ctx.fillStyle = w.pillBackground;
-          ctx.beginPath();
-          ctx.roundRect(-wWidth / 2 - px, -fontSize * 0.65 - py, wWidth + px * 2, fontSize * 1.3 + py * 2, 6 * scale);
-          ctx.fill();
-        }
+      if (w.underlineProgress > 0) {
+        ctx.fillStyle = effectiveStyle.activeWordColor;
+        ctx.fillRect(-wWidth / 2, fontSize * 0.58, wWidth * w.underlineProgress, Math.max(2, 4 * scale));
+      }
 
-        if (!style.background && style.outlineWidth > 0) {
-          ctx.lineWidth = Math.max(1, style.outlineWidth * 2 * scale);
-          ctx.strokeStyle = template.colors.outline || "#000000";
-          ctx.lineJoin = "round";
-          ctx.strokeText(w.text, -wWidth / 2, 0);
-        }
-
-        ctx.fillStyle = w.color;
-        ctx.fillText(w.text, -wWidth / 2, 0);
-
-        if (w.underlineProgress > 0) {
-          ctx.fillStyle = style.activeWordColor;
-          ctx.fillRect(-wWidth / 2, fontSize * 0.58, wWidth * w.underlineProgress, Math.max(2, 4 * scale));
-        }
-
-        ctx.restore();
-        cursorX += wWidth + spaceWidth;
-      });
+      ctx.restore();
+      cursorX += wWidth + spaceWidth;
     });
-  }
+  });
 
   ctx.restore();
 }

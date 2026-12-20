@@ -2,6 +2,7 @@ import type { CaptionSegment, CaptionStyle, WordTiming } from "../captions/types
 import { alignCleanedWordsDP, buildLinesFromWords, markAutoEmphasis } from "../captions/align";
 import { assTime, formatAssTextWithScriptFonts, toAssColor } from "../captions/formats";
 import type { CaptionTemplate, TemplateAnimationType } from "./schema";
+import { resolveEffectiveSegmentTemplate } from "./perLine";
 
 export interface RenderedWordState {
   text: string;
@@ -222,11 +223,8 @@ function getAssAlignment(alignment: CaptionStyle["alignment"], yPercent: number)
   return col + 3;
 }
 
-/**
- * Render segments into ASS using the template's animation tags (\fad, \move, \kf, \t, \fscx/\fscy, \blur, \bord).
- */
-export function renderTemplateToAss(
-  segments: CaptionSegment[],
+function buildAssStyleLine(
+  styleName: string,
   template: CaptionTemplate,
   style: CaptionStyle
 ): string {
@@ -235,9 +233,6 @@ export function renderTemplateToAss(
   const boldFlag = style.bold ? -1 : 0;
   const italicFlag = style.italic ? -1 : 0;
   const primaryColour = toAssColor(style.color, "00");
-  const highlightAss = toAssColor(style.activeWordColor, "00").replace("&H00", "&H");
-  const primaryAss = primaryColour.replace("&H00", "&H");
-
   const bgAlpha = opacityToAssAlphaHex(style.backgroundOpacity);
   const bgColor = toAssColor(style.backgroundColor, bgAlpha);
   const outlineHex = toAssColor(template.colors.outline, "00");
@@ -249,42 +244,112 @@ export function renderTemplateToAss(
     : Math.max(0, style.outlineWidth);
   const shadowDepth = style.background ? 0 : Math.max(0, style.shadowDepth);
   const assAlign = getAssAlignment(style.alignment, style.positionY);
+  return `Style: ${styleName},${fontFamily},${fontSize},${primaryColour},&H000000FF,${outlineColour},${backColour},${boldFlag},${italicFlag},0,0,100,100,${template.letterSpacing},0,${borderStyle},${outlineWidth},${shadowDepth},${assAlign},56,56,${style.marginV},1`;
+}
 
-  const posX = Math.round((style.positionX / 100) * 1920);
-  const posY = Math.round((style.positionY / 100) * 1080);
-
-  const styleLine = `Style: Default,${fontFamily},${fontSize},${primaryColour},&H000000FF,${outlineColour},${backColour},${boldFlag},${italicFlag},0,0,100,100,${template.letterSpacing},0,${borderStyle},${outlineWidth},${shadowDepth},${assAlign},56,56,${style.marginV},1`;
-
-  const animType: TemplateAnimationType = style.animationEnabled
-    ? template.animation.type
-    : "none";
-  const speed = Math.max(0.25, style.animationSpeed || 1);
-  const intensity = Math.max(0.25, style.animationIntensity || 1);
-
+/**
+ * Render segments into ASS using each segment's resolved template (or project default),
+ * emitting one ASS Style per template and clean non-overlapping transitions.
+ */
+export function renderTemplateToAss(
+  segments: CaptionSegment[],
+  template: CaptionTemplate,
+  style: CaptionStyle,
+  allTemplates: CaptionTemplate[] = [template]
+): string {
   const ordered = [...segments]
     .filter((s) => s.text.trim().length > 0)
     .sort((a, b) => (a.start !== b.start ? a.start - b.start : a.end - b.end));
 
+  const styleLines: string[] = [buildAssStyleLine("Default", template, style)];
+  const styleKeyToName = new Map<string, string>();
+  const defaultStyleKey = JSON.stringify({
+    tid: template.id,
+    f: style.fontFamily,
+    s: style.fontSize,
+    c: style.color,
+    b: style.bold,
+    i: style.italic,
+    bg: style.background,
+    bgc: style.backgroundColor,
+    bgo: style.backgroundOpacity,
+    ow: style.outlineWidth,
+    sd: style.shadowDepth,
+    al: style.alignment,
+    py: style.positionY,
+    mv: style.marginV,
+  });
+  styleKeyToName.set(defaultStyleKey, "Default");
+
   const dialogues: string[] = [];
 
-  for (const seg of ordered) {
+  for (let segIdx = 0; segIdx < ordered.length; segIdx++) {
+    const seg = ordered[segIdx];
+    const nextSeg = ordered[segIdx + 1];
+    const resolved = resolveEffectiveSegmentTemplate(seg, template, style, allTemplates);
+    const segTpl = resolved.template;
+    const segStyle = resolved.style;
+
+    const segStyleKey = JSON.stringify({
+      tid: segTpl.id,
+      f: segStyle.fontFamily,
+      s: segStyle.fontSize,
+      c: segStyle.color,
+      b: segStyle.bold,
+      i: segStyle.italic,
+      bg: segStyle.background,
+      bgc: segStyle.backgroundColor,
+      bgo: segStyle.backgroundOpacity,
+      ow: segStyle.outlineWidth,
+      sd: segStyle.shadowDepth,
+      al: segStyle.alignment,
+      py: segStyle.positionY,
+      mv: segStyle.marginV,
+    });
+
+    let styleName = styleKeyToName.get(segStyleKey);
+    if (!styleName) {
+      const safeId = segTpl.id.replace(/[^a-zA-Z0-9_-]/g, "_");
+      styleName = `Tpl_${safeId}_${styleLines.length}`;
+      styleKeyToName.set(segStyleKey, styleName);
+      styleLines.push(buildAssStyleLine(styleName, segTpl, segStyle));
+    }
+
+    const fontFamily = segStyle.fontFamily || segTpl.fontFamily;
+    const primaryColour = toAssColor(segStyle.color, "00");
+    const highlightAss = toAssColor(segStyle.activeWordColor, "00").replace("&H00", "&H");
+    const primaryAss = primaryColour.replace("&H00", "&H");
+    const posX = Math.round((segStyle.positionX / 100) * 1920);
+    const posY = Math.round((segStyle.positionY / 100) * 1080);
+
+    const animType: TemplateAnimationType = segStyle.animationEnabled
+      ? segTpl.animation.type
+      : "none";
+    const speed = Math.max(0.25, segStyle.animationSpeed || 1);
+    const intensity = Math.max(0.25, segStyle.animationIntensity || 1);
+
     const startSec = Math.max(0, seg.start);
-    const endSec = Math.max(startSec + 0.1, seg.end);
-    const words = getEffectiveWords(seg, style);
-    const maxPerLine = Math.max(1, style.maxWordsPerLine || template.maxWordsPerLine);
+    let endSec = Math.max(startSec + 0.1, seg.end);
+    // Transition rule: clamp end before next segment starts so different templates never overlap or flash
+    if (nextSeg && endSec > nextSeg.start) {
+      endSec = Math.max(startSec + 0.05, nextSeg.start);
+    }
+
+    const words = getEffectiveWords(seg, segStyle);
+    const maxPerLine = Math.max(1, segStyle.maxWordsPerLine || segTpl.maxWordsPerLine);
     const lines = buildLinesFromWords(words, maxPerLine);
-    const blurTag = template.id === "neon-glow" ? "\\blur4" : "";
+    const blurTag = segTpl.id === "neon-glow" ? "\\blur4" : "";
 
     if (animType === "pop-word" && words.length > 0) {
       const peakScale = Math.round(100 + 22 * intensity);
       const popMs = Math.round(140 / speed);
       for (const w of words) {
         const wStart = assTime(Math.max(startSec, w.start));
-        const wEnd = assTime(Math.max(w.start + 0.08, w.end));
-        const wordText = style.uppercase ? w.text.toUpperCase() : w.text;
+        const wEnd = assTime(Math.min(endSec, Math.max(w.start + 0.08, w.end)));
+        const wordText = segStyle.uppercase ? w.text.toUpperCase() : w.text;
         const formatted = formatAssTextWithScriptFonts(wordText, fontFamily);
         const tag = `{\\pos(${posX},${posY})${blurTag}\\c${highlightAss}\\fscx85\\fscy85\\t(0,${popMs},\\fscx${peakScale}\\fscy${peakScale})\\t(${popMs},${popMs * 2},\\fscx100\\fscy100)}`;
-        dialogues.push(`Dialogue: 0,${wStart},${wEnd},Default,,0,0,0,,${tag}${formatted}`);
+        dialogues.push(`Dialogue: 0,${wStart},${wEnd},${styleName},,0,0,0,,${tag}${formatted}`);
       }
       continue;
     }
@@ -292,7 +357,7 @@ export function renderTemplateToAss(
     const lineChunks = lines.map((line) =>
       line.words
         .map((w, idx) => {
-          const text = style.uppercase ? w.text.toUpperCase() : w.text;
+          const text = segStyle.uppercase ? w.text.toUpperCase() : w.text;
           const formatted = formatAssTextWithScriptFonts(text, fontFamily);
           const relStart = Math.max(0, Math.round((w.start - startSec) * 1000));
           const relEnd = Math.max(relStart + 50, Math.round((w.end - startSec) * 1000));
@@ -337,7 +402,7 @@ export function renderTemplateToAss(
     }
 
     dialogues.push(
-      `Dialogue: 0,${assTime(startSec)},${assTime(endSec)},Default,,0,0,0,,{${prefixTag}}${lineChunks.join("\\N")}`
+      `Dialogue: 0,${assTime(startSec)},${assTime(endSec)},${styleName},,0,0,0,,{${prefixTag}}${lineChunks.join("\\N")}`
     );
   }
 
@@ -350,7 +415,7 @@ export function renderTemplateToAss(
     `PlayResY: 1080\n\n` +
     `[V4+ Styles]\n` +
     `Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding\n` +
-    `${styleLine}\n\n` +
+    `${styleLines.join("\n")}\n\n` +
     `[Events]\n` +
     `Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n` +
     `${dialogues.join("\n")}\n`

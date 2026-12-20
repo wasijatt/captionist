@@ -8,6 +8,7 @@ import { toVtt } from "@/lib/captions/formats";
 import type { CaptionTemplate } from "@/lib/templates/schema";
 import { computePreviewFrameState } from "@/lib/templates/renderer";
 import { computeScatteredCaptionLayout } from "@/lib/templates/scatterRenderer";
+import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "@/lib/templates/perLine";
 import LottieTemplatePreview from "./LottieTemplatePreview";
 
 interface CaptionVideoPlayerProps {
@@ -15,6 +16,7 @@ interface CaptionVideoPlayerProps {
   captions: CaptionSegment[];
   template: CaptionTemplate;
   captionStyle: CaptionStyle;
+  allTemplates?: CaptionTemplate[];
   seekRequest: { time: number; seq: number } | null;
   onTimeUpdate?: (time: number, duration: number) => void;
   onReplaceFile?: () => void;
@@ -48,6 +50,7 @@ export default function CaptionVideoPlayer({
   captions,
   template,
   captionStyle,
+  allTemplates,
   seekRequest,
   onTimeUpdate,
   onReplaceFile,
@@ -252,15 +255,25 @@ export default function CaptionVideoPlayer({
     }
   };
 
-  const activeCaptions = useMemo(
-    () =>
-      captions.filter(
-        (segment) =>
-          segment.text.trim().length > 0 &&
-          currentTime >= segment.start &&
-          currentTime <= segment.end
-      ),
+  const activeSegment = useMemo(
+    () => getActiveSegmentForTime(captions, currentTime),
     [captions, currentTime]
+  );
+  const resolvedSegment = useMemo(() => {
+    if (!activeSegment) return { template, style: captionStyle };
+    return resolveEffectiveSegmentTemplate(
+      activeSegment,
+      template,
+      captionStyle,
+      allTemplates ?? [template]
+    );
+  }, [activeSegment, template, captionStyle, allTemplates]);
+
+  const effectiveTemplate = resolvedSegment.template;
+  const effectiveStyle = resolvedSegment.style;
+  const activeCaptions = useMemo(
+    () => (activeSegment ? [activeSegment] : []),
+    [activeSegment]
   );
   const dragRef = useRef<{ pointerId: number } | null>(null);
 
@@ -292,24 +305,24 @@ export default function CaptionVideoPlayer({
   };
 
   const scaleFactor = stageHeight / 1080;
-  const scaledFontPx = Math.max(12, Math.round(scaleFactor * captionStyle.fontSize));
+  const scaledFontPx = Math.max(12, Math.round(scaleFactor * effectiveStyle.fontSize));
   const liveCaptionWidth = Math.min(
     88,
-    Math.min(captionStyle.positionX, 100 - captionStyle.positionX) * 2
+    Math.min(effectiveStyle.positionX, 100 - effectiveStyle.positionX) * 2
   );
-  const scaledPaddingY = Math.max(3, Math.round(scaleFactor * (template.boxPadding * 0.6)));
-  const scaledPaddingX = Math.max(6, Math.round(scaleFactor * template.boxPadding));
-  const textAlign = captionStyle.alignment;
+  const scaledPaddingY = Math.max(3, Math.round(scaleFactor * (effectiveTemplate.boxPadding * 0.6)));
+  const scaledPaddingX = Math.max(6, Math.round(scaleFactor * effectiveTemplate.boxPadding));
+  const textAlign = effectiveStyle.alignment;
   const outlineShadow =
-    captionStyle.background || (captionStyle.outlineWidth === 0 && captionStyle.shadowDepth === 0)
+    effectiveStyle.background || (effectiveStyle.outlineWidth === 0 && effectiveStyle.shadowDepth === 0)
       ? "none"
-      : `0 ${Math.max(1, captionStyle.shadowDepth)}px ${Math.max(2, captionStyle.outlineWidth * 2)}px ${template.colors.outline || "#000000"}, 0 0 ${Math.max(1, captionStyle.outlineWidth)}px ${template.colors.outline || "#000000"}`;
+      : `0 ${Math.max(1, effectiveStyle.shadowDepth)}px ${Math.max(2, effectiveStyle.outlineWidth * 2)}px ${effectiveTemplate.colors.outline || "#000000"}, 0 0 ${Math.max(1, effectiveStyle.outlineWidth)}px ${effectiveTemplate.colors.outline || "#000000"}`;
   const lottieRaw =
-    template.category === "Extraordinary" && template.raw &&
-    typeof template.raw === "object"
-      ? template.raw
+    effectiveTemplate.category === "Extraordinary" && effectiveTemplate.raw &&
+    typeof effectiveTemplate.raw === "object"
+      ? effectiveTemplate.raw
       : null;
-  const fixedLottie = Boolean(template.fixedText && lottieRaw);
+  const fixedLottie = Boolean(effectiveTemplate.fixedText && lottieRaw);
   const fixedLottieDuration = lottieRaw
     ? Math.max(
         0,
@@ -414,9 +427,9 @@ export default function CaptionVideoPlayer({
                     : activeCaptions[0]
                     ? Math.max(0, currentTime - activeCaptions[0].start)
                     : currentTime}
-                  captionStyle={captionStyle}
-                  templateFontSize={template.fontSize}
-                  templateFontFamily={template.fontFamily}
+                  captionStyle={effectiveStyle}
+                  templateFontSize={effectiveTemplate.fontSize}
+                  templateFontFamily={effectiveTemplate.fontFamily}
                   fixedText={fixedLottie}
                   loop={!fixedLottie}
                   className="h-full w-full"
@@ -424,7 +437,7 @@ export default function CaptionVideoPlayer({
               </div>
             )}
 
-            {activeCaptions.length > 0 && !lottieRaw && template.wordLayout === "bottom-scatter" && (
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout === "bottom-scatter" && (
               <div
                 data-testid="scattered-caption-overlay"
                 aria-label="Scattered bottom caption overlay"
@@ -439,32 +452,32 @@ export default function CaptionVideoPlayer({
                   computeScatteredCaptionLayout(
                     segment,
                     currentTime,
-                    template,
-                    captionStyle,
+                    effectiveTemplate,
+                    effectiveStyle,
                     stageWidth,
                     stageHeight
                   ).map((word, index) => (
                     <span
                       key={`${segment.id}-${index}`}
-                      dir={captionStyle.rtl ? "rtl" : "ltr"}
+                      dir={effectiveStyle.rtl ? "rtl" : "ltr"}
                       style={{
                         position: "absolute",
                         left: `${word.x}%`,
                         top: `${word.y}%`,
                         transform: `translate(-50%, -50%) translate(${word.translateX}px, ${word.translateY}px) scale(${word.scale})`,
                         transformOrigin: "center",
-                        fontFamily: `"${captionStyle.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif`,
+                        fontFamily: `"${effectiveStyle.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif`,
                         fontSize: `${word.fontSize}px`,
-                        fontWeight: captionStyle.bold ? 800 : 400,
+                        fontWeight: effectiveStyle.bold ? 800 : 400,
                         lineHeight: 1.05,
                         color: word.color,
                         opacity: word.opacity,
                         whiteSpace: "nowrap",
                         textAlign: "center",
-                        textShadow: `0 2px 6px rgba(0,0,0,0.85), 0 0 14px ${template.colors.outline}`,
+                        textShadow: `0 2px 6px rgba(0,0,0,0.85), 0 0 14px ${effectiveTemplate.colors.outline}`,
                         WebkitTextStroke:
-                          captionStyle.outlineWidth > 0
-                            ? `${Math.max(0.5, captionStyle.outlineWidth * stageHeight / 1080)}px ${template.colors.outline}`
+                          effectiveStyle.outlineWidth > 0
+                            ? `${Math.max(0.5, effectiveStyle.outlineWidth * stageHeight / 1080)}px ${effectiveTemplate.colors.outline}`
                             : undefined,
                         willChange: "transform, opacity",
                         transition: "transform 90ms ease-out, opacity 90ms linear",
@@ -477,7 +490,7 @@ export default function CaptionVideoPlayer({
               </div>
             )}
 
-            {activeCaptions.length > 0 && !lottieRaw && template.wordLayout !== "bottom-scatter" && (
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && (
               <div
                 className="pointer-events-none absolute left-1/2 top-1/2 z-10"
                 style={{
@@ -489,8 +502,8 @@ export default function CaptionVideoPlayer({
                 <div
                   data-testid="live-caption-overlay"
                   style={{
-                    left: `${captionStyle.positionX}%`,
-                    top: `${captionStyle.positionY}%`,
+                    left: `${effectiveStyle.positionX}%`,
+                    top: `${effectiveStyle.positionY}%`,
                     transform: "translate(-50%, -50%)",
                     width: `${liveCaptionWidth}%`,
                     textAlign,
@@ -498,27 +511,27 @@ export default function CaptionVideoPlayer({
                   className="pointer-events-none absolute z-10 flex flex-col items-center gap-1"
                 >
                   {activeCaptions.map((segment) => {
-                    const frame = computePreviewFrameState(segment, currentTime, template, captionStyle);
+                    const frame = computePreviewFrameState(segment, currentTime, effectiveTemplate, effectiveStyle);
                     return (
                       <div
                         key={segment.id}
-                        dir={captionStyle.rtl ? "rtl" : "ltr"}
+                        dir={effectiveStyle.rtl ? "rtl" : "ltr"}
                         style={{
-                        fontFamily: `"${captionStyle.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif`,
+                        fontFamily: `"${effectiveStyle.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif`,
                         fontSize: `${scaledFontPx}px`,
-                        fontWeight: captionStyle.bold ? 700 : 400,
-                        fontStyle: captionStyle.italic ? "italic" : "normal",
-                        letterSpacing: template.letterSpacing ? `${template.letterSpacing}px` : undefined,
+                        fontWeight: effectiveStyle.bold ? 700 : 400,
+                        fontStyle: effectiveStyle.italic ? "italic" : "normal",
+                        letterSpacing: effectiveTemplate.letterSpacing ? `${effectiveTemplate.letterSpacing}px` : undefined,
                         lineHeight: 1.25,
                         opacity: frame.containerOpacity,
                         transform: `translateY(${frame.containerTranslateY}px)`,
-                        backgroundColor: captionStyle.background
-                          ? hexToRgba(captionStyle.backgroundColor, captionStyle.backgroundOpacity)
+                        backgroundColor: effectiveStyle.background
+                          ? hexToRgba(effectiveStyle.backgroundColor, effectiveStyle.backgroundOpacity)
                           : "transparent",
-                        padding: captionStyle.background
+                        padding: effectiveStyle.background
                           ? `${scaledPaddingY}px ${scaledPaddingX}px`
                           : "0px 4px",
-                        borderRadius: captionStyle.background ? `${template.boxRadius}px` : "0px",
+                        borderRadius: effectiveStyle.background ? `${effectiveTemplate.boxRadius}px` : "0px",
                         textShadow: outlineShadow,
                         maxWidth: "100%",
                         }}

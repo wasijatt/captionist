@@ -17,6 +17,7 @@ export async function exportViaCanvasRecorder(options: {
   captions: CaptionSegment[];
   template: CaptionTemplate;
   style: CaptionStyle;
+  allTemplates?: CaptionTemplate[];
   transparentOnly?: boolean;
   targetHeight?: number;
   durationSeconds?: number;
@@ -27,6 +28,7 @@ export async function exportViaCanvasRecorder(options: {
     captions,
     template,
     style,
+    allTemplates,
     transparentOnly = false,
     targetHeight,
     onProgress,
@@ -126,7 +128,8 @@ export async function exportViaCanvasRecorder(options: {
             captions,
             video.currentTime,
             template,
-            style
+            style,
+            allTemplates
           );
           onProgress?.(Math.min(99, Math.round((video.currentTime / totalDuration) * 100)));
           rafId = requestAnimationFrame(drawFrame);
@@ -138,7 +141,7 @@ export async function exportViaCanvasRecorder(options: {
       const step = 1 / 30;
       for (let t = 0; t <= totalDuration; t += step) {
         ctx.clearRect(0, 0, width, height);
-        renderCaptionFrameToCanvas(ctx, width, height, captions, t, template, style);
+        renderCaptionFrameToCanvas(ctx, width, height, captions, t, template, style, allTemplates);
         onProgress?.(Math.min(99, Math.round((t / totalDuration) * 100)));
         await new Promise((r) => setTimeout(r, 16));
       }
