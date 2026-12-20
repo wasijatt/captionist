@@ -94,6 +94,7 @@ import {
   getLexiconForScript,
   type UserDictionaryEntry,
 } from "@/lib/captions/lexicon";
+import { isHinglishMode, isRealEnglishWord } from "@/lib/captions/englishHighlight";
 import { exportJsonlCorrections, loadCorrections, saveCorrection, type SavedCorrection } from "@/lib/learning";
 import type { FFmpeg } from "@ffmpeg/ffmpeg";
 import { getDefaultOutputScript, OUTPUT_FORMAT_CONFIG, OUTPUT_FORMAT_IDS, SOURCE_LANGUAGE_CONFIG, SOURCE_LANGUAGE_IDS } from "@/lib/languages";
@@ -1533,26 +1534,52 @@ export default function UploadPage() {
                             className="w-full resize-none rounded bg-transparent px-1 py-0.5 text-sm font-medium focus:outline-none"
                           />
 
-                          {caption.text
-                            .split(/\s+/)
-                            .some((tok) => unreviewedWordSet.has(tok.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "").toLowerCase())) && (
-                            <p className="px-1 text-[11px] text-slate-500">
-                              {caption.text.split(/(\s+)/).map((part, pIdx) => {
-                                const clean = part.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "").toLowerCase();
-                                if (clean && unreviewedWordSet.has(clean)) {
-                                  return (
-                                    <span
-                                      key={pIdx}
-                                      className="underline decoration-dotted decoration-slate-400 underline-offset-4"
-                                    >
-                                      {part}
-                                    </span>
-                                  );
-                                }
-                                return <span key={pIdx}>{part}</span>;
-                              })}
-                            </p>
-                          )}
+                          {(() => {
+                            const hinglishActive = isHinglishMode(
+                              caption.sourceLanguage ?? inputLanguage,
+                              caption.outputScript ?? outputScript
+                            );
+                            const tokens = caption.text.split(/\s+/);
+                            const hasEnglish = hinglishActive && tokens.some((tok) => isRealEnglishWord(tok));
+                            const hasUnreviewed = tokens.some((tok) =>
+                              unreviewedWordSet.has(tok.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "").toLowerCase())
+                            );
+                            if (!hasEnglish && !hasUnreviewed) return null;
+                            return (
+                              <p className="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 px-1 text-[11px] leading-relaxed text-slate-600">
+                                {caption.text.split(/(\s+)/).map((part, pIdx) => {
+                                  if (!part.trim()) return <span key={pIdx}>{part}</span>;
+                                  const clean = part.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "").toLowerCase();
+                                  const isUnrev = Boolean(clean && unreviewedWordSet.has(clean));
+                                  const isEng = hinglishActive && isRealEnglishWord(part);
+                                  if (isEng) {
+                                    return (
+                                      <span
+                                        key={pIdx}
+                                        className={`inline-flex items-center rounded-md border border-emerald-500/35 bg-emerald-50 px-1.5 py-0 font-semibold text-emerald-900 ${
+                                          isUnrev ? "underline decoration-dotted decoration-slate-500 underline-offset-4" : ""
+                                        }`}
+                                        title="English word (highlighted in Hinglish)"
+                                      >
+                                        {part}
+                                      </span>
+                                    );
+                                  }
+                                  if (isUnrev) {
+                                    return (
+                                      <span
+                                        key={pIdx}
+                                        className="underline decoration-dotted decoration-slate-400 underline-offset-4"
+                                      >
+                                        {part}
+                                      </span>
+                                    );
+                                  }
+                                  return <span key={pIdx}>{part}</span>;
+                                })}
+                              </p>
+                            );
+                          })()}
 
                           <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
                             <input

@@ -74,9 +74,17 @@ export async function POST(request: Request) {
     if (!apiKey) return NextResponse.json({ error: "GROQ_API_KEY is not configured" }, { status: 503 });
 
     const provider = new GroqLlmProvider();
-    const model = process.env.GROQ_LLM_MODEL ?? "llama-3.3-70b-versatile";
+    const modelCandidates = Array.from(
+      new Set(
+        [
+          process.env.GROQ_LLM_MODEL,
+          "openai/gpt-oss-120b",
+          "llama-3.3-70b-versatile",
+        ].filter((m): m is string => Boolean(m && m.trim()))
+      )
+    );
     const lexiconContext = buildLexiconPromptContext(body.outputScript, body.userDictionary ?? []);
-    const systemPrompt = `${scriptInstruction}\n\n${lexiconContext ? `${lexiconContext}\n\n` : ""}Source language: ${body.inputLanguage}. Output: ${outputConfig.label}.\n${glossary}\n${emojiNote}${pairsHint}\nReturn ONLY a JSON array of objects with keys id, start, end, text. Keep EVERY id and timestamp identical, and keep every segment's word count within +/-15% of its input.`;
+    const systemPrompt = `${scriptInstruction}\n\n${lexiconContext ? `${lexiconContext}\n\n` : ""}Source language: ${body.inputLanguage}. Output: ${outputConfig.label}.\n${glossary}\n${emojiNote}${pairsHint}\nCRITICAL SPELLING RULE: Produce exact, natural, error-free spelling for every word. Keep real English words in standard English spelling and Roman Urdu/Hinglish words in clean canonical spelling.\nReturn ONLY a JSON array of objects with keys id, start, end, text. Keep EVERY id and timestamp identical, and keep every segment's word count within +/-15% of its input.`;
 
     const finalSegments: CaptionSegment[] = [];
     const revertedIds: string[] = [];
@@ -100,13 +108,17 @@ export async function POST(request: Request) {
             ? `\nCORRECTION REQUIRED: Previous output failed validation (${lastFailureReason}). Transliterate the source-language words only; English translations are forbidden. Return all ${batch.length} segments with identical id, start, end, and word count within +/-15% per segment.`
             : "";
 
+        const candidateModel =
+          modelCandidates[Math.min(attempt, modelCandidates.length - 1)] ??
+          "llama-3.3-70b-versatile";
+
         try {
           const content = await provider.complete(
             [
               { role: "system", content: `${systemPrompt}${retryHint}` },
               { role: "user", content: userPayload },
             ],
-            { apiKey, model, temperature: 0 }
+            { apiKey, model: candidateModel, temperature: 0 }
           );
           const parsed = parsePostprocessJson(content);
           validation = validateAndMergePostprocess(batch, parsed);
@@ -177,7 +189,7 @@ export async function POST(request: Request) {
         lexicon,
         body.userDictionary ?? [],
         body.outputScript === "roman",
-        body.outputScript === "roman-urdu"
+        body.outputScript === "roman-urdu" || body.outputScript === "roman"
       );
       if (fixedText === segment.text) return segment;
       return {

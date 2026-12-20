@@ -43,7 +43,18 @@ export const BUILTIN_HINGLISH_LEXICON: LexiconMap = hinglishLexicon;
 export const GENERATED_LEXICON = generatedLexicon as GeneratedLexiconFile;
 
 export function getLexiconForScript(outputScript: string): LexiconMap {
-  if (outputScript === "roman") return BUILTIN_HINGLISH_LEXICON;
+  if (outputScript === "roman") {
+    const merged: LexiconMap = { ...BUILTIN_HINGLISH_LEXICON };
+    for (const entry of [
+      ...GENERATED_LEXICON.english,
+      ...GENERATED_LEXICON.names,
+    ]) {
+      if (!entry.autoReplace) continue;
+      const existing = merged[entry.canonical] ?? [];
+      merged[entry.canonical] = [...new Set([...existing, ...entry.variants])];
+    }
+    return merged;
+  }
   if (outputScript === "roman-urdu") {
     const merged: LexiconMap = { ...BUILTIN_ROMAN_URDU_LEXICON };
     for (const entry of [

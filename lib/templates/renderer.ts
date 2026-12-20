@@ -1,5 +1,6 @@
 import type { CaptionSegment, CaptionStyle, WordTiming } from "../captions/types";
 import { alignCleanedWordsDP, buildLinesFromWords, markAutoEmphasis } from "../captions/align";
+import { isHinglishMode, markEnglishWordsInHinglish } from "../captions/englishHighlight";
 import { assTime, formatAssTextWithScriptFonts, toAssColor } from "../captions/formats";
 import type { CaptionTemplate, TemplateAnimationType } from "./schema";
 import { resolveEffectiveSegmentTemplate } from "./perLine";
@@ -44,7 +45,11 @@ function getEffectiveWords(
     ? segment.words!
     : alignCleanedWordsDP(segment.text, segment.words, segment.start, segment.end);
 
-  return style.autoEmphasis ? markAutoEmphasis(baseWords) : baseWords;
+  const withEmphasis = style.autoEmphasis ? markAutoEmphasis(baseWords) : baseWords;
+  return markEnglishWordsInHinglish(
+    withEmphasis,
+    isHinglishMode(segment.sourceLanguage, segment.outputScript)
+  );
 }
 
 /**
