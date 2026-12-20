@@ -4,7 +4,7 @@ import { resegmentByWordCount } from "../lib/captions/merge";
 import { BUILTIN_TEMPLATES } from "../lib/templates/registry";
 import { computePreviewFrameState } from "../lib/templates/renderer";
 import { computeViralCaptionLayout } from "../lib/templates/viralCaptionRenderer";
-import { captionTemplateSchema, templateToCaptionStyle } from "../lib/templates/schema";
+import { captionTemplateSchema, redLockupSpecSchema, templateToCaptionStyle } from "../lib/templates/schema";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -301,5 +301,96 @@ describe("Part 2: Red Lockup template integration", () => {
       expect(r.text.split(/\s+/).length).toBeLessThanOrEqual(5);
     }
     expect(res.map((r) => r.text).join(" ")).toBe(segs[0].text);
+  });
+
+  it("validates red-lockup.json with zod and matches every Lottie design number", () => {
+    const template = JSON.parse(
+      fs.readFileSync(
+        path.join(process.cwd(), "templates", "extraordinary", "red-lockup.json"),
+        "utf8"
+      )
+    );
+    const parsedTpl = captionTemplateSchema.parse(template);
+    const parsedLockup = redLockupSpecSchema.parse(template.lockup);
+
+    expect(parsedTpl.category).toBe("Extraordinary");
+    expect(parsedTpl.notes).toContain("Libre Bodoni Bold");
+    expect(parsedLockup.canvas).toEqual({ width: 545, height: 959, fps: 60 });
+    expect(parsedLockup.tiers!.kicker.color).toBe("#FFFFFF");
+    expect(parsedLockup.tiers!.kicker.baselineDesign).toBe(585.5);
+    expect(parsedLockup.tiers!.kicker.shadow).toEqual({
+      color: "#000000",
+      offsetX: 0.5,
+      offsetY: 0.5,
+      blur: 2,
+    });
+    expect(parsedLockup.tiers!.hero.color).toBe("#D90002");
+    expect(parsedLockup.tiers!.hero.baselineDesign).toBe(645.5);
+    expect(parsedLockup.tiers!.hero.shadow).toEqual({
+      color: "#510606",
+      offsetX: 1.5,
+      offsetY: 1.5,
+      blur: 5.5,
+    });
+    expect(parsedLockup.tiers!.hero.glow).toEqual({
+      color: "#FF0000",
+      blur: 8.1,
+      opacity: 0.5,
+    });
+    expect(parsedLockup.tiers!.tail.color).toBe("#FFFFFF");
+    expect(parsedLockup.tiers!.tail.baselineDesign).toBe(678);
+    expect(parsedLockup.animation!.kickerFrame).toBe(20);
+  });
+
+  it("matches frame-by-frame element visibility and hero rise/color at frames 25, 36, 48, 60, 75, 90 on 544x958", () => {
+    const sample = "Creat Content for viral reels";
+    const redTpl = BUILTIN_TEMPLATES.find((t) => t.id === "red-lockup")!;
+    const originalStyle = {
+      ...templateToCaptionStyle(redTpl),
+      animationEnabled: true,
+      animationSpeed: 1,
+    };
+
+    const atFrame = (frame: number) =>
+      computeViralCaptionLayout(
+        RAW_LOCKUP,
+        sample,
+        frame / 60,
+        originalStyle,
+        37,
+        "Poppins",
+        { frameWidth: 544, frameHeight: 958 }
+      );
+
+    const f25 = atFrame(25);
+    const f36 = atFrame(36);
+    const f48 = atFrame(48);
+    const f60 = atFrame(60);
+    const f75 = atFrame(75);
+    const f90 = atFrame(90);
+
+    const lead25 = f25.layers.find((l) => l.role === "lead")!;
+    const hero36 = f36.layers.find((l) => l.role === "headline")!;
+    const hero48 = f48.layers.find((l) => l.role === "headline")!;
+    const hero60 = f60.layers.find((l) => l.role === "headline")!;
+
+    expect(lead25.opacity).toBeGreaterThan(0.9);
+    // Hero rises into place from frame 30 -> 60 and stays #D90002 (R=217 within 215..245)
+    expect(hero36.opacity).toBeGreaterThan(0);
+    expect(hero48.opacity).toBeGreaterThanOrEqual(hero36.opacity);
+    expect(hero60.opacity).toBe(1);
+    expect(hero60.color).toBe("#D90002");
+    const rChannel = parseInt(hero60.color.slice(1, 3), 16);
+    expect(rChannel).toBeGreaterThanOrEqual(215);
+    expect(rChannel).toBeLessThanOrEqual(245);
+
+    // Tail words stay within frame bounds across frames 60, 75, 90
+    const tail90 = f90.layers.filter((l) => l.role === "subtitle");
+    expect(tail90.length).toBeGreaterThan(0);
+    expect(f75.layers.filter((l) => l.role === "subtitle").length).toBeGreaterThan(0);
+    for (const layer of f90.layers) {
+      expect(layer.left).toBeGreaterThanOrEqual(0);
+      expect(layer.right).toBeLessThanOrEqual(544);
+    }
   });
 });

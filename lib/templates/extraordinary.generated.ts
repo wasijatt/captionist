@@ -44,6 +44,7 @@ export const EXTRAORDINARY_TEMPLATES: unknown[] = [
     "featured": true,
     "italic": false,
     "letterSpacing": 0,
+    "notes": "Hero typeface uses Libre Bodoni Bold (SIL OFL, 0.84x size correction) as a substitute for Bodoni MT Bold; all positions, colors, shadows, glow, and frame timings match the original design.",
     "source": {
       "lottie": "/templates/extraordinary/source/Caption_templete.json",
       "preview": "/templates/extraordinary/source/Caption_templete_preview.mp4"

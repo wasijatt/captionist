@@ -1,6 +1,7 @@
 import type { CaptionSegment, CaptionStyle } from "@/lib/captions/types";
 import type { CaptionTemplate } from "./schema";
 import { renderCaptionFrameToCanvas } from "./canvasRenderer";
+import { ensureLockupFontsLoaded } from "./fonts";
 
 export interface VerificationResult {
   beforeUrl: string;
@@ -41,6 +42,7 @@ export async function exportViaCanvasRecorder(options: {
   const mimeType = mimeCandidates.find((m) =>
     typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(m)
   );
+  await ensureLockupFontsLoaded();
   if (!mimeType) {
     throw new Error(
       transparentOnly

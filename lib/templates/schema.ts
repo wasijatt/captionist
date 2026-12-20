@@ -19,6 +19,69 @@ export const templateAnimationTypeSchema = z.enum([
 
 export type TemplateAnimationType = z.infer<typeof templateAnimationTypeSchema>;
 
+const lockupShadowSchema = z.object({
+  color: z.string(),
+  offsetX: z.number(),
+  offsetY: z.number(),
+  blur: z.number().min(0),
+});
+
+const lockupGlowSchema = z.object({
+  color: z.string(),
+  blur: z.number().min(0),
+  opacity: z.number().min(0).max(1),
+});
+
+const lockupTierSpecSchema = z.object({
+  fontFamily: z.string(),
+  fontWeight: z.number().int().min(100).max(900),
+  fontSize: z.number().positive(),
+  renderFontSize: z.number().positive().optional(),
+  color: z.string(),
+  inkCenterRatio: z.number().optional(),
+  baselineDesign: z.number(),
+  gapDesign: z.number().optional(),
+  shadow: lockupShadowSchema.optional(),
+  glow: lockupGlowSchema.optional(),
+});
+
+export const redLockupSpecSchema = z.object({
+  canvas: z.object({
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+    fps: z.number().positive(),
+  }).optional(),
+  tiers: z.object({
+    kicker: lockupTierSpecSchema,
+    hero: lockupTierSpecSchema,
+    tail: lockupTierSpecSchema,
+  }).optional(),
+  animation: z.object({
+    kickerFrame: z.number().min(0),
+    heroStartFrame: z.number().min(0),
+    heroEndFrame: z.number().min(0),
+    heroRiseDesign: z.number(),
+    tailFrames: z.array(z.number().min(0)).min(1),
+    easing: z.tuple([z.number(), z.number(), z.number(), z.number()]),
+    defaultStartDelayMs: z.number().min(0).default(0),
+    originalStartDelayFrames: z.number().min(0).default(20),
+  }).optional(),
+  layout: z.object({
+    safeWidthRatio: z.number().positive().max(1),
+    safeMarginRatio: z.number().min(0).max(0.5),
+    kickerNestleGapDesign: z.number(),
+    kickerBaselineGapDesign: z.number(),
+    tailBaselineGapDesign: z.number(),
+    tailRightInsetDesign: z.number(),
+    tailClearanceDesign: z.number(),
+    stackGapDesign: z.number(),
+    minimumUniformScale: z.number().positive().max(1),
+  }).optional(),
+  heroWordChoice: z.enum(["second", "longest", "last", "emphasis"]).optional(),
+  kickerPlacement: z.enum(["nestle", "above"]).optional(),
+  wordsPerCaption: z.number().int().min(1).max(12).optional(),
+}).passthrough();
+
 const lockupTextTierStyleSchema = z.object({
   fontFamily: z.string().optional(),
   sizeScale: z.number().min(40).max(220).optional(),
@@ -45,7 +108,8 @@ export const captionTemplateSchema = z.object({
     motionDurationMs: z.number().min(180).max(1000),
   }).optional(),
   supportedScripts: z.array(z.enum(["latin", "urdu", "devanagari", "english"])).optional(),
-  lockup: z.record(z.string(), z.unknown()).optional(),
+  lockup: redLockupSpecSchema.optional(),
+  notes: z.string().optional(),
   category: z.enum(["Bold", "Creator", "Minimal", "Kinetic", "Social", "Urdu & Roman", "Extraordinary"]),
   fontFamily: z.string().min(1),
   fontWeight: z.union([z.literal(400), z.literal(600), z.literal(700), z.literal(800)]).default(700),

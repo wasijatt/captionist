@@ -466,6 +466,71 @@ export default function CaptionDesignPanel({
                   <p className="mt-0.5 text-[10px] text-[var(--muted)]">
                     Set the kicker, hero, and tail independently for a reel-ready lockup.
                   </p>
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        patch({
+                          fontSize: activeTemplate.fontSize,
+                          textSizePercent: 100,
+                          kickerSizeScale: 100,
+                          headlineSizeScale: 100,
+                          tailSizeScale: 100,
+                          smallTextScale: 100,
+                        })
+                      }
+                      className="rounded border border-violet-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-violet-900 hover:bg-violet-100"
+                    >
+                      Original size (100%)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        patch({
+                          animationEnabled: true,
+                          animationSpeed: 1,
+                          animationConfig: {
+                            ...(style.animationConfig ?? DEFAULT_ANIMATION_CONFIG),
+                            syncMode: "design",
+                            startDelayMs: Math.round((20 / 60) * 1000),
+                            speed: 1,
+                          },
+                        })
+                      }
+                      className="rounded border border-violet-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-violet-900 hover:bg-violet-100"
+                    >
+                      Original timing
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        patch({
+                          fontSize: activeTemplate.fontSize,
+                          textSizePercent: 100,
+                          kickerSizeScale: 100,
+                          headlineSizeScale: 100,
+                          tailSizeScale: 100,
+                          smallTextScale: 100,
+                          animationEnabled: true,
+                          animationSpeed: 1,
+                          animationConfig: {
+                            ...(style.animationConfig ?? DEFAULT_ANIMATION_CONFIG),
+                            syncMode: "design",
+                            startDelayMs: Math.round((20 / 60) * 1000),
+                            speed: 1,
+                          },
+                        })
+                      }
+                      className="rounded bg-violet-700 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-violet-800"
+                    >
+                      Original design
+                    </button>
+                  </div>
+                  {activeTemplate.notes && (
+                    <p className="mt-1.5 rounded border border-slate-200 bg-white/80 px-2 py-1 text-[10px] text-slate-600">
+                      {activeTemplate.notes}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   {LOCKUP_TIERS.map((tier) => (

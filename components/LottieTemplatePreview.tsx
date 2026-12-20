@@ -5,6 +5,7 @@ import type { CaptionStyle } from "@/lib/captions/types";
 import { cloneLottieWithCaption } from "@/lib/templates/lottieText";
 import { DEFAULT_CAPTION_STYLE } from "@/lib/captions/types";
 import { computeViralCaptionLayout } from "@/lib/templates/viralCaptionRenderer";
+import { ensureLockupFontsLoaded } from "@/lib/templates/fonts";
 
 interface LottieTemplatePreviewProps {
   raw: unknown;
@@ -39,6 +40,10 @@ export default function LottieTemplatePreview({
     !fixedText &&
     Array.isArray(rawData?.layers) &&
     rawData.layers.some((layer: any) => layer?.ty === 5 && String(layer?.nm || "").trim() === "Content");
+
+  useEffect(() => {
+    void ensureLockupFontsLoaded();
+  }, []);
 
   useEffect(() => {
     if (!dynamicLayout) return;
