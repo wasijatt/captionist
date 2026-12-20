@@ -141,6 +141,10 @@ export default function UploadPage() {
   const [seekRequest, setSeekRequest] = useState<{ time: number; seq: number } | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [videoDims, setVideoDims] = useState<{ width: number; height: number }>({
+    width: 1080,
+    height: 1920,
+  });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pcmSamples, setPcmSamples] = useState<Float32Array | undefined>(undefined);
   const [coverageSummary, setCoverageSummary] = useState("");
@@ -1719,6 +1723,7 @@ export default function UploadPage() {
             allTemplates={allTemplates}
             seekRequest={seekRequest}
             onTimeUpdate={handlePlayerTime}
+            onVideoDimensions={(w, h) => setVideoDims({ width: w, height: h })}
             onReplaceFile={() => fileRef.current?.click()}
             onCaptionStyleChange={setCaptionStyle}
           />
@@ -1748,6 +1753,8 @@ export default function UploadPage() {
             pushHistory(next);
           }}
           onChange={setCaptionStyle}
+          videoWidth={videoDims.width}
+          videoHeight={videoDims.height}
         />
       </div>
       <MyDictionaryModal

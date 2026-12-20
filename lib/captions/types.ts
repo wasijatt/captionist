@@ -63,6 +63,7 @@ export const DEFAULT_CAPTION_LINE_SETTINGS: CaptionLineSettings = {
 export interface CaptionStyle {
   fontFamily: string;
   fontSize: number;
+  textSizePercent?: number;
   bold: boolean;
   italic: boolean;
   uppercase: boolean;
@@ -120,6 +121,7 @@ export interface CaptionStyle {
 export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
   fontFamily: "Poppins",
   fontSize: 48,
+  textSizePercent: 100,
   bold: true,
   italic: false,
   uppercase: false,

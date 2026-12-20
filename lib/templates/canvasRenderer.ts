@@ -5,6 +5,7 @@ import { cloneLottieWithCaption } from "./lottieText";
 import { drawViralCaptionToCanvas } from "./viralCaptionRenderer";
 import { computeScatteredCaptionLayout } from "./scatterRenderer";
 import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "./perLine";
+import { computeResponsiveFontSize } from "./sizing";
 
 const lottieCanvasCache = new Map<string, { canvas: HTMLCanvasElement; animation: any }>();
 
@@ -178,10 +179,26 @@ export function renderCaptionFrameToCanvas(
   if (!activeSegment) return;
 
   const scale = height / 1080;
-  const fontSize = Math.max(14, Math.round(effectiveStyle.fontSize * scale));
   const weight = effectiveStyle.bold ? "700" : "400";
   const fontStyle = effectiveStyle.italic ? "italic" : "normal";
-  const fontStack = `${fontStyle} ${weight} ${fontSize}px "${effectiveStyle.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif`;
+  const buildFont = (px: number) =>
+    `${fontStyle} ${weight} ${px}px "${effectiveStyle.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif`;
+
+  const fontSize = computeResponsiveFontSize({
+    frameWidth: width,
+    frameHeight: height,
+    textSizePercent: effectiveStyle.textSizePercent ?? 100,
+    text: activeSegment.text,
+    maxWidthRatio: 0.8,
+    measureWidth: (px, sample) => {
+      ctx.save();
+      ctx.font = buildFont(px);
+      const w = ctx.measureText(sample).width;
+      ctx.restore();
+      return w;
+    },
+  });
+  const fontStack = buildFont(fontSize);
 
   ctx.save();
   ctx.font = fontStack;

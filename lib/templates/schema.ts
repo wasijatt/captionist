@@ -106,6 +106,7 @@ export function templateToCaptionStyle(template: CaptionTemplate): CaptionStyle 
   return {
     fontFamily: template.fontFamily,
     fontSize: template.fontSize,
+    textSizePercent: 100,
     bold: template.fontWeight >= 700,
     italic: template.italic,
     uppercase: template.uppercase,

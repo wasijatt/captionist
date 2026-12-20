@@ -9,6 +9,7 @@ import type { CaptionTemplate } from "@/lib/templates/schema";
 import { computePreviewFrameState } from "@/lib/templates/renderer";
 import { computeScatteredCaptionLayout } from "@/lib/templates/scatterRenderer";
 import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "@/lib/templates/perLine";
+import { computeResponsiveFontSize } from "@/lib/templates/sizing";
 import LottieTemplatePreview from "./LottieTemplatePreview";
 
 interface CaptionVideoPlayerProps {
@@ -19,6 +20,7 @@ interface CaptionVideoPlayerProps {
   allTemplates?: CaptionTemplate[];
   seekRequest: { time: number; seq: number } | null;
   onTimeUpdate?: (time: number, duration: number) => void;
+  onVideoDimensions?: (width: number, height: number) => void;
   onReplaceFile?: () => void;
   onCaptionStyleChange?: (style: CaptionStyle) => void;
 }
@@ -53,6 +55,7 @@ export default function CaptionVideoPlayer({
   allTemplates,
   seekRequest,
   onTimeUpdate,
+  onVideoDimensions,
   onReplaceFile,
   onCaptionStyleChange,
 }: CaptionVideoPlayerProps) {
@@ -192,6 +195,9 @@ export default function CaptionVideoPlayer({
 
     const onLoadedData = () => {
       setMediaError(null);
+      if (videoRef.current?.videoWidth && videoRef.current?.videoHeight) {
+        onVideoDimensions?.(videoRef.current.videoWidth, videoRef.current.videoHeight);
+      }
       syncNow();
     };
 
@@ -305,7 +311,13 @@ export default function CaptionVideoPlayer({
   };
 
   const scaleFactor = stageHeight / 1080;
-  const scaledFontPx = Math.max(12, Math.round(scaleFactor * effectiveStyle.fontSize));
+  const scaledFontPx = computeResponsiveFontSize({
+    frameWidth: stageWidth,
+    frameHeight: stageHeight,
+    textSizePercent: effectiveStyle.textSizePercent ?? 100,
+    text: activeSegment?.text,
+    maxWidthRatio: 0.8,
+  });
   const liveCaptionWidth = Math.min(
     88,
     Math.min(effectiveStyle.positionX, 100 - effectiveStyle.positionX) * 2

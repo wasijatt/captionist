@@ -18,6 +18,7 @@ import type { CaptionAlignment, CaptionPosition, CaptionStyle } from "@/lib/capt
 import type { CaptionTemplate } from "@/lib/templates/schema";
 import { BUILTIN_TEMPLATES } from "@/lib/templates/registry";
 import { DEFAULT_ANIMATION_CONFIG } from "@/lib/templates/animation";
+import { computeResponsiveFontSize, DEFAULT_TEXT_SIZE_PERCENT, TEXT_SIZE_PRESETS } from "@/lib/templates/sizing";
 import LottieTemplatePreview from "./LottieTemplatePreview";
 import AnimationControlsPanel from "./AnimationControlsPanel";
 import Toggle from "./Toggle";
@@ -38,6 +39,8 @@ interface CaptionDesignPanelProps {
   onToggleFeatured: (id: string) => void;
   onResegmentByWordCount?: (wordsPerCaption: number) => void;
   onChange: (next: CaptionStyle) => void;
+  videoWidth?: number;
+  videoHeight?: number;
 }
 
 const FONT_OPTIONS = [
@@ -108,6 +111,8 @@ export default function CaptionDesignPanel({
   onToggleFeatured,
   onResegmentByWordCount,
   onChange,
+  videoWidth = 1080,
+  videoHeight = 1920,
 }: CaptionDesignPanelProps) {
   const [tab, setTab] = useState<"templates" | "customize" | "animation">("templates");
   const [search, setSearch] = useState("");
@@ -733,20 +738,60 @@ export default function CaptionDesignPanel({
                 </select>
               </label>
 
-              {activeTemplate.wordLayout !== "bottom-scatter" && (
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-500">Size ({style.fontSize}px)</span>
-                  <input
-                    type="range"
-                    min={24}
-                    max={84}
-                    step={2}
-                    value={style.fontSize}
-                    onChange={(e) => patch({ fontSize: Number(e.target.value) })}
-                    className="w-32 accent-emerald-500"
-                  />
-                </div>
-              )}
+              {activeTemplate.wordLayout !== "bottom-scatter" && (() => {
+                const sizePct = style.textSizePercent ?? DEFAULT_TEXT_SIZE_PERCENT;
+                const resolvedPx = computeResponsiveFontSize({
+                  frameWidth: videoWidth,
+                  frameHeight: videoHeight,
+                  textSizePercent: sizePct,
+                });
+                return (
+                  <div className="space-y-1.5 rounded-lg border border-slate-200/80 bg-slate-50/70 p-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-slate-700">
+                        Text size{" "}
+                        <span className="font-mono text-[11px] text-slate-500">
+                          ({sizePct}% • {resolvedPx} px)
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => patch({ textSizePercent: DEFAULT_TEXT_SIZE_PERCENT })}
+                        className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-700 hover:border-emerald-500"
+                        title="Reset text size to Normal (100%)"
+                      >
+                        <RotateCcw size={10} /> Reset size
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1">
+                      {TEXT_SIZE_PRESETS.map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => patch({ textSizePercent: preset.percent })}
+                          className={`rounded border px-2 py-1 text-[11px] font-semibold transition-colors ${
+                            sizePct === preset.percent
+                              ? "border-emerald-700 bg-emerald-700 text-white"
+                              : "border-slate-200 bg-white text-slate-700 hover:border-emerald-500"
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
+                    <input
+                      type="range"
+                      min={50}
+                      max={200}
+                      step={5}
+                      value={sizePct}
+                      aria-label="Text size percentage"
+                      onChange={(e) => patch({ textSizePercent: Number(e.target.value) })}
+                      className="w-full accent-emerald-700"
+                    />
+                  </div>
+                );
+              })()}
 
               <div className="flex items-center justify-between gap-2">
                 <span className="text-slate-500">Words / line ({style.maxWordsPerLine})</span>
