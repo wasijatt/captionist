@@ -126,6 +126,7 @@ describe("Part 1: Roman Urdu & Hinglish canonical spelling", () => {
     expect((hiPrompt.match(/^\d+\.\s+Input:/gm) ?? []).length).toBeGreaterThanOrEqual(40);
     expect(hiPrompt).toContain("SPELLING AUDIT BEFORE RETURNING JSON");
     expect(hiPrompt).toContain("NOT a global letter replacement");
-    expect(hiPrompt).toContain("do not double `a`, `e`, or `o`");
+    expect(hiPrompt).toContain("Pakistani Roman Urdu");
+    expect(hiPrompt).toContain("NEVER output Devanagari");
   });
 });

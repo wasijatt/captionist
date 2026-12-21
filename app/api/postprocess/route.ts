@@ -83,8 +83,12 @@ export async function POST(request: Request) {
         ].filter((m): m is string => Boolean(m && m.trim()))
       )
     );
+    const pakistaniRoman = body.outputScript === "roman-urdu" || body.outputScript === "roman";
     const lexiconContext = buildLexiconPromptContext(body.outputScript, body.userDictionary ?? []);
-    const systemPrompt = `${scriptInstruction}\n\n${lexiconContext ? `${lexiconContext}\n\n` : ""}Source language: ${body.inputLanguage}. Output: ${outputConfig.label}.\n${glossary}\n${emojiNote}${pairsHint}\nCRITICAL SPELLING RULE: Produce exact, natural, error-free spelling for every word. Keep real English words in standard English spelling and Roman Urdu/Hinglish words in clean canonical spelling.\nReturn ONLY a JSON array of objects with keys id, start, end, text. Keep EVERY id and timestamp identical, and keep every segment's word count within +/-15% of its input.`;
+    const scriptLock = pakistaniRoman
+      ? "OUTPUT SCRIPT IS MANDATORY: write Pakistani Roman Urdu in Latin letters (bohat, ziyada, acha, theek, kyunke, nahi, phool, hai). Keep real English words in standard English spelling. NEVER output Devanagari or Urdu Nastaliq.\n"
+      : "";
+    const systemPrompt = `${scriptInstruction}\n\n${lexiconContext ? `${lexiconContext}\n\n` : ""}Source language: ${body.inputLanguage}. Output: ${outputConfig.label}.\n${glossary}\n${emojiNote}${pairsHint}\n${scriptLock}CRITICAL SPELLING RULE: Produce exact, natural, error-free spelling for every word. Keep real English words in standard English spelling and Pakistani Roman Urdu words in clean canonical spelling.\nReturn ONLY a JSON array of objects with keys id, start, end, text. Keep EVERY id and timestamp identical, and keep every segment's word count within +/-15% of its input.`;
 
     const finalSegments: CaptionSegment[] = [];
     const revertedIds: string[] = [];
@@ -188,7 +192,7 @@ export async function POST(request: Request) {
         segment.text,
         lexicon,
         body.userDictionary ?? [],
-        body.outputScript === "roman",
+        false,
         body.outputScript === "roman-urdu" || body.outputScript === "roman"
       );
       if (fixedText === segment.text) return segment;

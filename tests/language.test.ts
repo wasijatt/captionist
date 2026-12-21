@@ -31,9 +31,9 @@ afterEach(() => {
 describe("language configuration and prompt loading", () => {
   it("maps Roman Urdu and Hinglish to source whisper codes and intended Roman outputs", () => {
     expect(getSourceLanguageConfig("roman-urdu").whisperLanguage).toBe("ur");
-    expect(getSourceLanguageConfig("hinglish").whisperLanguage).toBe("hi");
+    expect(getSourceLanguageConfig("hinglish").whisperLanguage).toBe("ur");
     expect(getDefaultOutputScript("roman-urdu")).toBe("roman-urdu");
-    expect(getDefaultOutputScript("hinglish")).toBe("roman");
+    expect(getDefaultOutputScript("hinglish")).toBe("roman-urdu");
   });
 
   it("throws for unknown language and output IDs without a fallback", () => {
@@ -94,7 +94,7 @@ describe("mocked language route integration", () => {
     process.env.GROQ_API_KEY = "test-key";
     const mockedFetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
       const body = init?.body as FormData;
-      expect(body.get("language")).toBe("hi");
+      expect(body.get("language")).toBe("ur");
       expect(body.get("temperature")).toBe("0");
       return new Response(JSON.stringify({ segments: [{ id: 1, start: 0, end: 1, text: "यार ये वीडियो बहुत मस्त है" }] }), { status: 200 });
     });
@@ -105,7 +105,7 @@ describe("mocked language route integration", () => {
     const data = await response.json();
     expect(response.status).toBe(200);
     expect(mockedFetch.mock.calls[0][0]).toContain("/audio/transcriptions");
-    expect(data.whisperLanguage).toBe("hi");
+    expect(data.whisperLanguage).toBe("ur");
     expect(data.outputLabel).toBe("Hinglish (Roman)");
   });
 
@@ -154,7 +154,7 @@ describe("mocked language route integration", () => {
     }));
     const data = await response.json();
     expect(response.status).toBe(200);
-    expect(data.segments[0].text).toBe("Zindagi mein mehnat karni hai in California, phol khil gaye");
+    expect(data.segments[0].text).toBe("Zindagi mein mehnat karni hai in California, phool khil gaye");
   });
 
   it("retries English Roman output and returns marked source transliteration, never English", async () => {

@@ -213,7 +213,8 @@ export default function UploadPage() {
     saveUserDictionary(nextDict);
     const lexicon = getLexiconForScript(outputScript);
     const updatedCaptions = captions.map((c) => {
-      const fixed = applyCanonicalLexicon(c.text, lexicon, nextDict, outputScript === "roman", outputScript === "roman-urdu");
+      const pakistaniRoman = outputScript === "roman" || outputScript === "roman-urdu";
+      const fixed = applyCanonicalLexicon(c.text, lexicon, nextDict, false, pakistaniRoman);
       return fixed === c.text
         ? c
         : { ...c, text: fixed, words: alignWordsToText(fixed, c.start, c.end, c.words) };
@@ -520,7 +521,8 @@ export default function UploadPage() {
     saveUserDictionary(nextDict);
     const lexicon = getLexiconForScript(outputScript);
     const updatedCaptions = captions.map((c) => {
-      const fixed = applyCanonicalLexicon(c.text, lexicon, nextDict, outputScript === "roman");
+      const pakistaniRoman = outputScript === "roman" || outputScript === "roman-urdu";
+      const fixed = applyCanonicalLexicon(c.text, lexicon, nextDict, false, pakistaniRoman);
       return fixed === c.text
         ? c
         : { ...c, text: fixed, words: alignWordsToText(fixed, c.start, c.end, c.words) };

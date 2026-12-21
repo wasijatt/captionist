@@ -2,6 +2,14 @@ import type { CaptionSegment } from "./types";
 import { alignWordsToText } from "./merge";
 import { applyConsonantValidatorToText, type WordPair } from "./lexicon";
 import { isCharacterChangeWithinLimit } from "./quality";
+import { isLatinScriptOnly } from "./transliteration";
+
+const NON_LATIN_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\u0900-\u097F]/u;
+
+/** Devanagari or Nastaliq rewritten into Latin is a script change, not a wording rewrite. */
+export function isScriptConversion(inputText: string, outputText: string): boolean {
+  return NON_LATIN_SCRIPT.test(inputText) && isLatinScriptOnly(outputText);
+}
 
 export interface PostprocessValidation {
   validAll: boolean;
@@ -120,7 +128,7 @@ export function validateAndMergePostprocess(
       return { ...inputSeg };
     }
 
-    if (!isCharacterChangeWithinLimit(inputSeg.text, cleanedText, 0.25)) {
+    if (!isScriptConversion(inputSeg.text, cleanedText) && !isCharacterChangeWithinLimit(inputSeg.text, cleanedText, 0.25)) {
       invalidIds.push(inputSeg.id);
       revertedIds.push(inputSeg.id);
       reasons.push(`Character change exceeds 25% for segment ${inputSeg.id}`);

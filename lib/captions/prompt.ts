@@ -15,7 +15,11 @@ export function buildTranscribePrompt(options: {
   const parts: string[] = [];
 
   const language = getSourceLanguageConfig(options.language);
-  parts.push(`${language.label === "Hinglish" ? "Hinglish Roman script" : language.label}: transcribe as spoken; do not translate. Sample: ${language.whisperSample}.`);
+  const pakistaniRoman = language.id === "hinglish" || language.id === "roman-urdu";
+  const style = pakistaniRoman
+    ? "Pakistani Roman Urdu in Latin letters only, never Devanagari or Nastaliq"
+    : language.label;
+  parts.push(`${style}: transcribe as spoken; do not translate. Sample: ${language.whisperSample}.`);
 
   const glossaryClean = options.glossary?.trim();
   if (glossaryClean) {

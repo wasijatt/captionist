@@ -176,14 +176,15 @@ describe("VAD, silence chunking, and coverage guarantee (P1)", () => {
 
 describe("Hinglish prompt, Whisper confidence, and LLM safeguards (P2)", () => {
   it("keeps Roman-script sample even when glossary and previousText are provided", () => {
-    expect(WHISPER_LANGUAGE_MAP.hinglish).toBe("hi");
+    expect(WHISPER_LANGUAGE_MAP.hinglish).toBe("ur");
     expect(WHISPER_LANGUAGE_MAP.urdu).toBe("ur");
     const prompt = buildTranscribePrompt({
       language: "hinglish",
       glossary: "CaptionForge, Groq",
       previousText: "Pichli baar humne setup kiya tha.",
     });
-    expect(prompt).toContain("Hinglish Roman script");
+    expect(prompt).toContain("Pakistani Roman Urdu in Latin letters only");
+    expect(prompt).toContain("never Devanagari");
     expect(prompt).toContain("CaptionForge, Groq");
     expect(prompt).toContain("Pichli baar humne setup kiya tha.");
   });
@@ -220,5 +221,15 @@ describe("Hinglish prompt, Whisper confidence, and LLM safeguards (P2)", () => {
     expect(validation.revertedIds).toEqual(["2"]);
     expect(validation.segments[0].text).toBe("Yaar ye video bohot mast hai aur clean lag raha");
     expect(validation.segments[1].text).toBe("aaj hum log naya project build kar rahe hain");
+  });
+
+  it("keeps a Latin Pakistani Roman rewrite of Devanagari instead of reverting to Hindi script", () => {
+    const input = [{ id: "1", start: 0, end: 2, text: "यार ये वीडियो बहुत मस्त है" }];
+    const parsed = parsePostprocessJson(JSON.stringify([
+      { id: "1", start: 0, end: 2, text: "yaar ye video bohat mast hai" },
+    ]));
+    const validation = validateAndMergePostprocess(input, parsed);
+    expect(validation.revertedIds).toEqual([]);
+    expect(validation.segments[0].text).toBe("yaar ye video bohat mast hai");
   });
 });

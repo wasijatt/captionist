@@ -12,12 +12,12 @@ export const SOURCE_LANGUAGE_CONFIG = {
   hinglish: {
     id: "hinglish",
     label: "Hinglish",
-    whisperLanguage: "hi",
-    outputScript: "roman",
-    promptFile: "hinglish.md",
+    whisperLanguage: "ur",
+    outputScript: "roman-urdu",
+    promptFile: "roman-urdu.md",
     fontFamily: "Poppins",
     rtl: false,
-    whisperSample: "yar ye video bhot mast hai, aaj hum ek naya feature build kar rahe hain",
+    whisperSample: "yaar ye video bohat acha hai, aaj hum ek naya feature build kar rahe hain",
   },
   urdu: {
     id: "urdu",

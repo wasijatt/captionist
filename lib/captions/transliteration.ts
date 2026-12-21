@@ -12,7 +12,8 @@ const HINDI_WORDS: Record<string, string> = {
   "है": "hai", "हैं": "hain", "नहीं": "nahi", "क्या": "kya", "का": "ka", "की": "ki", "के": "ke",
   "में": "mein", "ये": "ye", "यह": "ye", "वो": "wo", "वह": "wo", "और": "aur", "से": "se",
   "को": "ko", "हो": "ho", "था": "tha", "थी": "thi", "भी": "bhi", "तो": "to", "आप": "aap",
-  "यार": "yaar", "अच्छा": "acha", "बहुत": "bohot",
+  "यार": "yaar", "अच्छा": "acha", "बहुत": "bohat",
+  "ज्यादा": "ziyada", "ज़्यादा": "ziyada", "क्योंकि": "kyunke", "ठीक": "theek",
   "मुझे": "mujhe", "बात": "baat", "समझ": "samajh", "आई": "aayi", "गया": "gaya", "जा": "ja",
   "रहे": "rahe", "आज": "aaj", "मौसम": "mausam", "नाइस": "nice",
 };
@@ -26,11 +27,15 @@ const URDU_CHARS: Record<string, string> = {
   "ّ": "", "ْ": "", "،": ",", "؟": "?",
 };
 
+const HINDI_NUKTA: Record<string, string> = {
+  "फ": "f", "ज": "z", "क": "q", "ख": "kh", "ग": "gh", "ड": "r",
+};
+
 const HINDI_CHARS: Record<string, string> = {
   "अ": "a", "आ": "aa", "इ": "i", "ई": "ee", "उ": "u", "ऊ": "oo", "ऋ": "ri", "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au",
   "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "ng", "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "ny",
   "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n", "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n",
-  "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m", "य": "y", "र": "r", "ल": "l", "व": "v", "श": "sh", "ष": "sh", "स": "s", "ह": "h",
+  "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m", "य": "y", "र": "r", "ल": "l", "व": "w", "श": "sh", "ष": "sh", "स": "s", "ह": "h",
   "ा": "aa", "ि": "i", "ी": "ee", "ु": "u", "ू": "oo", "ृ": "ri", "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ं": "n", "ँ": "n", "ः": "h", "़": "",
   "्": "", "।": ".", ",": ",", "?": "?",
 };
@@ -81,7 +86,9 @@ function transliterateDevanagariWord(word: string): string {
   for (let i = 0; i < chars.length; i++) {
     const char = chars[i];
     if (char === "्") continue;
-    const mapped = HINDI_CHARS[char];
+    const nukta = chars[i + 1] === "़";
+    const mapped = nukta ? HINDI_NUKTA[char] ?? HINDI_CHARS[char] : HINDI_CHARS[char];
+    if (nukta) i += 1;
     if (mapped === undefined) {
       output += /[\u0900-\u097f]/u.test(char) ? "" : char;
       continue;
