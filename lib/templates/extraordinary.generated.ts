@@ -140,7 +140,7 @@ export const EXTRAORDINARY_TEMPLATES: unknown[] = [
         "stackGapDesign": 10,
         "minimumUniformScale": 0.35
       },
-      "heroWordChoice": "second",
+      "heroWordChoice": "longest",
       "kickerPlacement": "nestle",
       "wordsPerCaption": 5
     },

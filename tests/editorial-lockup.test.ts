@@ -90,4 +90,31 @@ describe("Editorial Red Lockup template (exact design, alignment, and 5-word cou
       }
     }
   });
+
+  it("keeps consistent hero/kicker/tail font sizes across different lines and picks a big word as hero", () => {
+    const tpl = getTemplateById("editorial-red-lockup");
+    const style = templateToCaptionStyle(tpl);
+
+    const line1 = computeEditorialLockupLayout("ye hai video edit", 0, style, tpl.fontSize, {
+      frameWidth: 545,
+      frameHeight: 959,
+    });
+    const line2 = computeEditorialLockupLayout("aaj hum content bana rahe", 0, style, tpl.fontSize, {
+      frameWidth: 545,
+      frameHeight: 959,
+    });
+
+    const h1 = line1.layers.find((l) => l.role === "headline")!;
+    const h2 = line2.layers.find((l) => l.role === "headline")!;
+    const k1 = line1.layers.find((l) => l.role === "lead")!;
+    const k2 = line2.layers.find((l) => l.role === "lead")!;
+
+    // Never picks short filler words ("hai", "hum") as the red hero
+    expect(h1.text).toBe("video");
+    expect(h2.text).toBe("content");
+
+    // Uniform consistent font sizes across every line in the video
+    expect(h1.fontSize).toBeCloseTo(h2.fontSize, 2);
+    expect(k1.fontSize).toBeCloseTo(k2.fontSize, 2);
+  });
 });

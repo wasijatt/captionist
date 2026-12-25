@@ -154,6 +154,36 @@ function targetHeroWidthRatio(frameWidth: number, frameHeight: number): number {
   return 0.38; // 16:9
 }
 
+const EDITORIAL_STOP_WORDS = new Set([
+  "a", "an", "the", "is", "are", "was", "were", "in", "on", "of", "to", "for",
+  "at", "by", "or", "and", "ka", "ki", "ke", "ko", "se", "ne", "me", "mein",
+  "main", "ye", "wo", "hai", "hain", "ho", "tha", "thi", "bhi", "hi", "ya",
+  "par", "pe", "ab", "aur",
+]);
+
+function pickEditorialHeroIndex(words: string[]): number {
+  if (words.length <= 1) return 0;
+  if (words.length === 2) return 1;
+
+  // Pick the longest meaningful word as the big red hero.
+  // Keep original reading order: words before hero = kicker, words after = tail.
+  let bestIdx = 1;
+  let bestScore = -1;
+  for (let i = 0; i < words.length; i++) {
+    const clean = words[i].replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+    const lower = clean.toLowerCase();
+    const isStop = EDITORIAL_STOP_WORDS.has(lower);
+    // Prefer words inside the middle of the line slightly on ties so kicker & tail stay balanced.
+    const balanceBonus = i > 0 && i < words.length - 1 ? 0.5 : 0;
+    const score = (isStop ? clean.length * 0.25 : clean.length) + balanceBonus;
+    if (score > bestScore) {
+      bestScore = score;
+      bestIdx = i;
+    }
+  }
+  return bestIdx;
+}
+
 export function computeEditorialLockupLayout(
   text: string,
   currentTime: number,
@@ -165,11 +195,12 @@ export function computeEditorialLockupLayout(
   const frameHeight = Math.max(120, options.frameHeight ?? 959);
   const measure = options.measureText ?? defaultMeasureText;
 
-  // Exact 5-word grouping: word 1 = kicker, word 2 = hero, words 3-5 = tail
+  // Pick the biggest meaningful word as the red hero while preserving reading order.
   const words = text.trim().split(/\s+/).filter(Boolean);
-  const leadText = words.length >= 2 ? words[0] : "";
-  const heroText = words.length >= 2 ? words[1] : (words[0] ?? "");
-  const tailTokens = words.length >= 3 ? words.slice(2) : [];
+  const heroIdx = pickEditorialHeroIndex(words);
+  const leadText = heroIdx > 0 ? words.slice(0, heroIdx).join(" ") : "";
+  const heroText = words[heroIdx] ?? "";
+  const tailTokens = heroIdx < words.length - 1 ? words.slice(heroIdx + 1) : [];
 
   const heroFont = style.headlineFontFamily || "Libre Bodoni";
   const leadFont = style.kickerFontFamily || "Poppins";
@@ -177,36 +208,33 @@ export function computeEditorialLockupLayout(
 
   const userSizeMultiplier = Math.max(0.4, Math.min(2.2, style.fontSize / Math.max(1, templateFontSize)));
   const smallTextMultiplier = Math.max(0.6, Math.min(2.2, (style.smallTextScale ?? 100) / 100));
+  const headlineScale = Math.max(0.4, Math.min(2.2, (style.headlineSizeScale ?? 100) / 100));
   const safeWidth = frameWidth * 0.92;
   const marginX = frameWidth * 0.04;
   const marginY = frameHeight * 0.05;
   const safeHeight = frameHeight - marginY * 2;
 
-  // Proportions matched directly to the 545x959 reference screenshot:
-  // hero Libre Bodoni Bold 110.88px (~76% width on 545px, scaled cleanly per aspect)
+  // FIXED, consistent base font sizes across every line in the video
+  // (derived from frame dimensions — never blown up for short words!).
+  // Reference 545x959: Libre Bodoni Bold 110.88px = 0.1156 * frameHeight.
   const aspect = frameWidth / Math.max(1, frameHeight);
-  const targetWidthRatio = aspect <= 0.85 ? 0.72 : aspect <= 1.2 ? 0.62 : 0.44;
-  const desiredHeroWidth = Math.min(safeWidth, frameWidth * targetWidthRatio * userSizeMultiplier);
+  const heroBaseRatio = aspect <= 0.85 ? 0.115 : aspect <= 1.2 ? 0.135 : 0.14;
+  const heroBaseSize = Math.max(20, frameHeight * heroBaseRatio * userSizeMultiplier * headlineScale);
 
-  let heroSize = Math.max(20, frameHeight * 0.14 * userSizeMultiplier);
+  // Only shrink if a single very long hero word actually overflows safeWidth.
+  let heroSize = heroBaseSize;
   if (heroText) {
     const probe = measure(heroText, heroSize, 700, heroFont);
-    if (probe.width > 0) {
-      heroSize = heroSize * (desiredHeroWidth / probe.width);
-    }
-    heroSize = Math.max(18, Math.min(frameHeight * 0.28, heroSize));
-    const reProbe = measure(heroText, heroSize, 700, heroFont);
-    if (reProbe.width > safeWidth) {
-      heroSize = heroSize * (safeWidth / reProbe.width);
+    if (probe.width > safeWidth && probe.width > 0) {
+      heroSize = Math.max(18, heroSize * (safeWidth / probe.width));
     }
   }
-  heroSize *= Math.max(0.4, Math.min(2.2, (style.headlineSizeScale ?? 100) / 100));
 
-  // Reference font ratios: kicker 37 / 110.88 = 0.334, tail 35 / 110.88 = 0.316
+  // Constant kicker & tail sizes tied to heroBaseSize so shape stays identical across lines.
   const kickerSizeMultiplier = Math.max(0.4, Math.min(2.2, (style.kickerSizeScale ?? 100) / 100));
   const tailSizeMultiplier = Math.max(0.4, Math.min(2.2, (style.tailSizeScale ?? 100) / 100));
-  let leadSize = Math.max(10, heroSize * 0.334 * smallTextMultiplier * kickerSizeMultiplier);
-  let tailSize = Math.max(10, heroSize * 0.316 * smallTextMultiplier * tailSizeMultiplier);
+  let leadSize = Math.max(10, heroBaseSize * 0.334 * smallTextMultiplier * kickerSizeMultiplier);
+  let tailSize = Math.max(10, heroBaseSize * 0.316 * smallTextMultiplier * tailSizeMultiplier);
 
   // Measure and compute nestled positions inside the hero's notch
   const buildGeometry = (scale: number) => {

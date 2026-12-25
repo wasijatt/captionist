@@ -259,16 +259,19 @@ export default function UploadPage() {
     setActiveTemplateId(tpl.id);
     const nextStyle = templateToCaptionStyle(tpl);
     setCaptionStyle(nextStyle);
-    if (typeof tpl.lockup?.wordsPerCaption === "number" && captions.length) {
+    if (typeof tpl.lockup?.wordsPerCaption === "number") {
       const nextSettings: CaptionLineSettings = {
         ...lineSettings,
         wordsPerLine: nextStyle.wordsPerCaption,
+        maxCharsPerLine: Math.max(36, lineSettings.maxCharsPerLine),
       };
       setLineSettings(nextSettings);
       saveCaptionLineSettings(projectKey, nextSettings);
-      const nextCaptions = segmentCaptionLines(captions, nextSettings);
-      setCaptions(nextCaptions);
-      pushHistory(nextCaptions);
+      if (captions.length) {
+        const nextCaptions = segmentCaptionLines(captions, nextSettings);
+        setCaptions(nextCaptions);
+        pushHistory(nextCaptions);
+      }
     }
   };
 
