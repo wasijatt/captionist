@@ -9,6 +9,7 @@ import type { CaptionTemplate } from "@/lib/templates/schema";
 import { computePreviewFrameState } from "@/lib/templates/renderer";
 import { computeScatteredCaptionLayout } from "@/lib/templates/scatterRenderer";
 import { computeKathmanduRows } from "@/lib/templates/kathmanduRenderer";
+import { computeMuzaffargarhState } from "@/lib/templates/muzaffargarhRenderer";
 import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "@/lib/templates/perLine";
 import { computeResponsiveFontSize } from "@/lib/templates/sizing";
 import LottieTemplatePreview from "./LottieTemplatePreview";
@@ -566,7 +567,92 @@ export default function CaptionVideoPlayer({
               </div>
             )}
 
-            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && effectiveTemplate.wordLayout !== "kathmandu-stack" && (
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout === "muzaffargarh-duo" && (
+              <div
+                data-testid="muzaffargarh-caption-overlay"
+                aria-label="MUZAFFARGARH duo caption overlay"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{
+                  width: `${stageWidth}px`,
+                  height: `${stageHeight}px`,
+                  transform: "translate(-50%, -50%)",
+                }}
+              >
+                <div
+                  className="pointer-events-none absolute flex w-[92%] flex-col items-center justify-center text-center"
+                  style={{
+                    left: `${effectiveStyle.positionX}%`,
+                    top: `${effectiveStyle.positionY}%`,
+                    transform: "translate(-50%, -50%)",
+                  }}
+                >
+                  {activeCaptions.map((segment) => {
+                    const duo = computeMuzaffargarhState(
+                      segment,
+                      currentTime,
+                      effectiveTemplate,
+                      effectiveStyle
+                    );
+                    const topPx = Math.max(18, Math.round(scaledFontPx * 1.15));
+                    const bottomPx = Math.max(20, Math.round(scaledFontPx * 1.25));
+                    return (
+                      <div key={segment.id} className="flex flex-col items-center">
+                        {duo.topWords.length > 0 && (
+                          <div className="flex flex-wrap items-center justify-center gap-x-[0.2em] leading-none">
+                            {duo.topWords.map((w, idx) => (
+                              <span
+                                key={`top-${idx}`}
+                                style={{
+                                  display: "inline-block",
+                                  fontFamily: `"Bebas Neue", sans-serif`,
+                                  fontWeight: 700,
+                                  fontSize: `${topPx}px`,
+                                  letterSpacing: "0.03em",
+                                  color: duo.topColor,
+                                  opacity: w.opacity,
+                                  transform: `translate3d(0, ${w.translateY * scaleFactor}px, 0) scale(${w.scale})`,
+                                  textShadow: `0 0 ${Math.round(18 * duo.glowPulse)}px ${duo.topColor}, 0 0 ${Math.round(38 * duo.glowPulse)}px ${duo.topColor}77`,
+                                  willChange: "transform, opacity",
+                                }}
+                              >
+                                {w.text}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        {duo.bottomWords.length > 0 && (
+                          <div
+                            className="flex flex-wrap items-baseline justify-center gap-x-[0.22em] leading-[1.02]"
+                            style={{ marginTop: "-0.18em" }}
+                          >
+                            {duo.bottomWords.map((w, idx) => (
+                              <span
+                                key={`bot-${idx}`}
+                                style={{
+                                  display: "inline-block",
+                                  fontFamily: `"Kaushan Script", "Poppins", cursive, sans-serif`,
+                                  fontWeight: 400,
+                                  fontSize: `${bottomPx}px`,
+                                  color: duo.bottomColor,
+                                  opacity: w.opacity,
+                                  transform: `translate3d(0, ${w.translateY * scaleFactor}px, 0) scale(${w.scale}) rotate(${w.rotateDeg}deg)`,
+                                  textShadow: `0 2px 10px rgba(0,0,0,0.65), 0 0 10px ${duo.bottomColor}44`,
+                                  willChange: "transform, opacity",
+                                }}
+                              >
+                                {w.text}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && effectiveTemplate.wordLayout !== "kathmandu-stack" && effectiveTemplate.wordLayout !== "muzaffargarh-duo" && (
               <div
                 className="pointer-events-none absolute left-1/2 top-1/2 z-10"
                 style={{

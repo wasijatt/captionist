@@ -48,6 +48,7 @@ const FONT_OPTIONS = [
   { value: "Noto Sans", label: "Noto Sans (Clean)" },
   { value: "Bebas Neue", label: "Bebas Neue (Reels Bold)" },
   { value: "VT323", label: "VT323 (Pixelated Retro)" },
+  { value: "Kaushan Script", label: "Kaushan Script (Brush)" },
   { value: "Noto Sans Arabic", label: "Noto Sans Arabic (Urdu)" },
   { value: "Noto Sans Devanagari", label: "Noto Sans Devanagari (Hindi)" },
 ];
@@ -313,6 +314,33 @@ export default function CaptionDesignPanel({
                           loop
                           className="h-full w-full"
                         />
+                      ) : tpl.wordLayout === "muzaffargarh-duo" ? (
+                        <div className="flex flex-col items-center justify-center leading-none">
+                          <span
+                            style={{
+                              fontFamily: `"Bebas Neue", sans-serif`,
+                              fontWeight: 700,
+                              fontSize: "15px",
+                              letterSpacing: "0.04em",
+                              color: isSelected ? style.activeWordColor : tpl.colors.highlight,
+                              textShadow: `0 0 12px ${isSelected ? style.activeWordColor : tpl.colors.highlight}`,
+                            }}
+                          >
+                            HELLO AND
+                          </span>
+                          <span
+                            className="-mt-1"
+                            style={{
+                              fontFamily: `"Kaushan Script", "Poppins", cursive, sans-serif`,
+                              fontWeight: 400,
+                              fontSize: "16px",
+                              color: isSelected ? style.color : tpl.colors.text,
+                              textShadow: "0 2px 6px rgba(0,0,0,0.65)",
+                            }}
+                          >
+                            Welcome to Captionist.
+                          </span>
+                        </div>
                       ) : tpl.wordLayout === "kathmandu-stack" ? (
                         <div className="flex flex-col items-center justify-center leading-[0.88] tracking-tight">
                           <div className="flex items-baseline gap-1">

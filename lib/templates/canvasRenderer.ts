@@ -5,6 +5,7 @@ import { cloneLottieWithCaption } from "./lottieText";
 import { drawViralCaptionToCanvas } from "./viralCaptionRenderer";
 import { computeScatteredCaptionLayout } from "./scatterRenderer";
 import { computeKathmanduRows } from "./kathmanduRenderer";
+import { computeMuzaffargarhState } from "./muzaffargarhRenderer";
 import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "./perLine";
 import { computeResponsiveFontSize } from "./sizing";
 
@@ -229,6 +230,81 @@ export function renderCaptionFrameToCanvas(
         cursorX += item.width + gap;
       }
     });
+
+    ctx.restore();
+    return;
+  }
+
+  if (effectiveTemplate.wordLayout === "muzaffargarh-duo" && activeSegment) {
+    const scale = height / 1080;
+    const basePx = Math.max(
+      26,
+      computeResponsiveFontSize({
+        frameWidth: width,
+        frameHeight: height,
+        textSizePercent: effectiveStyle.textSizePercent ?? 100,
+      })
+    );
+    const duo = computeMuzaffargarhState(activeSegment, currentTime, effectiveTemplate, effectiveStyle);
+    const centerX = (effectiveStyle.positionX / 100) * width;
+    const centerY = (effectiveStyle.positionY / 100) * height;
+    const topPx = Math.round(basePx * 1.15);
+    const bottomPx = Math.round(basePx * 1.25);
+
+    ctx.save();
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+
+    // Draw top line (Bebas Neue, glowing neon lime-yellow)
+    if (duo.topWords.length > 0) {
+      ctx.font = `700 ${topPx}px "Bebas Neue", sans-serif`;
+      const gap = topPx * 0.2;
+      const widths = duo.topWords.map((w) => ctx.measureText(w.text).width);
+      const totalW = widths.reduce((a, b) => a + b, 0) + Math.max(0, widths.length - 1) * gap;
+      let cursorX = centerX - totalW / 2;
+      const topY = centerY - bottomPx * 0.42;
+
+      duo.topWords.forEach((w, i) => {
+        if (w.opacity > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = w.opacity;
+          ctx.translate(cursorX + widths[i] / 2, topY + w.translateY * scale);
+          ctx.scale(w.scale, w.scale);
+          ctx.shadowColor = duo.topColor;
+          ctx.shadowBlur = Math.max(8, 26 * duo.glowPulse * scale);
+          ctx.fillStyle = duo.topColor;
+          ctx.fillText(w.text, -widths[i] / 2, 0);
+          ctx.restore();
+        }
+        cursorX += widths[i] + gap;
+      });
+    }
+
+    // Draw bottom brush script line (Kaushan Script, crisp white)
+    if (duo.bottomWords.length > 0) {
+      ctx.font = `400 ${bottomPx}px "Kaushan Script", "Poppins", cursive, sans-serif`;
+      const gap = bottomPx * 0.22;
+      const widths = duo.bottomWords.map((w) => ctx.measureText(w.text).width);
+      const totalW = widths.reduce((a, b) => a + b, 0) + Math.max(0, widths.length - 1) * gap;
+      let cursorX = centerX - totalW / 2;
+      const botY = centerY + bottomPx * 0.34;
+
+      duo.bottomWords.forEach((w, i) => {
+        if (w.opacity > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = w.opacity;
+          ctx.translate(cursorX + widths[i] / 2, botY + w.translateY * scale);
+          ctx.rotate((w.rotateDeg * Math.PI) / 180);
+          ctx.scale(w.scale, w.scale);
+          ctx.shadowColor = "rgba(0,0,0,0.65)";
+          ctx.shadowBlur = Math.max(4, 10 * scale);
+          ctx.fillStyle = duo.bottomColor;
+          ctx.fillText(w.text, -widths[i] / 2, 0);
+          ctx.restore();
+        }
+        cursorX += widths[i] + gap;
+      });
+    }
 
     ctx.restore();
     return;
