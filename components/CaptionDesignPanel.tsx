@@ -47,6 +47,7 @@ const FONT_OPTIONS = [
   { value: "Poppins", label: "Poppins (Creator)" },
   { value: "Noto Sans", label: "Noto Sans (Clean)" },
   { value: "Bebas Neue", label: "Bebas Neue (Reels Bold)" },
+  { value: "VT323", label: "VT323 (Pixelated Retro)" },
   { value: "Noto Sans Arabic", label: "Noto Sans Arabic (Urdu)" },
   { value: "Noto Sans Devanagari", label: "Noto Sans Devanagari (Hindi)" },
 ];
@@ -264,14 +265,37 @@ export default function CaptionDesignPanel({
                     key={tpl.id}
                     onClick={() => !blockedByScript && onSelectTemplate(tpl)}
                     aria-disabled={blockedByScript}
-                    className={`group cursor-pointer rounded-xl border p-2 transition-all ${
+                    className={`group cursor-pointer rounded-[14px] border p-2.5 ${
                       isSelected
-                        ? "border-emerald-500 bg-emerald-500/10"
-                        : "border-slate-200 hover:border-emerald-400 "
+                        ? "border-[var(--primary)] bg-[var(--accent-soft)] shadow-[0_6px_18px_rgba(4,124,88,0.14)]"
+                        : "border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]"
                     } ${blockedByScript ? "cursor-not-allowed opacity-55" : ""}`}
                   >
-                    {/* Consistent sample text makes template styles easier to compare. */}
-                    <div className="mb-1.5 grid h-14 place-items-center overflow-hidden rounded-lg bg-slate-950 px-1.5 text-center">
+                    {/* Header: Name + badge + Favorite star */}
+                    <div className="mb-2 flex items-center justify-between gap-1.5">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <p className="truncate text-[11px] font-bold text-[var(--text)]">{tpl.name}</p>
+                        {tpl.featured && (
+                          <span className="shrink-0 rounded-full bg-[#FACC15] px-1.5 py-0.5 text-[8px] font-extrabold text-[#1E1702]">
+                            PRO
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        title="Favorite"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleFavorite(tpl.id);
+                        }}
+                        className={`p-0.5 ${isFav ? "text-[var(--primary)]" : "text-[var(--olive)] hover:text-[var(--primary)]"}`}
+                      >
+                        <Star size={12} fill={isFav ? "currentColor" : "none"} />
+                      </button>
+                    </div>
+
+                    {/* Dark preview box (updates live when editing color) */}
+                    <div className="mb-2 grid h-16 place-items-center overflow-hidden rounded-[10px] bg-[var(--stage-bg)] px-2 text-center">
                       {tpl.raw ? (
                         <LottieTemplatePreview
                           raw={tpl.raw}
@@ -300,7 +324,7 @@ export default function CaptionDesignPanel({
                                 top: `${67 + ((index * 17) % 22)}%`,
                                 fontFamily: `"${tpl.fontFamily}", Poppins, sans-serif`,
                                 fontSize: `${9 + (index % 3)}px`,
-                                color: index % 2 === 0 ? tpl.colors.text : tpl.colors.highlight,
+                                color: index % 2 === 0 ? (isSelected ? style.color : tpl.colors.text) : (isSelected ? style.activeWordColor : tpl.colors.highlight),
                                 textShadow: `0 1px 5px ${tpl.colors.outline}`,
                               }}
                             >
@@ -309,28 +333,81 @@ export default function CaptionDesignPanel({
                           ))}
                         </div>
                       ) : (
-                      <span
-                        dir={tpl.rtl ? "rtl" : "ltr"}
-                        style={{
-                          fontFamily: `"${tpl.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Arabic", sans-serif`,
-                          fontWeight: tpl.fontWeight,
-                          color: tpl.colors.text,
-                          backgroundColor: tpl.backgroundEnabled ? tpl.colors.background : "transparent",
-                          padding: tpl.backgroundEnabled ? "2px 6px" : undefined,
-                          borderRadius: tpl.backgroundEnabled ? "4px" : undefined,
-                          textShadow: !tpl.backgroundEnabled ? `0 1px 3px ${tpl.colors.outline}` : undefined,
-                        }}
-                        className="line-clamp-1 text-[11px]"
-                      >
-                        {thumbText}
-                      </span>
+                        <span
+                          dir={tpl.rtl ? "rtl" : "ltr"}
+                          style={{
+                            fontFamily: `"${tpl.fontFamily}", "Poppins", "Noto Sans", "Noto Sans Arabic", sans-serif`,
+                            fontWeight: tpl.fontWeight,
+                            letterSpacing: tpl.letterSpacing ? `${tpl.letterSpacing}px` : undefined,
+                            color: isSelected ? style.color : tpl.colors.text,
+                            backgroundColor: tpl.backgroundEnabled ? (isSelected ? style.backgroundColor : tpl.colors.background) : "transparent",
+                            padding: tpl.backgroundEnabled ? "2px 6px" : undefined,
+                            borderRadius: tpl.backgroundEnabled ? "4px" : undefined,
+                            textShadow: !tpl.backgroundEnabled ? `0 1px 3px ${tpl.colors.outline}` : undefined,
+                          }}
+                          className={`line-clamp-1 ${tpl.fontFamily === "VT323" ? "text-[18px] tracking-wider" : "text-[12px]"}`}
+                        >
+                          {tpl.id === "pixelated-word" ? "WELCOME TO CAPTIONIST." : thumbText}
+                        </span>
                       )}
                     </div>
 
+                    {/* On-the-spot inline Colors editor + Remove Style button when active */}
+                    {isSelected && (
+                      <div className="mb-1.5 space-y-2" onClick={(e) => e.stopPropagation()}>
+                        <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)] p-2">
+                          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--olive)]">
+                            Colors
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-medium text-[var(--text-secondary)]">Primary</span>
+                            <div className="flex items-center gap-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5">
+                              <input
+                                type="color"
+                                value={/^#[0-9a-fA-F]{6}$/.test(style.color) ? style.color : "#FFFFFF"}
+                                onChange={(e) => patch({ color: e.target.value.toUpperCase() })}
+                                aria-label={`${tpl.name} primary color`}
+                                className="h-5 w-5 cursor-pointer rounded border-0 bg-transparent p-0"
+                              />
+                              <span className="text-[10px] text-[var(--olive)]">#</span>
+                              <input
+                                type="text"
+                                maxLength={6}
+                                value={style.color.replace(/^#/, "").toUpperCase()}
+                                onChange={(e) => {
+                                  const cleaned = e.target.value.replace(/[^0-9a-fA-F]/g, "").slice(0, 6);
+                                  if (cleaned.length === 6) {
+                                    patch({ color: `#${cleaned.toUpperCase()}` });
+                                  }
+                                }}
+                                aria-label={`${tpl.name} primary hex`}
+                                className="w-14 bg-transparent font-mono text-[11px] font-semibold text-[var(--text)] focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => patch({ color: tpl.colors.text })}
+                                title="Reset primary color"
+                                className="rounded p-0.5 text-[var(--olive)] hover:text-[var(--primary)]"
+                              >
+                                <RotateCcw size={11} />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={onResetToTemplate}
+                          className="wraith-primary-btn w-full rounded-[10px] py-1.5 text-[11px] font-bold"
+                        >
+                          Remove Style
+                        </button>
+                      </div>
+                    )}
+
                     <div className="flex items-start justify-between gap-1">
                       <div className="min-w-0">
-                        <p className="truncate text-[11px] font-bold">{tpl.name}</p>
-                        <p className="truncate text-[10px] text-slate-500">{tpl.category}</p>
+                        <p className="truncate text-[10px] text-[var(--muted)]">{tpl.category}</p>
                         {tpl.category === "Extraordinary" && (
                           <span className="mt-1 inline-flex rounded-full border border-[#F5C26B]/40 bg-[#F5C26B]/10 px-1.5 py-0.5 text-[8px] font-bold text-[#B7791F]">
                             Extraordinary
@@ -342,30 +419,17 @@ export default function CaptionDesignPanel({
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-0.5">
-                        <button
-                          type="button"
-                          title="Favorite"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onToggleFavorite(tpl.id);
-                          }}
-                          className={`p-0.5 ${isFav ? "text-rose-500" : "text-slate-400 hover:text-rose-400"}`}
-                        >
-                          <Heart size={11} fill={isFav ? "currentColor" : "none"} />
-                        </button>
-                        <button
-                          type="button"
-                          title="Featured"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onToggleFeatured(tpl.id);
-                          }}
-                          className={`p-0.5 ${isFeat ? "text-amber-400" : "text-slate-400 hover:text-amber-300"}`}
-                        >
-                          <Star size={11} fill={isFeat ? "currentColor" : "none"} />
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        title="Featured"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleFeatured(tpl.id);
+                        }}
+                        className={`p-0.5 ${isFeat ? "text-amber-400" : "text-slate-400 hover:text-amber-300"}`}
+                      >
+                        <Star size={11} fill={isFeat ? "currentColor" : "none"} />
+                      </button>
                     </div>
 
                     <div className="mt-1 flex flex-wrap items-center justify-between gap-1">

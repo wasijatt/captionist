@@ -15,6 +15,7 @@ import neonGlow from "../../templates/neon-glow.json";
 import newsTicker from "../../templates/news-ticker.json";
 import outlineOnly from "../../templates/outline-only.json";
 import popWord from "../../templates/pop-word.json";
+import pixelatedWord from "../../templates/pixelated-word.json";
 import shakeEmphasis from "../../templates/shake-emphasis.json";
 import slideUp from "../../templates/slide-up.json";
 import socialStory from "../../templates/social-story.json";
@@ -30,6 +31,7 @@ import { EXTRAORDINARY_TEMPLATES } from "./extraordinary.generated";
 
 const RAW_TEMPLATES: unknown[] = [
   boldHighlight,
+  pixelatedWord,
   popWord,
   karaokeFill,
   boxHighlight,

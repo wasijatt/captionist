@@ -1,0 +1,32 @@
+{
+  "id": "pixelated-word",
+  "name": "Pixelated Word",
+  "category": "Bold",
+  "supportedScripts": ["latin", "english"],
+  "fontFamily": "VT323",
+  "fontWeight": 400,
+  "fontSize": 56,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#FFFFFF",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#1E1702"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0,
+  "outlineWidth": 1,
+  "shadow": 2,
+  "boxPadding": 0,
+  "boxRadius": 0,
+  "position": { "x": 50, "y": 50, "alignment": "center" },
+  "maxWordsPerLine": 4,
+  "uppercase": true,
+  "animation": { "type": "word-highlight", "speed": 1, "intensity": 1, "fallback": "ass" },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": false,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 1
+}
