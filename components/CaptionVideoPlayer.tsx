@@ -442,6 +442,7 @@ export default function CaptionVideoPlayer({
                   captionStyle={effectiveStyle}
                   templateFontSize={effectiveTemplate.fontSize}
                   templateFontFamily={effectiveTemplate.fontFamily}
+                  layoutMode={typeof effectiveTemplate.lockup?.layoutMode === "string" ? effectiveTemplate.lockup.layoutMode : undefined}
                   fixedText={fixedLottie}
                   loop={!fixedLottie}
                   className="h-full w-full"

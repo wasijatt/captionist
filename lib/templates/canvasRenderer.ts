@@ -51,7 +51,10 @@ export function renderCaptionFrameToCanvas(
           Math.max(0, currentTime - activeSegment.start),
           effectiveStyle,
           effectiveTemplate.fontSize,
-          effectiveTemplate.fontFamily
+          effectiveTemplate.fontFamily,
+          typeof effectiveTemplate.lockup?.layoutMode === "string"
+            ? effectiveTemplate.lockup.layoutMode
+            : undefined
         );
       }
       return;

@@ -2,6 +2,7041 @@
 
 export const EXTRAORDINARY_TEMPLATES: unknown[] = [
   {
+    "id": "editorial-red-lockup",
+    "name": "Editorial Red Lockup",
+    "kind": "lockup",
+    "category": "Extraordinary",
+    "supportedScripts": [
+      "latin"
+    ],
+    "fontFamily": "Poppins",
+    "fontWeight": 400,
+    "fontSize": 37,
+    "colors": {
+      "text": "#FFFFFF",
+      "highlight": "#D90002",
+      "outline": "#000000",
+      "shadow": "#510606",
+      "background": "#000000"
+    },
+    "backgroundEnabled": false,
+    "backgroundOpacity": 0,
+    "outlineWidth": 0,
+    "shadow": 3,
+    "boxPadding": 0,
+    "boxRadius": 0,
+    "position": {
+      "x": 50,
+      "y": 58,
+      "alignment": "center"
+    },
+    "maxWordsPerLine": 5,
+    "uppercase": false,
+    "animation": {
+      "type": "slide-up",
+      "speed": 1,
+      "intensity": 1,
+      "fallback": "canvas"
+    },
+    "rtl": false,
+    "urduFriendly": false,
+    "exportsViaCanvas": true,
+    "featured": true,
+    "italic": false,
+    "letterSpacing": 0,
+    "notes": "Exact 5-word editorial lockup: 1-word white kicker nestled inside the notch after the hero's capital letter, centered bold red serif hero (Libre Bodoni Bold, #D90002 with red glow), and 3-word white tail right-aligned to the hero's right edge.",
+    "source": {
+      "lottie": "/templates/extraordinary/source/Caption_templete.json"
+    },
+    "calibration": {
+      "heroFont": "Libre Bodoni",
+      "heroSizeCorrection": 0.84,
+      "effectiveGlowOpacity": 0.5,
+      "aeBlurToSigma": 0.5
+    },
+    "lockup": {
+      "layoutMode": "editorial-nestled",
+      "canvas": {
+        "width": 545,
+        "height": 959,
+        "fps": 60
+      },
+      "tiers": {
+        "kicker": {
+          "fontFamily": "Poppins",
+          "fontWeight": 500,
+          "fontSize": 37,
+          "color": "#FFFFFF",
+          "baselineDesign": 585.5,
+          "shadow": {
+            "color": "#000000",
+            "offsetX": 0.5,
+            "offsetY": 0.5,
+            "blur": 2
+          }
+        },
+        "hero": {
+          "fontFamily": "Libre Bodoni",
+          "fontWeight": 700,
+          "fontSize": 132,
+          "renderFontSize": 110.88,
+          "color": "#D90002",
+          "inkCenterRatio": 0.4987,
+          "baselineDesign": 645.5,
+          "shadow": {
+            "color": "#510606",
+            "offsetX": 1.5,
+            "offsetY": 1.5,
+            "blur": 5.5
+          },
+          "glow": {
+            "color": "#FF0000",
+            "blur": 8.1,
+            "opacity": 0.5
+          }
+        },
+        "tail": {
+          "fontFamily": "Poppins",
+          "fontWeight": 400,
+          "fontSize": 35,
+          "color": "#FFFFFF",
+          "baselineDesign": 678,
+          "gapDesign": 15.6,
+          "shadow": {
+            "color": "#000000",
+            "offsetX": 0.5,
+            "offsetY": 0.5,
+            "blur": 2
+          }
+        }
+      },
+      "animation": {
+        "kickerFrame": 20,
+        "heroStartFrame": 30,
+        "heroEndFrame": 60,
+        "heroRiseDesign": 30,
+        "tailFrames": [
+          58,
+          69,
+          81
+        ],
+        "easing": [
+          0.333,
+          0,
+          0.171,
+          1
+        ],
+        "defaultStartDelayMs": 0,
+        "originalStartDelayFrames": 20
+      },
+      "layout": {
+        "safeWidthRatio": 0.92,
+        "safeMarginRatio": 0.04,
+        "kickerNestleGapDesign": 5.4,
+        "kickerBaselineGapDesign": 60,
+        "tailBaselineGapDesign": 32.5,
+        "tailRightInsetDesign": 2.3,
+        "tailClearanceDesign": 5.5,
+        "stackGapDesign": 10,
+        "minimumUniformScale": 0.35
+      },
+      "heroWordChoice": "second",
+      "kickerPlacement": "nestle",
+      "wordsPerCaption": 5
+    },
+    "raw": {
+      "v": "5.12.2",
+      "fr": 60,
+      "ip": 0,
+      "op": 181,
+      "w": 545,
+      "h": 959,
+      "nm": "Screenshot 2026-12-14 173933",
+      "ddd": 0,
+      "assets": [],
+      "fonts": {
+        "list": [
+          {
+            "fName": "Poppins-Regular",
+            "fFamily": "Poppins",
+            "fStyle": "Regular",
+            "ascent": 73.9990234375
+          },
+          {
+            "fName": "BodoniMT-Bold",
+            "fFamily": "Bodoni MT",
+            "fStyle": "Bold",
+            "ascent": 66.3986206054688
+          },
+          {
+            "fName": "Poppins-Medium",
+            "fFamily": "Poppins",
+            "fStyle": "Medium",
+            "ascent": 73.9990234375
+          }
+        ]
+      },
+      "layers": [
+        {
+          "ddd": 0,
+          "ind": 1,
+          "ty": 5,
+          "nm": "Creat",
+          "sr": 1,
+          "ks": {
+            "o": {
+              "a": 0,
+              "k": 100,
+              "ix": 11
+            },
+            "r": {
+              "a": 0,
+              "k": 0,
+              "ix": 10
+            },
+            "p": {
+              "a": 0,
+              "k": [
+                195,
+                585.5,
+                0
+              ],
+              "ix": 2,
+              "l": 2
+            },
+            "a": {
+              "a": 0,
+              "k": [
+                0,
+                0,
+                0
+              ],
+              "ix": 1,
+              "l": 2
+            },
+            "s": {
+              "a": 0,
+              "k": [
+                100,
+                100,
+                100
+              ],
+              "ix": 6,
+              "l": 2
+            }
+          },
+          "ao": 0,
+          "t": {
+            "d": {
+              "k": [
+                {
+                  "s": {
+                    "s": 37,
+                    "f": "Poppins-Medium",
+                    "t": "Creat",
+                    "ca": 0,
+                    "j": 2,
+                    "tr": 0,
+                    "lh": 44.4000015258789,
+                    "ls": 0,
+                    "fc": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "t": 0
+                }
+              ]
+            },
+            "p": {},
+            "m": {
+              "g": 1,
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ],
+                "ix": 2
+              }
+            },
+            "a": []
+          },
+          "ip": 20,
+          "op": 326,
+          "st": 20,
+          "ct": 1,
+          "bm": 0
+        },
+        {
+          "ddd": 0,
+          "ind": 2,
+          "ty": 5,
+          "nm": "Creat shadow layer",
+          "sr": 1,
+          "ks": {
+            "o": {
+              "a": 0,
+              "k": 100,
+              "ix": 11
+            },
+            "r": {
+              "a": 0,
+              "k": 0,
+              "ix": 10
+            },
+            "p": {
+              "a": 0,
+              "k": [
+                195.5,
+                586,
+                0
+              ],
+              "ix": 2,
+              "l": 2
+            },
+            "a": {
+              "a": 0,
+              "k": [
+                0,
+                0,
+                0
+              ],
+              "ix": 1,
+              "l": 2
+            },
+            "s": {
+              "a": 0,
+              "k": [
+                100,
+                100,
+                100
+              ],
+              "ix": 6,
+              "l": 2
+            }
+          },
+          "ao": 0,
+          "ef": [
+            {
+              "ty": 29,
+              "nm": "Gaussian Blur",
+              "np": 5,
+              "mn": "ADBE Gaussian Blur 2",
+              "ix": 1,
+              "en": 1,
+              "ef": [
+                {
+                  "ty": 0,
+                  "nm": "Blurriness",
+                  "mn": "ADBE Gaussian Blur 2-0001",
+                  "ix": 1,
+                  "v": {
+                    "a": 0,
+                    "k": 2,
+                    "ix": 1
+                  }
+                },
+                {
+                  "ty": 7,
+                  "nm": "Blur Dimensions",
+                  "mn": "ADBE Gaussian Blur 2-0002",
+                  "ix": 2,
+                  "v": {
+                    "a": 0,
+                    "k": 1,
+                    "ix": 2
+                  }
+                },
+                {
+                  "ty": 7,
+                  "nm": "Repeat Edge Pixels",
+                  "mn": "ADBE Gaussian Blur 2-0003",
+                  "ix": 3,
+                  "v": {
+                    "a": 0,
+                    "k": 0,
+                    "ix": 3
+                  }
+                }
+              ]
+            }
+          ],
+          "t": {
+            "d": {
+              "k": [
+                {
+                  "s": {
+                    "s": 37,
+                    "f": "Poppins-Medium",
+                    "t": "Creat",
+                    "ca": 0,
+                    "j": 2,
+                    "tr": 0,
+                    "lh": 44.4000015258789,
+                    "ls": 0,
+                    "fc": [
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  "t": 0
+                }
+              ]
+            },
+            "p": {},
+            "m": {
+              "g": 1,
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ],
+                "ix": 2
+              }
+            },
+            "a": []
+          },
+          "ip": 20,
+          "op": 326,
+          "st": 20,
+          "ct": 1,
+          "bm": 0
+        },
+        {
+          "ddd": 0,
+          "ind": 3,
+          "ty": 5,
+          "nm": "Content glow layer",
+          "sr": 1,
+          "ks": {
+            "o": {
+              "a": 1,
+              "k": [
+                {
+                  "i": {
+                    "x": [
+                      0.171
+                    ],
+                    "y": [
+                      1
+                    ]
+                  },
+                  "o": {
+                    "x": [
+                      0.333
+                    ],
+                    "y": [
+                      0
+                    ]
+                  },
+                  "t": 30,
+                  "s": [
+                    0
+                  ]
+                },
+                {
+                  "t": 60,
+                  "s": [
+                    100
+                  ]
+                }
+              ],
+              "ix": 11
+            },
+            "r": {
+              "a": 0,
+              "k": 0,
+              "ix": 10
+            },
+            "p": {
+              "a": 1,
+              "k": [
+                {
+                  "i": {
+                    "x": 0.171,
+                    "y": 1
+                  },
+                  "o": {
+                    "x": 0.333,
+                    "y": 0
+                  },
+                  "t": 30,
+                  "s": [
+                    286.985,
+                    675.5,
+                    0
+                  ],
+                  "to": [
+                    0,
+                    -5,
+                    0
+                  ],
+                  "ti": [
+                    0,
+                    5,
+                    0
+                  ]
+                },
+                {
+                  "t": 60,
+                  "s": [
+                    286.985,
+                    645.5,
+                    0
+                  ]
+                }
+              ],
+              "ix": 2,
+              "l": 2
+            },
+            "a": {
+              "a": 0,
+              "k": [
+                0,
+                0,
+                0
+              ],
+              "ix": 1,
+              "l": 2
+            },
+            "s": {
+              "a": 0,
+              "k": [
+                100,
+                100,
+                100
+              ],
+              "ix": 6,
+              "l": 2
+            }
+          },
+          "ao": 0,
+          "ef": [
+            {
+              "ty": 29,
+              "nm": "Gaussian Blur",
+              "np": 5,
+              "mn": "ADBE Gaussian Blur 2",
+              "ix": 1,
+              "en": 1,
+              "ef": [
+                {
+                  "ty": 0,
+                  "nm": "Blurriness",
+                  "mn": "ADBE Gaussian Blur 2-0001",
+                  "ix": 1,
+                  "v": {
+                    "a": 0,
+                    "k": 8.1,
+                    "ix": 1
+                  }
+                },
+                {
+                  "ty": 7,
+                  "nm": "Blur Dimensions",
+                  "mn": "ADBE Gaussian Blur 2-0002",
+                  "ix": 2,
+                  "v": {
+                    "a": 0,
+                    "k": 1,
+                    "ix": 2
+                  }
+                },
+                {
+                  "ty": 7,
+                  "nm": "Repeat Edge Pixels",
+                  "mn": "ADBE Gaussian Blur 2-0003",
+                  "ix": 3,
+                  "v": {
+                    "a": 0,
+                    "k": 0,
+                    "ix": 3
+                  }
+                }
+              ]
+            }
+          ],
+          "t": {
+            "d": {
+              "k": [
+                {
+                  "s": {
+                    "s": 132,
+                    "f": "BodoniMT-Bold",
+                    "t": "Content ",
+                    "ca": 0,
+                    "j": 2,
+                    "tr": 0,
+                    "lh": 158.400009155273,
+                    "ls": 0,
+                    "fc": [
+                      1,
+                      0,
+                      0
+                    ]
+                  },
+                  "t": 0
+                }
+              ]
+            },
+            "p": {},
+            "m": {
+              "g": 1,
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ],
+                "ix": 2
+              }
+            },
+            "a": []
+          },
+          "ip": 30,
+          "op": 326,
+          "st": 20,
+          "ct": 1,
+          "bm": 0
+        },
+        {
+          "ddd": 0,
+          "ind": 4,
+          "ty": 5,
+          "nm": "Content ",
+          "sr": 1,
+          "ks": {
+            "o": {
+              "a": 1,
+              "k": [
+                {
+                  "i": {
+                    "x": [
+                      0.171
+                    ],
+                    "y": [
+                      1
+                    ]
+                  },
+                  "o": {
+                    "x": [
+                      0.333
+                    ],
+                    "y": [
+                      0
+                    ]
+                  },
+                  "t": 30,
+                  "s": [
+                    0
+                  ]
+                },
+                {
+                  "t": 60,
+                  "s": [
+                    100
+                  ]
+                }
+              ],
+              "ix": 11
+            },
+            "r": {
+              "a": 0,
+              "k": 0,
+              "ix": 10
+            },
+            "p": {
+              "a": 1,
+              "k": [
+                {
+                  "i": {
+                    "x": 0.171,
+                    "y": 1
+                  },
+                  "o": {
+                    "x": 0.333,
+                    "y": 0
+                  },
+                  "t": 30,
+                  "s": [
+                    286.985,
+                    675.5,
+                    0
+                  ],
+                  "to": [
+                    0,
+                    -5,
+                    0
+                  ],
+                  "ti": [
+                    0,
+                    5,
+                    0
+                  ]
+                },
+                {
+                  "t": 60,
+                  "s": [
+                    286.985,
+                    645.5,
+                    0
+                  ]
+                }
+              ],
+              "ix": 2,
+              "l": 2
+            },
+            "a": {
+              "a": 0,
+              "k": [
+                0,
+                0,
+                0
+              ],
+              "ix": 1,
+              "l": 2
+            },
+            "s": {
+              "a": 0,
+              "k": [
+                100,
+                100,
+                100
+              ],
+              "ix": 6,
+              "l": 2
+            }
+          },
+          "ao": 0,
+          "t": {
+            "d": {
+              "k": [
+                {
+                  "s": {
+                    "s": 132,
+                    "f": "BodoniMT-Bold",
+                    "t": "Content ",
+                    "ca": 0,
+                    "j": 2,
+                    "tr": 0,
+                    "lh": 158.400009155273,
+                    "ls": 0,
+                    "fc": [
+                      0.851,
+                      0,
+                      0.007
+                    ]
+                  },
+                  "t": 0
+                }
+              ]
+            },
+            "p": {},
+            "m": {
+              "g": 1,
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ],
+                "ix": 2
+              }
+            },
+            "a": []
+          },
+          "ip": 30,
+          "op": 326,
+          "st": 20,
+          "ct": 1,
+          "bm": 0
+        },
+        {
+          "ddd": 0,
+          "ind": 5,
+          "ty": 5,
+          "nm": "Content shadow blur layer",
+          "sr": 1,
+          "ks": {
+            "o": {
+              "a": 1,
+              "k": [
+                {
+                  "i": {
+                    "x": [
+                      0.171
+                    ],
+                    "y": [
+                      1
+                    ]
+                  },
+                  "o": {
+                    "x": [
+                      0.333
+                    ],
+                    "y": [
+                      0
+                    ]
+                  },
+                  "t": 30,
+                  "s": [
+                    0
+                  ]
+                },
+                {
+                  "t": 60,
+                  "s": [
+                    100
+                  ]
+                }
+              ],
+              "ix": 11
+            },
+            "r": {
+              "a": 0,
+              "k": 0,
+              "ix": 10
+            },
+            "p": {
+              "a": 1,
+              "k": [
+                {
+                  "i": {
+                    "x": 0.171,
+                    "y": 1
+                  },
+                  "o": {
+                    "x": 0.333,
+                    "y": 0
+                  },
+                  "t": 30,
+                  "s": [
+                    288.485,
+                    677,
+                    0
+                  ],
+                  "to": [
+                    0,
+                    -5,
+                    0
+                  ],
+                  "ti": [
+                    0,
+                    5,
+                    0
+                  ]
+                },
+                {
+                  "t": 60,
+                  "s": [
+                    288.485,
+                    647,
+                    0
+                  ]
+                }
+              ],
+              "ix": 2,
+              "l": 2
+            },
+            "a": {
+              "a": 0,
+              "k": [
+                0,
+                0,
+                0
+              ],
+              "ix": 1,
+              "l": 2
+            },
+            "s": {
+              "a": 0,
+              "k": [
+                100,
+                100,
+                100
+              ],
+              "ix": 6,
+              "l": 2
+            }
+          },
+          "ao": 0,
+          "ef": [
+            {
+              "ty": 29,
+              "nm": "Gaussian Blur",
+              "np": 5,
+              "mn": "ADBE Gaussian Blur 2",
+              "ix": 1,
+              "en": 1,
+              "ef": [
+                {
+                  "ty": 0,
+                  "nm": "Blurriness",
+                  "mn": "ADBE Gaussian Blur 2-0001",
+                  "ix": 1,
+                  "v": {
+                    "a": 0,
+                    "k": 5.5,
+                    "ix": 1
+                  }
+                },
+                {
+                  "ty": 7,
+                  "nm": "Blur Dimensions",
+                  "mn": "ADBE Gaussian Blur 2-0002",
+                  "ix": 2,
+                  "v": {
+                    "a": 0,
+                    "k": 1,
+                    "ix": 2
+                  }
+                },
+                {
+                  "ty": 7,
+                  "nm": "Repeat Edge Pixels",
+                  "mn": "ADBE Gaussian Blur 2-0003",
+                  "ix": 3,
+                  "v": {
+                    "a": 0,
+                    "k": 0,
+                    "ix": 3
+                  }
+                }
+              ]
+            }
+          ],
+          "t": {
+            "d": {
+              "k": [
+                {
+                  "s": {
+                    "s": 132,
+                    "f": "BodoniMT-Bold",
+                    "t": "Content ",
+                    "ca": 0,
+                    "j": 2,
+                    "tr": 0,
+                    "lh": 158.400009155273,
+                    "ls": 0,
+                    "fc": [
+                      0.318,
+                      0.022,
+                      0.022
+                    ]
+                  },
+                  "t": 0
+                }
+              ]
+            },
+            "p": {},
+            "m": {
+              "g": 1,
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ],
+                "ix": 2
+              }
+            },
+            "a": []
+          },
+          "ip": 30,
+          "op": 326,
+          "st": 20,
+          "ct": 1,
+          "bm": 0
+        },
+        {
+          "ddd": 0,
+          "ind": 6,
+          "ty": 5,
+          "nm": "for",
+          "sr": 1,
+          "ks": {
+            "o": {
+              "a": 0,
+              "k": 100,
+              "ix": 11
+            },
+            "r": {
+              "a": 0,
+              "k": 0,
+              "ix": 10
+            },
+            "p": {
+              "a": 0,
+              "k": [
+                268.485,
+                678,
+                0
+              ],
+              "ix": 2,
+              "l": 2
+            },
+            "a": {
+              "a": 0,
+              "k": [
+                0,
+                0,
+                0
+              ],
+              "ix": 1,
+              "l": 2
+            },
+            "s": {
+              "a": 0,
+              "k": [
+                100,
+                100,
+                100
+              ],
+              "ix": 6,
+              "l": 2
+            }
+          },
+          "ao": 0,
+          "t": {
+            "d": {
+              "k": [
+                {
+                  "s": {
+                    "s": 35,
+                    "f": "Poppins-Regular",
+                    "t": "for",
+                    "ca": 0,
+                    "j": 2,
+                    "tr": 0,
+                    "lh": 42,
+                    "ls": 0,
+                    "fc": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "t": 0
+                }
+              ]
+            },
+            "p": {},
+            "m": {
+              "g": 1,
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ],
+                "ix": 2
+              }
+            },
+            "a": []
+          },
+          "ip": 58,
+          "op": 340,
+          "st": 34,
+          "ct": 1,
+          "bm": 0
+        },
+        {
+          "ddd": 0,
+          "ind": 7,
+          "ty": 5,
+          "nm": "for shadow layer",
+          "sr": 1,
+          "ks": {
+            "o": {
+              "a": 0,
+              "k": 100,
+              "ix": 11
+            },
+            "r": {
+              "a": 0,
+              "k": 0,
+              "ix": 10
+            },
+            "p": {
+              "a": 0,
+              "k": [
+                268.985,
+                678.5,
+                0
+              ],
+              "ix": 2,
+              "l": 2
+            },
+            "a": {
+              "a": 0,
+              "k": [
+                0,
+                0,
+                0
+              ],
+              "ix": 1,
+              "l": 2
+            },
+            "s": {
+              "a": 0,
+              "k": [
+                100,
+                100,
+                100
+              ],
+              "ix": 6,
+              "l": 2
+            }
+          },
+          "ao": 0,
+          "ef": [
+            {
+              "ty": 29,
+              "nm": "Gaussian Blur",
+              "np": 5,
+              "mn": "ADBE Gaussian Blur 2",
+              "ix": 1,
+              "en": 1,
+              "ef": [
+                {
+                  "ty": 0,
+                  "nm": "Blurriness",
+                  "mn": "ADBE Gaussian Blur 2-0001",
+                  "ix": 1,
+                  "v": {
+                    "a": 0,
+                    "k": 2,
+                    "ix": 1
+                  }
+                },
+                {
+                  "ty": 7,
+                  "nm": "Blur Dimensions",
+                  "mn": "ADBE Gaussian Blur 2-0002",
+                  "ix": 2,
+                  "v": {
+                    "a": 0,
+                    "k": 1,
+                    "ix": 2
+                  }
+                },
+                {
+                  "ty": 7,
+                  "nm": "Repeat Edge Pixels",
+                  "mn": "ADBE Gaussian Blur 2-0003",
+                  "ix": 3,
+                  "v": {
+                    "a": 0,
+                    "k": 0,
+                    "ix": 3
+                  }
+                }
+              ]
+            }
+          ],
+          "t": {
+            "d": {
+              "k": [
+                {
+                  "s": {
+                    "s": 35,
+                    "f": "Poppins-Regular",
+                    "t": "for",
+                    "ca": 0,
+                    "j": 2,
+                    "tr": 0,
+                    "lh": 42,
+                    "ls": 0,
+                    "fc": [
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  "t": 0
+                }
+              ]
+            },
+            "p": {},
+            "m": {
+              "g": 1,
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ],
+                "ix": 2
+              }
+            },
+            "a": []
+          },
+          "ip": 58,
+          "op": 340,
+          "st": 34,
+          "ct": 1,
+          "bm": 0
+        },
+        {
+          "ddd": 0,
+          "ind": 8,
+          "ty": 5,
+          "nm": " viral",
+          "sr": 1,
+          "ks": {
+            "o": {
+              "a": 0,
+              "k": 100,
+              "ix": 11
+            },
+            "r": {
+              "a": 0,
+              "k": 0,
+              "ix": 10
+            },
+            "p": {
+              "a": 0,
+              "k": [
+                344.885,
+                678,
+                0
+              ],
+              "ix": 2,
+              "l": 2
+            },
+            "a": {
+              "a": 0,
+              "k": [
+                0,
+                0,
+                0
+              ],
+              "ix": 1,
+              "l": 2
+            },
+            "s": {
+              "a": 0,
+              "k": [
+                100,
+                100,
+                100
+              ],
+              "ix": 6,
+              "l": 2
+            }
+          },
+          "ao": 0,
+          "t": {
+            "d": {
+              "k": [
+                {
+                  "s": {
+                    "s": 35,
+                    "f": "Poppins-Regular",
+                    "t": " viral",
+                    "ca": 0,
+                    "j": 2,
+                    "tr": 0,
+                    "lh": 42,
+                    "ls": 0,
+                    "fc": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "t": 0
+                }
+              ]
+            },
+            "p": {},
+            "m": {
+              "g": 1,
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ],
+                "ix": 2
+              }
+            },
+            "a": []
+          },
+          "ip": 69,
+          "op": 344,
+          "st": 38,
+          "ct": 1,
+          "bm": 0
+        },
+        {
+          "ddd": 0,
+          "ind": 9,
+          "ty": 5,
+          "nm": " viral shadow layer",
+          "sr": 1,
+          "ks": {
+            "o": {
+              "a": 0,
+              "k": 100,
+              "ix": 11
+            },
+            "r": {
+              "a": 0,
+              "k": 0,
+              "ix": 10
+            },
+            "p": {
+              "a": 0,
+              "k": [
+                345.385,
+                678.5,
+                0
+              ],
+              "ix": 2,
+              "l": 2
+            },
+            "a": {
+              "a": 0,
+              "k": [
+                0,
+                0,
+                0
+              ],
+              "ix": 1,
+              "l": 2
+            },
+            "s": {
+              "a": 0,
+              "k": [
+                100,
+                100,
+                100
+              ],
+              "ix": 6,
+              "l": 2
+            }
+          },
+          "ao": 0,
+          "ef": [
+            {
+              "ty": 29,
+              "nm": "Gaussian Blur",
+              "np": 5,
+              "mn": "ADBE Gaussian Blur 2",
+              "ix": 1,
+              "en": 1,
+              "ef": [
+                {
+                  "ty": 0,
+                  "nm": "Blurriness",
+                  "mn": "ADBE Gaussian Blur 2-0001",
+                  "ix": 1,
+                  "v": {
+                    "a": 0,
+                    "k": 2,
+                    "ix": 1
+                  }
+                },
+                {
+                  "ty": 7,
+                  "nm": "Blur Dimensions",
+                  "mn": "ADBE Gaussian Blur 2-0002",
+                  "ix": 2,
+                  "v": {
+                    "a": 0,
+                    "k": 1,
+                    "ix": 2
+                  }
+                },
+                {
+                  "ty": 7,
+                  "nm": "Repeat Edge Pixels",
+                  "mn": "ADBE Gaussian Blur 2-0003",
+                  "ix": 3,
+                  "v": {
+                    "a": 0,
+                    "k": 0,
+                    "ix": 3
+                  }
+                }
+              ]
+            }
+          ],
+          "t": {
+            "d": {
+              "k": [
+                {
+                  "s": {
+                    "s": 35,
+                    "f": "Poppins-Regular",
+                    "t": " viral",
+                    "ca": 0,
+                    "j": 2,
+                    "tr": 0,
+                    "lh": 42,
+                    "ls": 0,
+                    "fc": [
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  "t": 0
+                }
+              ]
+            },
+            "p": {},
+            "m": {
+              "g": 1,
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ],
+                "ix": 2
+              }
+            },
+            "a": []
+          },
+          "ip": 69,
+          "op": 344,
+          "st": 38,
+          "ct": 1,
+          "bm": 0
+        },
+        {
+          "ddd": 0,
+          "ind": 10,
+          "ty": 5,
+          "nm": "reels",
+          "sr": 1,
+          "ks": {
+            "o": {
+              "a": 0,
+              "k": 100,
+              "ix": 11
+            },
+            "r": {
+              "a": 0,
+              "k": 0,
+              "ix": 10
+            },
+            "p": {
+              "a": 0,
+              "k": [
+                438.985,
+                678,
+                0
+              ],
+              "ix": 2,
+              "l": 2
+            },
+            "a": {
+              "a": 0,
+              "k": [
+                0,
+                0,
+                0
+              ],
+              "ix": 1,
+              "l": 2
+            },
+            "s": {
+              "a": 0,
+              "k": [
+                100,
+                100,
+                100
+              ],
+              "ix": 6,
+              "l": 2
+            }
+          },
+          "ao": 0,
+          "t": {
+            "d": {
+              "k": [
+                {
+                  "s": {
+                    "s": 35,
+                    "f": "Poppins-Regular",
+                    "t": "reels",
+                    "ca": 0,
+                    "j": 2,
+                    "tr": 0,
+                    "lh": 42,
+                    "ls": 0,
+                    "fc": [
+                      1,
+                      1,
+                      1
+                    ]
+                  },
+                  "t": 0
+                }
+              ]
+            },
+            "p": {},
+            "m": {
+              "g": 1,
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ],
+                "ix": 2
+              }
+            },
+            "a": []
+          },
+          "ip": 81,
+          "op": 348,
+          "st": 42,
+          "ct": 1,
+          "bm": 0
+        },
+        {
+          "ddd": 0,
+          "ind": 11,
+          "ty": 5,
+          "nm": "reels shadow layer",
+          "sr": 1,
+          "ks": {
+            "o": {
+              "a": 0,
+              "k": 100,
+              "ix": 11
+            },
+            "r": {
+              "a": 0,
+              "k": 0,
+              "ix": 10
+            },
+            "p": {
+              "a": 0,
+              "k": [
+                439.485,
+                678.5,
+                0
+              ],
+              "ix": 2,
+              "l": 2
+            },
+            "a": {
+              "a": 0,
+              "k": [
+                0,
+                0,
+                0
+              ],
+              "ix": 1,
+              "l": 2
+            },
+            "s": {
+              "a": 0,
+              "k": [
+                100,
+                100,
+                100
+              ],
+              "ix": 6,
+              "l": 2
+            }
+          },
+          "ao": 0,
+          "ef": [
+            {
+              "ty": 29,
+              "nm": "Gaussian Blur",
+              "np": 5,
+              "mn": "ADBE Gaussian Blur 2",
+              "ix": 1,
+              "en": 1,
+              "ef": [
+                {
+                  "ty": 0,
+                  "nm": "Blurriness",
+                  "mn": "ADBE Gaussian Blur 2-0001",
+                  "ix": 1,
+                  "v": {
+                    "a": 0,
+                    "k": 2,
+                    "ix": 1
+                  }
+                },
+                {
+                  "ty": 7,
+                  "nm": "Blur Dimensions",
+                  "mn": "ADBE Gaussian Blur 2-0002",
+                  "ix": 2,
+                  "v": {
+                    "a": 0,
+                    "k": 1,
+                    "ix": 2
+                  }
+                },
+                {
+                  "ty": 7,
+                  "nm": "Repeat Edge Pixels",
+                  "mn": "ADBE Gaussian Blur 2-0003",
+                  "ix": 3,
+                  "v": {
+                    "a": 0,
+                    "k": 0,
+                    "ix": 3
+                  }
+                }
+              ]
+            }
+          ],
+          "t": {
+            "d": {
+              "k": [
+                {
+                  "s": {
+                    "s": 35,
+                    "f": "Poppins-Regular",
+                    "t": "reels",
+                    "ca": 0,
+                    "j": 2,
+                    "tr": 0,
+                    "lh": 42,
+                    "ls": 0,
+                    "fc": [
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  "t": 0
+                }
+              ]
+            },
+            "p": {},
+            "m": {
+              "g": 1,
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ],
+                "ix": 2
+              }
+            },
+            "a": []
+          },
+          "ip": 81,
+          "op": 348,
+          "st": 42,
+          "ct": 1,
+          "bm": 0
+        }
+      ],
+      "markers": [],
+      "props": {},
+      "chars": [
+        {
+          "ch": "r",
+          "size": 35,
+          "style": "Regular",
+          "w": 38.4,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            1.8,
+                            -3.8
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -3.267,
+                            2.634
+                          ],
+                          [
+                            -5.134,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            3.466,
+                            -2.1
+                          ]
+                        ],
+                        "o": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            -6.066
+                          ],
+                          [
+                            3.266,
+                            -2.633
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -4.8,
+                            0
+                          ],
+                          [
+                            -3.467,
+                            2.1
+                          ]
+                        ],
+                        "v": [
+                          [
+                            16.4,
+                            -43.8
+                          ],
+                          [
+                            16.4,
+                            -54.9
+                          ],
+                          [
+                            7.3,
+                            -54.9
+                          ],
+                          [
+                            7.3,
+                            0
+                          ],
+                          [
+                            16.4,
+                            0
+                          ],
+                          [
+                            16.4,
+                            -28.9
+                          ],
+                          [
+                            21.3,
+                            -41.95
+                          ],
+                          [
+                            33.9,
+                            -45.9
+                          ],
+                          [
+                            36.7,
+                            -45.9
+                          ],
+                          [
+                            36.7,
+                            -55.8
+                          ],
+                          [
+                            24.3,
+                            -52.65
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "r",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "r",
+                "np": 3,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Poppins"
+        },
+        {
+          "ch": "e",
+          "size": 35,
+          "style": "Regular",
+          "w": 62.4,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            0,
+                            1.934
+                          ],
+                          [
+                            2.1,
+                            3.8
+                          ],
+                          [
+                            3.966,
+                            2.267
+                          ],
+                          [
+                            5.333,
+                            0
+                          ],
+                          [
+                            4.066,
+                            -2.266
+                          ],
+                          [
+                            2.3,
+                            -4.266
+                          ],
+                          [
+                            0,
+                            -5.733
+                          ],
+                          [
+                            -2.3,
+                            -4.233
+                          ],
+                          [
+                            -4.067,
+                            -2.266
+                          ],
+                          [
+                            -5.267,
+                            0
+                          ],
+                          [
+                            -3.667,
+                            1.667
+                          ],
+                          [
+                            -2.3,
+                            3
+                          ],
+                          [
+                            -0.667,
+                            3.8
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            2.966,
+                            -2.233
+                          ],
+                          [
+                            4.4,
+                            0
+                          ],
+                          [
+                            3.366,
+                            3.134
+                          ],
+                          [
+                            0.2,
+                            6.267
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "o": [
+                          [
+                            0,
+                            -4.6
+                          ],
+                          [
+                            -2.1,
+                            -3.8
+                          ],
+                          [
+                            -3.967,
+                            -2.266
+                          ],
+                          [
+                            -5.267,
+                            0
+                          ],
+                          [
+                            -4.067,
+                            2.267
+                          ],
+                          [
+                            -2.3,
+                            4.267
+                          ],
+                          [
+                            0,
+                            5.734
+                          ],
+                          [
+                            2.3,
+                            4.234
+                          ],
+                          [
+                            4.066,
+                            2.267
+                          ],
+                          [
+                            4.6,
+                            0
+                          ],
+                          [
+                            3.666,
+                            -1.666
+                          ],
+                          [
+                            2.3,
+                            -3
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -0.667,
+                            3.734
+                          ],
+                          [
+                            -2.967,
+                            2.234
+                          ],
+                          [
+                            -4.867,
+                            0
+                          ],
+                          [
+                            -3.367,
+                            -3.133
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0.266,
+                            -1.4
+                          ]
+                        ],
+                        "v": [
+                          [
+                            57.8,
+                            -30.5
+                          ],
+                          [
+                            54.65,
+                            -43.1
+                          ],
+                          [
+                            45.55,
+                            -52.2
+                          ],
+                          [
+                            31.6,
+                            -55.6
+                          ],
+                          [
+                            17.6,
+                            -52.2
+                          ],
+                          [
+                            8.05,
+                            -42.4
+                          ],
+                          [
+                            4.6,
+                            -27.4
+                          ],
+                          [
+                            8.05,
+                            -12.45
+                          ],
+                          [
+                            17.6,
+                            -2.7
+                          ],
+                          [
+                            31.6,
+                            0.7
+                          ],
+                          [
+                            44,
+                            -1.8
+                          ],
+                          [
+                            52.95,
+                            -8.8
+                          ],
+                          [
+                            57.4,
+                            -19
+                          ],
+                          [
+                            47.7,
+                            -19
+                          ],
+                          [
+                            42.25,
+                            -10.05
+                          ],
+                          [
+                            31.2,
+                            -6.7
+                          ],
+                          [
+                            18.85,
+                            -11.4
+                          ],
+                          [
+                            13.5,
+                            -25.5
+                          ],
+                          [
+                            57.4,
+                            -25.5
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "e",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  },
+                  {
+                    "ind": 1,
+                    "ty": "sh",
+                    "ix": 2,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            0.2,
+                            -4.066
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -3.4,
+                            3.1
+                          ],
+                          [
+                            -5,
+                            0
+                          ],
+                          [
+                            -2.667,
+                            -1.333
+                          ],
+                          [
+                            -1.534,
+                            -2.733
+                          ]
+                        ],
+                        "o": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0.266,
+                            -6
+                          ],
+                          [
+                            3.4,
+                            -3.1
+                          ],
+                          [
+                            3.133,
+                            0
+                          ],
+                          [
+                            2.666,
+                            1.334
+                          ],
+                          [
+                            1.533,
+                            2.734
+                          ]
+                        ],
+                        "v": [
+                          [
+                            48.6,
+                            -29.9
+                          ],
+                          [
+                            13.5,
+                            -29.9
+                          ],
+                          [
+                            19,
+                            -43.55
+                          ],
+                          [
+                            31.6,
+                            -48.2
+                          ],
+                          [
+                            40.3,
+                            -46.2
+                          ],
+                          [
+                            46.6,
+                            -40.1
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "e",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "e",
+                "np": 5,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Poppins"
+        },
+        {
+          "ch": "l",
+          "size": 35,
+          "style": "Regular",
+          "w": 23.7,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "o": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "v": [
+                          [
+                            7.3,
+                            -74
+                          ],
+                          [
+                            7.3,
+                            0
+                          ],
+                          [
+                            16.4,
+                            0
+                          ],
+                          [
+                            16.4,
+                            -74
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "l",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "l",
+                "np": 3,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Poppins"
+        },
+        {
+          "ch": "s",
+          "size": 35,
+          "style": "Regular",
+          "w": 51.7,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            6.2,
+                            0
+                          ],
+                          [
+                            3.4,
+                            -2.833
+                          ],
+                          [
+                            0,
+                            -4.6
+                          ],
+                          [
+                            -1.7,
+                            -2.033
+                          ],
+                          [
+                            -2.434,
+                            -0.933
+                          ],
+                          [
+                            -4.067,
+                            -0.933
+                          ],
+                          [
+                            -1.867,
+                            -0.666
+                          ],
+                          [
+                            -1.267,
+                            -1.266
+                          ],
+                          [
+                            0,
+                            -2.133
+                          ],
+                          [
+                            1.766,
+                            -1.6
+                          ],
+                          [
+                            3.133,
+                            0
+                          ],
+                          [
+                            2.566,
+                            2.067
+                          ],
+                          [
+                            0.333,
+                            3.334
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -4.134,
+                            -3.133
+                          ],
+                          [
+                            -6.534,
+                            0
+                          ],
+                          [
+                            -3.367,
+                            2.8
+                          ],
+                          [
+                            0,
+                            4.467
+                          ],
+                          [
+                            1.766,
+                            2.134
+                          ],
+                          [
+                            2.5,
+                            0.967
+                          ],
+                          [
+                            4.066,
+                            0.934
+                          ],
+                          [
+                            1.833,
+                            0.634
+                          ],
+                          [
+                            1.233,
+                            1.234
+                          ],
+                          [
+                            0,
+                            2
+                          ],
+                          [
+                            -1.834,
+                            1.567
+                          ],
+                          [
+                            -3.267,
+                            0
+                          ],
+                          [
+                            -2.3,
+                            -2.1
+                          ],
+                          [
+                            -0.4,
+                            -3.266
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            3.766,
+                            3.234
+                          ]
+                        ],
+                        "o": [
+                          [
+                            -5.867,
+                            0
+                          ],
+                          [
+                            -3.4,
+                            2.834
+                          ],
+                          [
+                            0,
+                            3.467
+                          ],
+                          [
+                            1.7,
+                            2.034
+                          ],
+                          [
+                            2.433,
+                            0.934
+                          ],
+                          [
+                            3.266,
+                            0.734
+                          ],
+                          [
+                            1.866,
+                            0.667
+                          ],
+                          [
+                            1.266,
+                            1.267
+                          ],
+                          [
+                            0,
+                            2.6
+                          ],
+                          [
+                            -1.767,
+                            1.6
+                          ],
+                          [
+                            -4.2,
+                            0
+                          ],
+                          [
+                            -2.567,
+                            -2.066
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0.733,
+                            5.6
+                          ],
+                          [
+                            4.133,
+                            3.134
+                          ],
+                          [
+                            5.6,
+                            0
+                          ],
+                          [
+                            3.366,
+                            -2.8
+                          ],
+                          [
+                            0,
+                            -3.6
+                          ],
+                          [
+                            -1.767,
+                            -2.133
+                          ],
+                          [
+                            -2.5,
+                            -0.966
+                          ],
+                          [
+                            -3.2,
+                            -0.733
+                          ],
+                          [
+                            -1.834,
+                            -0.633
+                          ],
+                          [
+                            -1.234,
+                            -1.233
+                          ],
+                          [
+                            0,
+                            -2.666
+                          ],
+                          [
+                            1.833,
+                            -1.566
+                          ],
+                          [
+                            3.866,
+                            0
+                          ],
+                          [
+                            2.3,
+                            2.1
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -0.8,
+                            -5.466
+                          ],
+                          [
+                            -3.767,
+                            -3.233
+                          ]
+                        ],
+                        "v": [
+                          [
+                            24.5,
+                            -55.6
+                          ],
+                          [
+                            10.6,
+                            -51.35
+                          ],
+                          [
+                            5.5,
+                            -40.2
+                          ],
+                          [
+                            8.05,
+                            -31.95
+                          ],
+                          [
+                            14.25,
+                            -27.5
+                          ],
+                          [
+                            24,
+                            -24.7
+                          ],
+                          [
+                            31.7,
+                            -22.6
+                          ],
+                          [
+                            36.4,
+                            -19.7
+                          ],
+                          [
+                            38.3,
+                            -14.6
+                          ],
+                          [
+                            35.65,
+                            -8.3
+                          ],
+                          [
+                            28.3,
+                            -5.9
+                          ],
+                          [
+                            18.15,
+                            -9
+                          ],
+                          [
+                            13.8,
+                            -17.1
+                          ],
+                          [
+                            5,
+                            -17.1
+                          ],
+                          [
+                            12.3,
+                            -4
+                          ],
+                          [
+                            28.3,
+                            0.7
+                          ],
+                          [
+                            41.75,
+                            -3.5
+                          ],
+                          [
+                            46.8,
+                            -14.4
+                          ],
+                          [
+                            44.15,
+                            -23
+                          ],
+                          [
+                            37.75,
+                            -27.65
+                          ],
+                          [
+                            27.9,
+                            -30.5
+                          ],
+                          [
+                            20.35,
+                            -32.55
+                          ],
+                          [
+                            15.75,
+                            -35.35
+                          ],
+                          [
+                            13.9,
+                            -40.2
+                          ],
+                          [
+                            16.65,
+                            -46.55
+                          ],
+                          [
+                            24.3,
+                            -48.9
+                          ],
+                          [
+                            33.55,
+                            -45.75
+                          ],
+                          [
+                            37.6,
+                            -37.7
+                          ],
+                          [
+                            46.3,
+                            -37.7
+                          ],
+                          [
+                            39.45,
+                            -50.75
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "s",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "s",
+                "np": 3,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Poppins"
+        },
+        {
+          "ch": " ",
+          "size": 35,
+          "style": "Regular",
+          "w": 24.7,
+          "data": {},
+          "fFamily": "Poppins"
+        },
+        {
+          "ch": "v",
+          "size": 35,
+          "style": "Regular",
+          "w": 57,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "o": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "v": [
+                          [
+                            11.4,
+                            -54.9
+                          ],
+                          [
+                            1.6,
+                            -54.9
+                          ],
+                          [
+                            23.1,
+                            0
+                          ],
+                          [
+                            33.9,
+                            0
+                          ],
+                          [
+                            55.4,
+                            -54.9
+                          ],
+                          [
+                            45.6,
+                            -54.9
+                          ],
+                          [
+                            28.6,
+                            -9.7
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "v",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "v",
+                "np": 3,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Poppins"
+        },
+        {
+          "ch": "i",
+          "size": 35,
+          "style": "Regular",
+          "w": 23.7,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            0,
+                            -1.666
+                          ],
+                          [
+                            -1.134,
+                            -1.033
+                          ],
+                          [
+                            -1.867,
+                            0
+                          ],
+                          [
+                            -1.134,
+                            1.034
+                          ],
+                          [
+                            0,
+                            1.667
+                          ],
+                          [
+                            1.133,
+                            1.034
+                          ],
+                          [
+                            1.866,
+                            0
+                          ],
+                          [
+                            1.133,
+                            -1.033
+                          ]
+                        ],
+                        "o": [
+                          [
+                            0,
+                            1.667
+                          ],
+                          [
+                            1.133,
+                            1.034
+                          ],
+                          [
+                            1.866,
+                            0
+                          ],
+                          [
+                            1.133,
+                            -1.033
+                          ],
+                          [
+                            0,
+                            -1.666
+                          ],
+                          [
+                            -1.134,
+                            -1.033
+                          ],
+                          [
+                            -1.867,
+                            0
+                          ],
+                          [
+                            -1.134,
+                            1.034
+                          ]
+                        ],
+                        "v": [
+                          [
+                            5.7,
+                            -71
+                          ],
+                          [
+                            7.4,
+                            -66.95
+                          ],
+                          [
+                            11.9,
+                            -65.4
+                          ],
+                          [
+                            16.4,
+                            -66.95
+                          ],
+                          [
+                            18.1,
+                            -71
+                          ],
+                          [
+                            16.4,
+                            -75.05
+                          ],
+                          [
+                            11.9,
+                            -76.6
+                          ],
+                          [
+                            7.4,
+                            -75.05
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "i",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  },
+                  {
+                    "ind": 1,
+                    "ty": "sh",
+                    "ix": 2,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "o": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "v": [
+                          [
+                            7.3,
+                            -54.9
+                          ],
+                          [
+                            7.3,
+                            0
+                          ],
+                          [
+                            16.4,
+                            0
+                          ],
+                          [
+                            16.4,
+                            -54.9
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "i",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "i",
+                "np": 5,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Poppins"
+        },
+        {
+          "ch": "a",
+          "size": 35,
+          "style": "Regular",
+          "w": 67.4,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            5.333,
+                            0
+                          ],
+                          [
+                            3.8,
+                            -2.266
+                          ],
+                          [
+                            2.166,
+                            -4.266
+                          ],
+                          [
+                            0,
+                            -5.733
+                          ],
+                          [
+                            -2.167,
+                            -4.233
+                          ],
+                          [
+                            -3.8,
+                            -2.266
+                          ],
+                          [
+                            -4.867,
+                            0
+                          ],
+                          [
+                            -3.7,
+                            2.667
+                          ],
+                          [
+                            -1.467,
+                            4.467
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            3.7,
+                            2.667
+                          ]
+                        ],
+                        "o": [
+                          [
+                            -4.867,
+                            0
+                          ],
+                          [
+                            -3.8,
+                            2.267
+                          ],
+                          [
+                            -2.167,
+                            4.267
+                          ],
+                          [
+                            0,
+                            5.734
+                          ],
+                          [
+                            2.166,
+                            4.234
+                          ],
+                          [
+                            3.8,
+                            2.267
+                          ],
+                          [
+                            5.333,
+                            0
+                          ],
+                          [
+                            3.7,
+                            -2.666
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -1.467,
+                            -4.466
+                          ],
+                          [
+                            -3.7,
+                            -2.666
+                          ]
+                        ],
+                        "v": [
+                          [
+                            29.8,
+                            -55.6
+                          ],
+                          [
+                            16.8,
+                            -52.2
+                          ],
+                          [
+                            7.85,
+                            -42.4
+                          ],
+                          [
+                            4.6,
+                            -27.4
+                          ],
+                          [
+                            7.85,
+                            -12.45
+                          ],
+                          [
+                            16.8,
+                            -2.7
+                          ],
+                          [
+                            29.8,
+                            0.7
+                          ],
+                          [
+                            43.35,
+                            -3.3
+                          ],
+                          [
+                            51.1,
+                            -14
+                          ],
+                          [
+                            51.1,
+                            0
+                          ],
+                          [
+                            60.2,
+                            0
+                          ],
+                          [
+                            60.2,
+                            -54.9
+                          ],
+                          [
+                            51.1,
+                            -54.9
+                          ],
+                          [
+                            51.1,
+                            -40.9
+                          ],
+                          [
+                            43.35,
+                            -51.6
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "a",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  },
+                  {
+                    "ind": 1,
+                    "ty": "sh",
+                    "ix": 2,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            -5.6,
+                            0
+                          ],
+                          [
+                            -2.834,
+                            -1.633
+                          ],
+                          [
+                            -1.6,
+                            -3.066
+                          ],
+                          [
+                            0,
+                            -4
+                          ],
+                          [
+                            1.6,
+                            -3.033
+                          ],
+                          [
+                            2.833,
+                            -1.666
+                          ],
+                          [
+                            3.6,
+                            0
+                          ],
+                          [
+                            3.366,
+                            3.567
+                          ],
+                          [
+                            0,
+                            6.267
+                          ],
+                          [
+                            -3.367,
+                            3.567
+                          ]
+                        ],
+                        "o": [
+                          [
+                            3.6,
+                            0
+                          ],
+                          [
+                            2.833,
+                            1.634
+                          ],
+                          [
+                            1.6,
+                            3.067
+                          ],
+                          [
+                            0,
+                            4
+                          ],
+                          [
+                            -1.6,
+                            3.034
+                          ],
+                          [
+                            -2.834,
+                            1.667
+                          ],
+                          [
+                            -5.6,
+                            0
+                          ],
+                          [
+                            -3.367,
+                            -3.566
+                          ],
+                          [
+                            0,
+                            -6.266
+                          ],
+                          [
+                            3.366,
+                            -3.566
+                          ]
+                        ],
+                        "v": [
+                          [
+                            32.4,
+                            -47.5
+                          ],
+                          [
+                            42.05,
+                            -45.05
+                          ],
+                          [
+                            48.7,
+                            -38
+                          ],
+                          [
+                            51.1,
+                            -27.4
+                          ],
+                          [
+                            48.7,
+                            -16.85
+                          ],
+                          [
+                            42.05,
+                            -9.8
+                          ],
+                          [
+                            32.4,
+                            -7.3
+                          ],
+                          [
+                            18.95,
+                            -12.65
+                          ],
+                          [
+                            13.9,
+                            -27.4
+                          ],
+                          [
+                            18.95,
+                            -42.15
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "a",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "a",
+                "np": 5,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Poppins"
+        },
+        {
+          "ch": "f",
+          "size": 35,
+          "style": "Regular",
+          "w": 34.2,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            -4.867,
+                            -0.066
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            -13.133
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -1.9,
+                            1.734
+                          ]
+                        ],
+                        "o": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -14.734,
+                            -0.6
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            -4.266
+                          ],
+                          [
+                            1.9,
+                            -1.733
+                          ]
+                        ],
+                        "v": [
+                          [
+                            31.6,
+                            -67.9
+                          ],
+                          [
+                            31.6,
+                            -75.9
+                          ],
+                          [
+                            9.5,
+                            -57.1
+                          ],
+                          [
+                            9.5,
+                            -54.9
+                          ],
+                          [
+                            1.6,
+                            -54.9
+                          ],
+                          [
+                            1.6,
+                            -46.9
+                          ],
+                          [
+                            9.5,
+                            -46.9
+                          ],
+                          [
+                            9.5,
+                            0
+                          ],
+                          [
+                            18.6,
+                            0
+                          ],
+                          [
+                            18.6,
+                            -46.9
+                          ],
+                          [
+                            31.6,
+                            -46.9
+                          ],
+                          [
+                            31.6,
+                            -54.9
+                          ],
+                          [
+                            18.6,
+                            -54.9
+                          ],
+                          [
+                            18.6,
+                            -56.4
+                          ],
+                          [
+                            21.45,
+                            -65.4
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "f",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "f",
+                "np": 3,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Poppins"
+        },
+        {
+          "ch": "o",
+          "size": 35,
+          "style": "Regular",
+          "w": 64.3,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            5.266,
+                            0
+                          ],
+                          [
+                            4.166,
+                            -2.266
+                          ],
+                          [
+                            2.4,
+                            -4.266
+                          ],
+                          [
+                            0,
+                            -5.733
+                          ],
+                          [
+                            -2.4,
+                            -4.233
+                          ],
+                          [
+                            -4.167,
+                            -2.266
+                          ],
+                          [
+                            -5.267,
+                            0
+                          ],
+                          [
+                            -4.167,
+                            2.267
+                          ],
+                          [
+                            -2.367,
+                            4.234
+                          ],
+                          [
+                            0,
+                            5.734
+                          ],
+                          [
+                            2.366,
+                            4.267
+                          ],
+                          [
+                            4.166,
+                            2.267
+                          ]
+                        ],
+                        "o": [
+                          [
+                            -5.267,
+                            0
+                          ],
+                          [
+                            -4.167,
+                            2.267
+                          ],
+                          [
+                            -2.4,
+                            4.267
+                          ],
+                          [
+                            0,
+                            5.734
+                          ],
+                          [
+                            2.4,
+                            4.234
+                          ],
+                          [
+                            4.166,
+                            2.267
+                          ],
+                          [
+                            5.266,
+                            0
+                          ],
+                          [
+                            4.166,
+                            -2.266
+                          ],
+                          [
+                            2.366,
+                            -4.233
+                          ],
+                          [
+                            0,
+                            -5.733
+                          ],
+                          [
+                            -2.367,
+                            -4.266
+                          ],
+                          [
+                            -4.167,
+                            -2.266
+                          ]
+                        ],
+                        "v": [
+                          [
+                            32.2,
+                            -55.6
+                          ],
+                          [
+                            18.05,
+                            -52.2
+                          ],
+                          [
+                            8.2,
+                            -42.4
+                          ],
+                          [
+                            4.6,
+                            -27.4
+                          ],
+                          [
+                            8.2,
+                            -12.45
+                          ],
+                          [
+                            18.05,
+                            -2.7
+                          ],
+                          [
+                            32.2,
+                            0.7
+                          ],
+                          [
+                            46.35,
+                            -2.7
+                          ],
+                          [
+                            56.15,
+                            -12.45
+                          ],
+                          [
+                            59.7,
+                            -27.4
+                          ],
+                          [
+                            56.15,
+                            -42.4
+                          ],
+                          [
+                            46.35,
+                            -52.2
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "o",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  },
+                  {
+                    "ind": 1,
+                    "ty": "sh",
+                    "ix": 2,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            -3.267,
+                            0
+                          ],
+                          [
+                            -2.767,
+                            -1.466
+                          ],
+                          [
+                            -1.7,
+                            -3.033
+                          ],
+                          [
+                            0,
+                            -4.466
+                          ],
+                          [
+                            1.7,
+                            -3.033
+                          ],
+                          [
+                            2.766,
+                            -1.466
+                          ],
+                          [
+                            3.266,
+                            0
+                          ],
+                          [
+                            2.766,
+                            1.467
+                          ],
+                          [
+                            1.7,
+                            3.034
+                          ],
+                          [
+                            0,
+                            4.4
+                          ],
+                          [
+                            -1.7,
+                            3.034
+                          ],
+                          [
+                            -2.767,
+                            1.467
+                          ]
+                        ],
+                        "o": [
+                          [
+                            3.266,
+                            0
+                          ],
+                          [
+                            2.766,
+                            1.467
+                          ],
+                          [
+                            1.7,
+                            3.034
+                          ],
+                          [
+                            0,
+                            4.4
+                          ],
+                          [
+                            -1.7,
+                            3.034
+                          ],
+                          [
+                            -2.767,
+                            1.467
+                          ],
+                          [
+                            -3.267,
+                            0
+                          ],
+                          [
+                            -2.767,
+                            -1.466
+                          ],
+                          [
+                            -1.7,
+                            -3.033
+                          ],
+                          [
+                            0,
+                            -4.466
+                          ],
+                          [
+                            1.7,
+                            -3.033
+                          ],
+                          [
+                            2.766,
+                            -1.466
+                          ]
+                        ],
+                        "v": [
+                          [
+                            32.2,
+                            -47.6
+                          ],
+                          [
+                            41.25,
+                            -45.4
+                          ],
+                          [
+                            47.95,
+                            -38.65
+                          ],
+                          [
+                            50.5,
+                            -27.4
+                          ],
+                          [
+                            47.95,
+                            -16.25
+                          ],
+                          [
+                            41.25,
+                            -9.5
+                          ],
+                          [
+                            32.2,
+                            -7.3
+                          ],
+                          [
+                            23.15,
+                            -9.5
+                          ],
+                          [
+                            16.45,
+                            -16.25
+                          ],
+                          [
+                            13.9,
+                            -27.4
+                          ],
+                          [
+                            16.45,
+                            -38.65
+                          ],
+                          [
+                            23.15,
+                            -45.4
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "o",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "o",
+                "np": 5,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Poppins"
+        },
+        {
+          "ch": "C",
+          "size": 132,
+          "style": "Bold",
+          "w": 54.2,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            1.432,
+                            -1.041
+                          ],
+                          [
+                            4.688,
+                            0
+                          ],
+                          [
+                            5.322,
+                            -6.331
+                          ],
+                          [
+                            0,
+                            -10.156
+                          ],
+                          [
+                            -5.339,
+                            -5.891
+                          ],
+                          [
+                            -6.836,
+                            0
+                          ],
+                          [
+                            -4.265,
+                            3.386
+                          ],
+                          [
+                            -0.977,
+                            -1.334
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            8.087,
+                            0
+                          ],
+                          [
+                            1.109,
+                            3.564
+                          ],
+                          [
+                            0,
+                            17.611
+                          ],
+                          [
+                            -1.53,
+                            3.093
+                          ],
+                          [
+                            -3.548,
+                            0
+                          ],
+                          [
+                            -2.962,
+                            -11.198
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "o": [
+                          [
+                            -0.977,
+                            1.009
+                          ],
+                          [
+                            -3.841,
+                            -3.19
+                          ],
+                          [
+                            -7.878,
+                            0
+                          ],
+                          [
+                            -5.322,
+                            6.332
+                          ],
+                          [
+                            0,
+                            10.254
+                          ],
+                          [
+                            5.338,
+                            5.892
+                          ],
+                          [
+                            5.273,
+                            0
+                          ],
+                          [
+                            1.432,
+                            1.66
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -3.783,
+                            11.556
+                          ],
+                          [
+                            -3.946,
+                            0
+                          ],
+                          [
+                            -1.109,
+                            -3.564
+                          ],
+                          [
+                            0,
+                            -9.473
+                          ],
+                          [
+                            1.53,
+                            -3.092
+                          ],
+                          [
+                            7.78,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "v": [
+                          [
+                            47.51,
+                            -64.697
+                          ],
+                          [
+                            43.896,
+                            -61.621
+                          ],
+                          [
+                            31.104,
+                            -66.406
+                          ],
+                          [
+                            11.304,
+                            -56.909
+                          ],
+                          [
+                            3.32,
+                            -32.178
+                          ],
+                          [
+                            11.328,
+                            -7.959
+                          ],
+                          [
+                            29.59,
+                            0.879
+                          ],
+                          [
+                            43.896,
+                            -4.199
+                          ],
+                          [
+                            47.51,
+                            0.293
+                          ],
+                          [
+                            50.684,
+                            0.293
+                          ],
+                          [
+                            51.709,
+                            -19.922
+                          ],
+                          [
+                            48.535,
+                            -19.922
+                          ],
+                          [
+                            30.73,
+                            -2.588
+                          ],
+                          [
+                            23.148,
+                            -7.935
+                          ],
+                          [
+                            21.484,
+                            -39.697
+                          ],
+                          [
+                            23.779,
+                            -58.545
+                          ],
+                          [
+                            31.396,
+                            -63.184
+                          ],
+                          [
+                            47.51,
+                            -46.387
+                          ],
+                          [
+                            50.684,
+                            -46.387
+                          ],
+                          [
+                            50.293,
+                            -64.697
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "C",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "C",
+                "np": 3,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Bodoni MT"
+        },
+        {
+          "ch": "o",
+          "size": 132,
+          "style": "Bold",
+          "w": 49.02,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            -3.96,
+                            4.106
+                          ],
+                          [
+                            0,
+                            5.671
+                          ],
+                          [
+                            3.992,
+                            4.123
+                          ],
+                          [
+                            6.485,
+                            0
+                          ],
+                          [
+                            3.976,
+                            -4.172
+                          ],
+                          [
+                            0,
+                            -5.605
+                          ],
+                          [
+                            -3.911,
+                            -4.172
+                          ],
+                          [
+                            -6.551,
+                            0
+                          ]
+                        ],
+                        "o": [
+                          [
+                            3.96,
+                            -4.106
+                          ],
+                          [
+                            0,
+                            -5.703
+                          ],
+                          [
+                            -3.992,
+                            -4.123
+                          ],
+                          [
+                            -6.42,
+                            0
+                          ],
+                          [
+                            -3.976,
+                            4.172
+                          ],
+                          [
+                            0,
+                            5.54
+                          ],
+                          [
+                            3.911,
+                            4.172
+                          ],
+                          [
+                            6.55,
+                            0
+                          ]
+                        ],
+                        "v": [
+                          [
+                            40.203,
+                            -4.939
+                          ],
+                          [
+                            46.143,
+                            -19.604
+                          ],
+                          [
+                            40.154,
+                            -34.343
+                          ],
+                          [
+                            24.438,
+                            -40.527
+                          ],
+                          [
+                            8.845,
+                            -34.27
+                          ],
+                          [
+                            2.881,
+                            -19.604
+                          ],
+                          [
+                            8.746,
+                            -5.036
+                          ],
+                          [
+                            24.438,
+                            1.221
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "o",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  },
+                  {
+                    "ind": 1,
+                    "ty": "sh",
+                    "ix": 2,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            -0.654,
+                            -2.18
+                          ],
+                          [
+                            0,
+                            -8.43
+                          ],
+                          [
+                            0.229,
+                            -2.262
+                          ],
+                          [
+                            1.128,
+                            -0.862
+                          ],
+                          [
+                            1.503,
+                            0
+                          ],
+                          [
+                            1.094,
+                            0.993
+                          ],
+                          [
+                            0.212,
+                            1.595
+                          ],
+                          [
+                            0,
+                            6.999
+                          ],
+                          [
+                            -0.229,
+                            1.709
+                          ],
+                          [
+                            -1.046,
+                            0.83
+                          ],
+                          [
+                            -1.732,
+                            0
+                          ]
+                        ],
+                        "o": [
+                          [
+                            0.653,
+                            2.181
+                          ],
+                          [
+                            0,
+                            5.404
+                          ],
+                          [
+                            -0.229,
+                            2.263
+                          ],
+                          [
+                            -1.128,
+                            0.863
+                          ],
+                          [
+                            -1.863,
+                            0
+                          ],
+                          [
+                            -1.095,
+                            -0.993
+                          ],
+                          [
+                            -0.212,
+                            -1.595
+                          ],
+                          [
+                            0,
+                            -7.194
+                          ],
+                          [
+                            0.229,
+                            -1.709
+                          ],
+                          [
+                            1.045,
+                            -0.83
+                          ],
+                          [
+                            3.104,
+                            0
+                          ]
+                        ],
+                        "v": [
+                          [
+                            30.074,
+                            -34.766
+                          ],
+                          [
+                            31.055,
+                            -18.848
+                          ],
+                          [
+                            30.711,
+                            -7.349
+                          ],
+                          [
+                            28.677,
+                            -2.661
+                          ],
+                          [
+                            24.732,
+                            -1.367
+                          ],
+                          [
+                            20.296,
+                            -2.856
+                          ],
+                          [
+                            18.336,
+                            -6.738
+                          ],
+                          [
+                            18.018,
+                            -19.629
+                          ],
+                          [
+                            18.36,
+                            -32.983
+                          ],
+                          [
+                            20.272,
+                            -36.792
+                          ],
+                          [
+                            24.438,
+                            -38.037
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "o",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "o",
+                "np": 5,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Bodoni MT"
+        },
+        {
+          "ch": "n",
+          "size": 132,
+          "style": "Bold",
+          "w": 54.2,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            3.23,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -2.409,
+                            2.051
+                          ],
+                          [
+                            -1.628,
+                            0
+                          ],
+                          [
+                            -0.668,
+                            -0.749
+                          ],
+                          [
+                            0,
+                            -2.477
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0.569,
+                            1.222
+                          ],
+                          [
+                            2.083,
+                            1.173
+                          ],
+                          [
+                            2.766,
+                            0
+                          ],
+                          [
+                            3.45,
+                            -5.534
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "o": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -3.166,
+                            0.407
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            -5.152
+                          ],
+                          [
+                            2.409,
+                            -2.051
+                          ],
+                          [
+                            1.204,
+                            0
+                          ],
+                          [
+                            0.667,
+                            0.75
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            -2.477
+                          ],
+                          [
+                            -0.57,
+                            -1.222
+                          ],
+                          [
+                            -2.084,
+                            -1.173
+                          ],
+                          [
+                            -6.218,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "v": [
+                          [
+                            19.088,
+                            -40.527
+                          ],
+                          [
+                            14.731,
+                            -39.917
+                          ],
+                          [
+                            5.136,
+                            -39.307
+                          ],
+                          [
+                            1.562,
+                            -39.307
+                          ],
+                          [
+                            1.562,
+                            -36.279
+                          ],
+                          [
+                            7.178,
+                            -36.279
+                          ],
+                          [
+                            7.178,
+                            -2.979
+                          ],
+                          [
+                            1.465,
+                            -2.979
+                          ],
+                          [
+                            1.465,
+                            0
+                          ],
+                          [
+                            26.221,
+                            0
+                          ],
+                          [
+                            26.221,
+                            -2.979
+                          ],
+                          [
+                            20.508,
+                            -2.979
+                          ],
+                          [
+                            20.508,
+                            -22.447
+                          ],
+                          [
+                            24.121,
+                            -33.252
+                          ],
+                          [
+                            30.176,
+                            -36.328
+                          ],
+                          [
+                            32.983,
+                            -35.204
+                          ],
+                          [
+                            33.984,
+                            -30.363
+                          ],
+                          [
+                            33.984,
+                            -2.979
+                          ],
+                          [
+                            28.32,
+                            -2.979
+                          ],
+                          [
+                            28.32,
+                            0
+                          ],
+                          [
+                            52.881,
+                            0
+                          ],
+                          [
+                            52.881,
+                            -2.979
+                          ],
+                          [
+                            47.314,
+                            -2.979
+                          ],
+                          [
+                            47.314,
+                            -29.624
+                          ],
+                          [
+                            46.46,
+                            -35.174
+                          ],
+                          [
+                            42.48,
+                            -38.767
+                          ],
+                          [
+                            35.205,
+                            -40.527
+                          ],
+                          [
+                            20.703,
+                            -32.227
+                          ],
+                          [
+                            20.508,
+                            -32.227
+                          ],
+                          [
+                            20.508,
+                            -40.527
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "n",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "n",
+                "np": 3,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Bodoni MT"
+        },
+        {
+          "ch": "t",
+          "size": 132,
+          "style": "Bold",
+          "w": 32.32,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -0.359,
+                            -1.367
+                          ],
+                          [
+                            -1.514,
+                            -1.009
+                          ],
+                          [
+                            -3.191,
+                            0
+                          ],
+                          [
+                            -2.019,
+                            1.579
+                          ],
+                          [
+                            -0.586,
+                            3.711
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            1.985,
+                            0
+                          ],
+                          [
+                            0,
+                            3.548
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "o": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            2.116
+                          ],
+                          [
+                            0.358,
+                            1.367
+                          ],
+                          [
+                            1.514,
+                            1.009
+                          ],
+                          [
+                            4.459,
+                            0
+                          ],
+                          [
+                            2.018,
+                            -1.579
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -1.009,
+                            3.548
+                          ],
+                          [
+                            -2.181,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "v": [
+                          [
+                            6.787,
+                            -49.219
+                          ],
+                          [
+                            6.787,
+                            -39.307
+                          ],
+                          [
+                            1.318,
+                            -39.307
+                          ],
+                          [
+                            1.318,
+                            -36.279
+                          ],
+                          [
+                            6.787,
+                            -36.279
+                          ],
+                          [
+                            6.787,
+                            -9.619
+                          ],
+                          [
+                            7.324,
+                            -4.395
+                          ],
+                          [
+                            10.132,
+                            -0.83
+                          ],
+                          [
+                            17.188,
+                            0.684
+                          ],
+                          [
+                            26.904,
+                            -1.685
+                          ],
+                          [
+                            30.811,
+                            -9.619
+                          ],
+                          [
+                            27.783,
+                            -9.619
+                          ],
+                          [
+                            23.291,
+                            -4.297
+                          ],
+                          [
+                            20.02,
+                            -9.619
+                          ],
+                          [
+                            20.02,
+                            -36.279
+                          ],
+                          [
+                            29.883,
+                            -36.279
+                          ],
+                          [
+                            29.883,
+                            -39.307
+                          ],
+                          [
+                            20.02,
+                            -39.307
+                          ],
+                          [
+                            20.02,
+                            -51.514
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "t",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "t",
+                "np": 3,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Bodoni MT"
+        },
+        {
+          "ch": "e",
+          "size": 132,
+          "style": "Bold",
+          "w": 42.68,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            3.613,
+                            3.06
+                          ],
+                          [
+                            4.883,
+                            0
+                          ],
+                          [
+                            3.776,
+                            -4.188
+                          ],
+                          [
+                            0,
+                            -5.345
+                          ],
+                          [
+                            -3.728,
+                            -4.269
+                          ],
+                          [
+                            -6.218,
+                            0
+                          ],
+                          [
+                            -3.255,
+                            2.474
+                          ],
+                          [
+                            -1.205,
+                            4.948
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            2.457,
+                            -1.823
+                          ],
+                          [
+                            2.832,
+                            0
+                          ],
+                          [
+                            0.895,
+                            1.909
+                          ],
+                          [
+                            0,
+                            4.993
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "o": [
+                          [
+                            -3.613,
+                            -3.059
+                          ],
+                          [
+                            -5.664,
+                            0
+                          ],
+                          [
+                            -3.777,
+                            4.188
+                          ],
+                          [
+                            0,
+                            5.573
+                          ],
+                          [
+                            3.727,
+                            4.269
+                          ],
+                          [
+                            4.557,
+                            0
+                          ],
+                          [
+                            3.255,
+                            -2.473
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -1.302,
+                            3.841
+                          ],
+                          [
+                            -2.458,
+                            1.823
+                          ],
+                          [
+                            -3.223,
+                            0
+                          ],
+                          [
+                            -0.896,
+                            -1.909
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -0.619,
+                            -6.25
+                          ]
+                        ],
+                        "v": [
+                          [
+                            35.059,
+                            -35.938
+                          ],
+                          [
+                            22.314,
+                            -40.527
+                          ],
+                          [
+                            8.154,
+                            -34.245
+                          ],
+                          [
+                            2.49,
+                            -19.946
+                          ],
+                          [
+                            8.081,
+                            -5.183
+                          ],
+                          [
+                            22.998,
+                            1.221
+                          ],
+                          [
+                            34.717,
+                            -2.49
+                          ],
+                          [
+                            41.406,
+                            -13.623
+                          ],
+                          [
+                            38.477,
+                            -13.623
+                          ],
+                          [
+                            32.837,
+                            -5.127
+                          ],
+                          [
+                            24.902,
+                            -2.393
+                          ],
+                          [
+                            18.726,
+                            -5.256
+                          ],
+                          [
+                            17.383,
+                            -15.609
+                          ],
+                          [
+                            17.383,
+                            -21.973
+                          ],
+                          [
+                            41.406,
+                            -21.973
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "e",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  },
+                  {
+                    "ind": 1,
+                    "ty": "sh",
+                    "ix": 2,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -0.928,
+                            0.945
+                          ],
+                          [
+                            -1.562,
+                            0
+                          ],
+                          [
+                            -0.961,
+                            -1.057
+                          ],
+                          [
+                            0,
+                            -3.548
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "o": [
+                          [
+                            0,
+                            -3.841
+                          ],
+                          [
+                            0.928,
+                            -0.944
+                          ],
+                          [
+                            1.66,
+                            0
+                          ],
+                          [
+                            0.96,
+                            1.058
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "v": [
+                          [
+                            17.383,
+                            -29.15
+                          ],
+                          [
+                            18.774,
+                            -36.328
+                          ],
+                          [
+                            22.51,
+                            -37.744
+                          ],
+                          [
+                            26.44,
+                            -36.157
+                          ],
+                          [
+                            27.881,
+                            -29.248
+                          ],
+                          [
+                            27.881,
+                            -25.146
+                          ],
+                          [
+                            17.383,
+                            -25.146
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "e",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "e",
+                "np": 5,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Bodoni MT"
+        },
+        {
+          "ch": " ",
+          "size": 132,
+          "style": "Bold",
+          "w": 24.51,
+          "data": {},
+          "fFamily": "Bodoni MT"
+        },
+        {
+          "ch": "C",
+          "size": 37,
+          "style": "Medium",
+          "w": 76.1,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            8.666,
+                            0
+                          ],
+                          [
+                            5.133,
+                            -3.066
+                          ],
+                          [
+                            2.8,
+                            -5.433
+                          ],
+                          [
+                            0,
+                            -7
+                          ],
+                          [
+                            -2.8,
+                            -5.433
+                          ],
+                          [
+                            -5.134,
+                            -3.033
+                          ],
+                          [
+                            -6.667,
+                            0
+                          ],
+                          [
+                            -5.734,
+                            4.367
+                          ],
+                          [
+                            -2,
+                            7.534
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            3.633,
+                            -2.5
+                          ],
+                          [
+                            5.266,
+                            0
+                          ],
+                          [
+                            3.3,
+                            2.067
+                          ],
+                          [
+                            1.9,
+                            3.834
+                          ],
+                          [
+                            0,
+                            5.067
+                          ],
+                          [
+                            -1.9,
+                            3.834
+                          ],
+                          [
+                            -3.3,
+                            2.067
+                          ],
+                          [
+                            -4.2,
+                            0
+                          ],
+                          [
+                            -3.634,
+                            -2.5
+                          ],
+                          [
+                            -1.667,
+                            -4.266
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            5.733,
+                            4.4
+                          ]
+                        ],
+                        "o": [
+                          [
+                            -6.667,
+                            0
+                          ],
+                          [
+                            -5.134,
+                            3.067
+                          ],
+                          [
+                            -2.8,
+                            5.434
+                          ],
+                          [
+                            0,
+                            7
+                          ],
+                          [
+                            2.8,
+                            5.434
+                          ],
+                          [
+                            5.133,
+                            3.034
+                          ],
+                          [
+                            8.666,
+                            0
+                          ],
+                          [
+                            5.733,
+                            -4.366
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -1.667,
+                            4.2
+                          ],
+                          [
+                            -3.634,
+                            2.5
+                          ],
+                          [
+                            -4.2,
+                            0
+                          ],
+                          [
+                            -3.3,
+                            -2.066
+                          ],
+                          [
+                            -1.9,
+                            -3.833
+                          ],
+                          [
+                            0,
+                            -5.133
+                          ],
+                          [
+                            1.9,
+                            -3.833
+                          ],
+                          [
+                            3.3,
+                            -2.066
+                          ],
+                          [
+                            5.266,
+                            0
+                          ],
+                          [
+                            3.633,
+                            2.5
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -2,
+                            -7.533
+                          ],
+                          [
+                            -5.734,
+                            -4.4
+                          ]
+                        ],
+                        "v": [
+                          [
+                            38.4,
+                            -71.3
+                          ],
+                          [
+                            20.7,
+                            -66.7
+                          ],
+                          [
+                            8.8,
+                            -53.95
+                          ],
+                          [
+                            4.6,
+                            -35.3
+                          ],
+                          [
+                            8.8,
+                            -16.65
+                          ],
+                          [
+                            20.7,
+                            -3.95
+                          ],
+                          [
+                            38.4,
+                            0.6
+                          ],
+                          [
+                            60,
+                            -5.95
+                          ],
+                          [
+                            71.6,
+                            -23.8
+                          ],
+                          [
+                            59.5,
+                            -23.8
+                          ],
+                          [
+                            51.55,
+                            -13.75
+                          ],
+                          [
+                            38.2,
+                            -10
+                          ],
+                          [
+                            26.95,
+                            -13.1
+                          ],
+                          [
+                            19.15,
+                            -21.95
+                          ],
+                          [
+                            16.3,
+                            -35.3
+                          ],
+                          [
+                            19.15,
+                            -48.75
+                          ],
+                          [
+                            26.95,
+                            -57.6
+                          ],
+                          [
+                            38.2,
+                            -60.7
+                          ],
+                          [
+                            51.55,
+                            -56.95
+                          ],
+                          [
+                            59.5,
+                            -46.8
+                          ],
+                          [
+                            71.6,
+                            -46.8
+                          ],
+                          [
+                            60,
+                            -64.7
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "C",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "C",
+                "np": 3,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Poppins"
+        },
+        {
+          "ch": "r",
+          "size": 37,
+          "style": "Medium",
+          "w": 39.9,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            1.866,
+                            -3.6
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -3.034,
+                            2.434
+                          ],
+                          [
+                            -5,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            3.466,
+                            -2.1
+                          ]
+                        ],
+                        "o": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            -5.6
+                          ],
+                          [
+                            3.033,
+                            -2.433
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -4.534,
+                            0
+                          ],
+                          [
+                            -3.467,
+                            2.1
+                          ]
+                        ],
+                        "v": [
+                          [
+                            18.3,
+                            -44.3
+                          ],
+                          [
+                            18.3,
+                            -55.1
+                          ],
+                          [
+                            6.9,
+                            -55.1
+                          ],
+                          [
+                            6.9,
+                            0
+                          ],
+                          [
+                            18.3,
+                            0
+                          ],
+                          [
+                            18.3,
+                            -27.9
+                          ],
+                          [
+                            22.85,
+                            -39.95
+                          ],
+                          [
+                            34.9,
+                            -43.6
+                          ],
+                          [
+                            38.3,
+                            -43.6
+                          ],
+                          [
+                            38.3,
+                            -56
+                          ],
+                          [
+                            26.3,
+                            -52.85
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "r",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "r",
+                "np": 3,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Poppins"
+        },
+        {
+          "ch": "e",
+          "size": 37,
+          "style": "Medium",
+          "w": 62.2,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            0,
+                            1.867
+                          ],
+                          [
+                            2.166,
+                            3.9
+                          ],
+                          [
+                            4.033,
+                            2.234
+                          ],
+                          [
+                            5.4,
+                            0
+                          ],
+                          [
+                            4.1,
+                            -2.266
+                          ],
+                          [
+                            2.333,
+                            -4.266
+                          ],
+                          [
+                            0,
+                            -5.733
+                          ],
+                          [
+                            -2.334,
+                            -4.266
+                          ],
+                          [
+                            -4.1,
+                            -2.266
+                          ],
+                          [
+                            -5.334,
+                            0
+                          ],
+                          [
+                            -3.734,
+                            1.7
+                          ],
+                          [
+                            -2.334,
+                            3
+                          ],
+                          [
+                            -0.734,
+                            3.867
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            2.633,
+                            -1.933
+                          ],
+                          [
+                            3.8,
+                            0
+                          ],
+                          [
+                            2.933,
+                            2.734
+                          ],
+                          [
+                            0.2,
+                            5.667
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "o": [
+                          [
+                            0,
+                            -4.8
+                          ],
+                          [
+                            -2.167,
+                            -3.9
+                          ],
+                          [
+                            -4.034,
+                            -2.233
+                          ],
+                          [
+                            -5.334,
+                            0
+                          ],
+                          [
+                            -4.1,
+                            2.267
+                          ],
+                          [
+                            -2.334,
+                            4.267
+                          ],
+                          [
+                            0,
+                            5.8
+                          ],
+                          [
+                            2.333,
+                            4.267
+                          ],
+                          [
+                            4.1,
+                            2.267
+                          ],
+                          [
+                            4.6,
+                            0
+                          ],
+                          [
+                            3.733,
+                            -1.7
+                          ],
+                          [
+                            2.333,
+                            -3
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -0.6,
+                            3.2
+                          ],
+                          [
+                            -2.634,
+                            1.934
+                          ],
+                          [
+                            -4.334,
+                            0
+                          ],
+                          [
+                            -2.934,
+                            -2.733
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0.266,
+                            -1.4
+                          ]
+                        ],
+                        "v": [
+                          [
+                            58.1,
+                            -30.2
+                          ],
+                          [
+                            54.85,
+                            -43.25
+                          ],
+                          [
+                            45.55,
+                            -52.45
+                          ],
+                          [
+                            31.4,
+                            -55.8
+                          ],
+                          [
+                            17.25,
+                            -52.4
+                          ],
+                          [
+                            7.6,
+                            -42.6
+                          ],
+                          [
+                            4.1,
+                            -27.6
+                          ],
+                          [
+                            7.6,
+                            -12.5
+                          ],
+                          [
+                            17.25,
+                            -2.7
+                          ],
+                          [
+                            31.4,
+                            0.7
+                          ],
+                          [
+                            43.9,
+                            -1.85
+                          ],
+                          [
+                            53,
+                            -8.9
+                          ],
+                          [
+                            57.6,
+                            -19.2
+                          ],
+                          [
+                            45.4,
+                            -19.2
+                          ],
+                          [
+                            40.55,
+                            -11.5
+                          ],
+                          [
+                            30.9,
+                            -8.6
+                          ],
+                          [
+                            20,
+                            -12.7
+                          ],
+                          [
+                            15.3,
+                            -25.3
+                          ],
+                          [
+                            57.7,
+                            -25.3
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "e",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  },
+                  {
+                    "ind": 1,
+                    "ty": "sh",
+                    "ix": 2,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            0.133,
+                            -3.6
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -3,
+                            2.734
+                          ],
+                          [
+                            -4.467,
+                            0
+                          ],
+                          [
+                            -2.367,
+                            -1.166
+                          ],
+                          [
+                            -1.367,
+                            -2.433
+                          ]
+                        ],
+                        "o": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0.266,
+                            -5.333
+                          ],
+                          [
+                            3,
+                            -2.733
+                          ],
+                          [
+                            2.8,
+                            0
+                          ],
+                          [
+                            2.366,
+                            1.167
+                          ],
+                          [
+                            1.366,
+                            2.434
+                          ]
+                        ],
+                        "v": [
+                          [
+                            46.6,
+                            -30.5
+                          ],
+                          [
+                            15.3,
+                            -30.5
+                          ],
+                          [
+                            20.2,
+                            -42.6
+                          ],
+                          [
+                            31.4,
+                            -46.7
+                          ],
+                          [
+                            39.15,
+                            -44.95
+                          ],
+                          [
+                            44.75,
+                            -39.55
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "e",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "e",
+                "np": 5,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Poppins"
+        },
+        {
+          "ch": "a",
+          "size": 37,
+          "style": "Medium",
+          "w": 67.5,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            5,
+                            0
+                          ],
+                          [
+                            3.766,
+                            -2.266
+                          ],
+                          [
+                            2.133,
+                            -4.266
+                          ],
+                          [
+                            0,
+                            -5.733
+                          ],
+                          [
+                            -2.134,
+                            -4.266
+                          ],
+                          [
+                            -3.767,
+                            -2.266
+                          ],
+                          [
+                            -4.8,
+                            0
+                          ],
+                          [
+                            -3.534,
+                            2.467
+                          ],
+                          [
+                            -1.467,
+                            4.067
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            3.533,
+                            2.467
+                          ]
+                        ],
+                        "o": [
+                          [
+                            -4.8,
+                            0
+                          ],
+                          [
+                            -3.767,
+                            2.267
+                          ],
+                          [
+                            -2.134,
+                            4.267
+                          ],
+                          [
+                            0,
+                            5.8
+                          ],
+                          [
+                            2.133,
+                            4.267
+                          ],
+                          [
+                            3.766,
+                            2.267
+                          ],
+                          [
+                            5,
+                            0
+                          ],
+                          [
+                            3.533,
+                            -2.466
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -1.467,
+                            -4.066
+                          ],
+                          [
+                            -3.534,
+                            -2.466
+                          ]
+                        ],
+                        "v": [
+                          [
+                            29,
+                            -55.8
+                          ],
+                          [
+                            16.15,
+                            -52.4
+                          ],
+                          [
+                            7.3,
+                            -42.6
+                          ],
+                          [
+                            4.1,
+                            -27.6
+                          ],
+                          [
+                            7.3,
+                            -12.5
+                          ],
+                          [
+                            16.15,
+                            -2.7
+                          ],
+                          [
+                            29,
+                            0.7
+                          ],
+                          [
+                            41.8,
+                            -3
+                          ],
+                          [
+                            49.3,
+                            -12.8
+                          ],
+                          [
+                            49.3,
+                            0
+                          ],
+                          [
+                            60.7,
+                            0
+                          ],
+                          [
+                            60.7,
+                            -55.1
+                          ],
+                          [
+                            49.3,
+                            -55.1
+                          ],
+                          [
+                            49.3,
+                            -42.3
+                          ],
+                          [
+                            41.8,
+                            -52.1
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "a",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  },
+                  {
+                    "ind": 1,
+                    "ty": "sh",
+                    "ix": 2,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            -5.067,
+                            0
+                          ],
+                          [
+                            -2.534,
+                            -1.5
+                          ],
+                          [
+                            -1.467,
+                            -2.766
+                          ],
+                          [
+                            0,
+                            -3.6
+                          ],
+                          [
+                            1.466,
+                            -2.733
+                          ],
+                          [
+                            2.533,
+                            -1.5
+                          ],
+                          [
+                            3.2,
+                            0
+                          ],
+                          [
+                            3.033,
+                            3.234
+                          ],
+                          [
+                            0,
+                            5.667
+                          ],
+                          [
+                            -3.034,
+                            3.234
+                          ]
+                        ],
+                        "o": [
+                          [
+                            3.2,
+                            0
+                          ],
+                          [
+                            2.533,
+                            1.5
+                          ],
+                          [
+                            1.466,
+                            2.767
+                          ],
+                          [
+                            0,
+                            3.667
+                          ],
+                          [
+                            -1.467,
+                            2.734
+                          ],
+                          [
+                            -2.534,
+                            1.5
+                          ],
+                          [
+                            -5.067,
+                            0
+                          ],
+                          [
+                            -3.034,
+                            -3.233
+                          ],
+                          [
+                            0,
+                            -5.666
+                          ],
+                          [
+                            3.033,
+                            -3.233
+                          ]
+                        ],
+                        "v": [
+                          [
+                            32.5,
+                            -45.8
+                          ],
+                          [
+                            41.1,
+                            -43.55
+                          ],
+                          [
+                            47.1,
+                            -37.15
+                          ],
+                          [
+                            49.3,
+                            -27.6
+                          ],
+                          [
+                            47.1,
+                            -18
+                          ],
+                          [
+                            41.1,
+                            -11.65
+                          ],
+                          [
+                            32.5,
+                            -9.4
+                          ],
+                          [
+                            20.35,
+                            -14.25
+                          ],
+                          [
+                            15.8,
+                            -27.6
+                          ],
+                          [
+                            20.35,
+                            -40.95
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "a",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "a",
+                "np": 5,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Poppins"
+        },
+        {
+          "ch": "t",
+          "size": 37,
+          "style": "Medium",
+          "w": 38.4,
+          "data": {
+            "shapes": [
+              {
+                "ty": "gr",
+                "it": [
+                  {
+                    "ind": 0,
+                    "ty": "sh",
+                    "ix": 1,
+                    "ks": {
+                      "a": 0,
+                      "k": {
+                        "i": [
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            1.166,
+                            1.2
+                          ],
+                          [
+                            0,
+                            3.134
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            -3.034,
+                            -2.833
+                          ],
+                          [
+                            -5.867,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "o": [
+                          [
+                            -2.934,
+                            0
+                          ],
+                          [
+                            -1.167,
+                            -1.2
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            6.6
+                          ],
+                          [
+                            3.033,
+                            2.834
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ],
+                          [
+                            0,
+                            0
+                          ]
+                        ],
+                        "v": [
+                          [
+                            29.1,
+                            -9.9
+                          ],
+                          [
+                            22.95,
+                            -11.7
+                          ],
+                          [
+                            21.2,
+                            -18.2
+                          ],
+                          [
+                            21.2,
+                            -45.4
+                          ],
+                          [
+                            34.5,
+                            -45.4
+                          ],
+                          [
+                            34.5,
+                            -55.1
+                          ],
+                          [
+                            21.2,
+                            -55.1
+                          ],
+                          [
+                            21.2,
+                            -68.8
+                          ],
+                          [
+                            9.7,
+                            -68.8
+                          ],
+                          [
+                            9.7,
+                            -55.1
+                          ],
+                          [
+                            1.8,
+                            -55.1
+                          ],
+                          [
+                            1.8,
+                            -45.4
+                          ],
+                          [
+                            9.7,
+                            -45.4
+                          ],
+                          [
+                            9.7,
+                            -18.4
+                          ],
+                          [
+                            14.25,
+                            -4.25
+                          ],
+                          [
+                            27.6,
+                            0
+                          ],
+                          [
+                            34.6,
+                            0
+                          ],
+                          [
+                            34.6,
+                            -9.9
+                          ]
+                        ],
+                        "c": true
+                      },
+                      "ix": 2
+                    },
+                    "nm": "t",
+                    "mn": "ADBE Vector Shape - Group",
+                    "hd": false
+                  }
+                ],
+                "nm": "t",
+                "np": 3,
+                "cix": 2,
+                "bm": 0,
+                "ix": 1,
+                "mn": "ADBE Vector Group",
+                "hd": false
+              }
+            ]
+          },
+          "fFamily": "Poppins"
+        }
+      ]
+    },
+    "imported": true,
+    "fixedText": false
+  },
+  {
     "id": "red-lockup",
     "name": "Red Lockup",
     "kind": "lockup",

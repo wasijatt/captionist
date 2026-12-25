@@ -275,11 +275,16 @@ export default function CaptionDesignPanel({
                       {tpl.raw ? (
                         <LottieTemplatePreview
                           raw={tpl.raw}
-                          text={previewSnippet}
+                          text={
+                            tpl.id === "editorial-red-lockup"
+                              ? "Creat Content for viral reels"
+                              : previewSnippet
+                          }
                           captionStyle={style}
                           templateFontSize={tpl.fontSize}
                           fixedText={tpl.fixedText}
                           templateFontFamily={tpl.fontFamily}
+                          layoutMode={typeof tpl.lockup?.layoutMode === "string" ? tpl.lockup.layoutMode : undefined}
                           thumbnail
                           loop
                           className="h-full w-full"

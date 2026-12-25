@@ -43,6 +43,7 @@ export interface LockupOptions {
   frameWidth?: number;
   frameHeight?: number;
   measureText?: MeasureTextFn;
+  layoutMode?: string;
 }
 
 function findTextLayer(raw: any, exactName: string): any {
@@ -153,6 +154,273 @@ function targetHeroWidthRatio(frameWidth: number, frameHeight: number): number {
   return 0.38; // 16:9
 }
 
+export function computeEditorialLockupLayout(
+  text: string,
+  currentTime: number,
+  style: CaptionStyle,
+  templateFontSize: number,
+  options: LockupOptions = {}
+): ViralCaptionLayout {
+  const frameWidth = Math.max(120, options.frameWidth ?? 545);
+  const frameHeight = Math.max(120, options.frameHeight ?? 959);
+  const measure = options.measureText ?? defaultMeasureText;
+
+  // Exact 5-word grouping: word 1 = kicker, word 2 = hero, words 3-5 = tail
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  const leadText = words.length >= 2 ? words[0] : "";
+  const heroText = words.length >= 2 ? words[1] : (words[0] ?? "");
+  const tailTokens = words.length >= 3 ? words.slice(2) : [];
+
+  const heroFont = style.headlineFontFamily || "Libre Bodoni";
+  const leadFont = style.kickerFontFamily || "Poppins";
+  const tailFont = style.tailFontFamily || "Poppins";
+
+  const userSizeMultiplier = Math.max(0.4, Math.min(2.2, style.fontSize / Math.max(1, templateFontSize)));
+  const smallTextMultiplier = Math.max(0.6, Math.min(2.2, (style.smallTextScale ?? 100) / 100));
+  const safeWidth = frameWidth * 0.92;
+  const marginX = frameWidth * 0.04;
+  const marginY = frameHeight * 0.05;
+  const safeHeight = frameHeight - marginY * 2;
+
+  // Proportions matched directly to the 545x959 reference screenshot:
+  // hero Libre Bodoni Bold 110.88px (~76% width on 545px, scaled cleanly per aspect)
+  const aspect = frameWidth / Math.max(1, frameHeight);
+  const targetWidthRatio = aspect <= 0.85 ? 0.72 : aspect <= 1.2 ? 0.62 : 0.44;
+  const desiredHeroWidth = Math.min(safeWidth, frameWidth * targetWidthRatio * userSizeMultiplier);
+
+  let heroSize = Math.max(20, frameHeight * 0.14 * userSizeMultiplier);
+  if (heroText) {
+    const probe = measure(heroText, heroSize, 700, heroFont);
+    if (probe.width > 0) {
+      heroSize = heroSize * (desiredHeroWidth / probe.width);
+    }
+    heroSize = Math.max(18, Math.min(frameHeight * 0.28, heroSize));
+    const reProbe = measure(heroText, heroSize, 700, heroFont);
+    if (reProbe.width > safeWidth) {
+      heroSize = heroSize * (safeWidth / reProbe.width);
+    }
+  }
+  heroSize *= Math.max(0.4, Math.min(2.2, (style.headlineSizeScale ?? 100) / 100));
+
+  // Reference font ratios: kicker 37 / 110.88 = 0.334, tail 35 / 110.88 = 0.316
+  const kickerSizeMultiplier = Math.max(0.4, Math.min(2.2, (style.kickerSizeScale ?? 100) / 100));
+  const tailSizeMultiplier = Math.max(0.4, Math.min(2.2, (style.tailSizeScale ?? 100) / 100));
+  let leadSize = Math.max(10, heroSize * 0.334 * smallTextMultiplier * kickerSizeMultiplier);
+  let tailSize = Math.max(10, heroSize * 0.316 * smallTextMultiplier * tailSizeMultiplier);
+
+  // Measure and compute nestled positions inside the hero's notch
+  const buildGeometry = (scale: number) => {
+    const hSize = heroSize * scale;
+    const lSize = leadSize * scale;
+    const tSize = tailSize * scale;
+
+    const hBox = heroText
+      ? measure(heroText, hSize, 700, heroFont)
+      : { width: 0, ascent: hSize * 0.78, descent: hSize * 0.14 };
+    const firstChar = heroText ? heroText[0] : "";
+    const firstCharWidth = firstChar
+      ? measure(firstChar, hSize, 700, heroFont).width
+      : 0;
+    const lBox = leadText
+      ? measure(leadText, lSize, 500, leadFont)
+      : { width: 0, ascent: 0, descent: 0 };
+
+    const tailMaxW = Math.max(hBox.width * 1.15, safeWidth * 0.65);
+    const tailLines = wrapTokensToSafeWidth(
+      tailTokens,
+      tSize,
+      400,
+      tailFont,
+      Math.min(safeWidth, tailMaxW),
+      measure
+    );
+    const tBoxes = tailLines.map((line) => measure(line, tSize, 400, tailFont));
+
+    // Kicker sits directly after the big first letter (about 80px on a 415px "Content" word)
+    const kickerOffsetX = Math.max(firstCharWidth * 1.04, hBox.width * 0.193);
+    // Kicker baseline sits above the lowercase x-height (~0.54 * hSize above hero baseline)
+    const kickerBaselineAboveHero = hSize * 0.54;
+    // Tail baseline sits snugly below hero baseline, clearing descenders
+    const tailBaselineBelowHero = Math.max(
+      hSize * 0.293,
+      hBox.descent + (tBoxes[0]?.ascent ?? tSize * 0.75) + Math.max(2, hSize * 0.04)
+    );
+    const tailLineGap = Math.max(2, tSize * 0.24);
+    const tailRightInset = hSize * 0.02;
+
+    const heroLeftRel = -hBox.width / 2;
+    const heroRightRel = hBox.width / 2;
+    const leadLeftRel = heroLeftRel + kickerOffsetX;
+    const leadRightRel = leadLeftRel + lBox.width;
+    const maxTailWidth = tBoxes.reduce((m, b) => Math.max(m, b.width), 0);
+    const tailRightRel = heroRightRel - tailRightInset;
+    const tailLeftRel = tailRightRel - maxTailWidth;
+
+    const minX = Math.min(heroLeftRel, leadText ? leadLeftRel : heroLeftRel, tailLines.length ? tailLeftRel : heroLeftRel);
+    const maxX = Math.max(heroRightRel, leadText ? leadRightRel : heroRightRel, tailLines.length ? tailRightRel : heroRightRel);
+    const lockupWidth = Math.max(1, maxX - minX);
+
+    const leadTopRel = leadText ? -(kickerBaselineAboveHero + lBox.ascent) : -hBox.ascent;
+    const topRel = Math.min(-hBox.ascent, leadTopRel);
+    let bottomRel = hBox.descent;
+    if (tBoxes.length > 0) {
+      let tailBaselineRel = tailBaselineBelowHero;
+      tBoxes.forEach((b, idx) => {
+        bottomRel = Math.max(bottomRel, tailBaselineRel + b.descent);
+        if (idx < tBoxes.length - 1) {
+          tailBaselineRel += b.descent + tBoxes[idx + 1].ascent + tailLineGap;
+        }
+      });
+    }
+    const lockupHeight = Math.max(1, bottomRel - topRel);
+
+    return {
+      hSize,
+      lSize,
+      tSize,
+      hBox,
+      lBox,
+      tBoxes,
+      tailLines,
+      kickerOffsetX,
+      kickerBaselineAboveHero,
+      tailBaselineBelowHero,
+      tailLineGap,
+      tailRightInset,
+      minX,
+      maxX,
+      topRel,
+      bottomRel,
+      lockupWidth,
+      lockupHeight,
+    };
+  };
+
+  let scale = 1;
+  let geo = buildGeometry(scale);
+  if (geo.lockupWidth > safeWidth || geo.lockupHeight > safeHeight) {
+    const fitW = safeWidth / Math.max(1, geo.lockupWidth);
+    const fitH = safeHeight / Math.max(1, geo.lockupHeight);
+    scale = Math.max(0.35, Math.min(fitW, fitH));
+    geo = buildGeometry(scale);
+  }
+
+  const desiredCenterX = (style.positionX / 100) * frameWidth;
+  const desiredBaselineY = (style.positionY / 100) * frameHeight;
+
+  const heroCenterX = Math.max(
+    marginX - geo.minX,
+    Math.min(frameWidth - marginX - geo.maxX, desiredCenterX)
+  );
+  const heroBaselineY = Math.max(
+    marginY - geo.topRel,
+    Math.min(frameHeight - marginY - geo.bottomRel, desiredBaselineY)
+  );
+
+  const heroLeft = heroCenterX - geo.hBox.width / 2;
+  const heroRight = heroCenterX + geo.hBox.width / 2;
+
+  const anim = style.animationConfig ?? DEFAULT_ANIMATION_CONFIG;
+  const elapsedMs = Math.max(0, currentTime * 1000);
+  const isStaticThumbnail = currentTime === 0;
+  const speed = Math.max(0.25, style.animationSpeed || 1);
+  const t = currentTime * speed;
+
+  // Frame-accurate timing from reference (60 fps):
+  // kicker instant at frame 20 (0.333s) when using design timing (0s default delay)
+  // hero rises 30px from frame 30->60 (0.5s) with fade
+  // tail words appear at frames 58, 69, 81
+  const layers: ViralCaptionLayer[] = [];
+
+  if (leadText) {
+    const motion = isStaticThumbnail
+      ? { opacity: 1, translateX: 0, translateY: 0, scale: 1 }
+      : evaluateTierMotion(anim.kicker, elapsedMs, 3500, anim);
+    const leadLeft = heroLeft + geo.kickerOffsetX + motion.translateX;
+    const leadRight = leadLeft + geo.lBox.width;
+    const leadBaseline = heroBaselineY - geo.kickerBaselineAboveHero + motion.translateY;
+    layers.push({
+      role: "lead",
+      text: leadText,
+      x: leadLeft,
+      y: leadBaseline,
+      top: leadBaseline - geo.lBox.ascent,
+      bottom: leadBaseline + geo.lBox.descent,
+      left: leadLeft,
+      right: leadRight,
+      fontSize: geo.lSize * motion.scale,
+      fontFamily: leadFont,
+      fontWeight: 500,
+      color: style.kickerColor || style.color || "#FFFFFF",
+      opacity: motion.opacity,
+      shadow: "none",
+    });
+  }
+
+  if (heroText) {
+    const motion = isStaticThumbnail
+      ? { opacity: 1, translateX: 0, translateY: 0, scale: 1 }
+      : evaluateTierMotion(anim.hero, elapsedMs, 3500, anim);
+    const hBaseline = heroBaselineY + motion.translateY;
+    const hCenterX = heroCenterX + motion.translateX;
+    layers.push({
+      role: "headline",
+      text: heroText,
+      x: hCenterX,
+      y: hBaseline,
+      top: hBaseline - geo.hBox.ascent,
+      bottom: hBaseline + geo.hBox.descent,
+      left: hCenterX - geo.hBox.width / 2,
+      right: hCenterX + geo.hBox.width / 2,
+      fontSize: geo.hSize * motion.scale,
+      fontFamily: heroFont,
+      fontWeight: 700,
+      color: style.headlineColor || "#D90002",
+      opacity: motion.opacity,
+      shadow: "headline",
+    });
+  }
+
+  let tailBaseline = heroBaselineY + geo.tailBaselineBelowHero;
+  geo.tailLines.forEach((lineText, idx) => {
+    const box = geo.tBoxes[idx];
+    const motion = isStaticThumbnail
+      ? { opacity: 1, translateX: 0, translateY: 0, scale: 1 }
+      : evaluateTierMotion(
+          { ...anim.tail, delayMs: anim.tail.delayMs + idx * anim.wordStaggerMs },
+          elapsedMs,
+          3500,
+          anim
+        );
+    const tRight = heroRight - geo.tailRightInset + motion.translateX;
+    const tLeft = tRight - box.width;
+    const tBase = tailBaseline + motion.translateY;
+    // Ensure opacity is visible cleanly in preview/export
+    const opacity = t < 0 ? 0 : motion.opacity;
+    layers.push({
+      role: "subtitle",
+      text: lineText,
+      x: tRight,
+      y: tBase,
+      top: tBase - box.ascent,
+      bottom: tBase + box.descent,
+      left: tLeft,
+      right: tRight,
+      fontSize: geo.tSize * motion.scale,
+      fontFamily: tailFont,
+      fontWeight: 400,
+      color: style.tailColor || style.color || "#FFFFFF",
+      opacity,
+      shadow: "none",
+    });
+    if (idx < geo.tailLines.length - 1) {
+      tailBaseline += box.descent + geo.tBoxes[idx + 1].ascent + geo.tailLineGap;
+    }
+  });
+
+  return { width: frameWidth, height: frameHeight, scaleApplied: scale, layers };
+}
+
 /**
  * Compute collision-free, aspect-aware, overflow-protected Red Lockup layout
  * directly from corrected caption text.
@@ -166,6 +434,9 @@ export function computeViralCaptionLayout(
   templateFontFamily: string,
   options: LockupOptions = {}
 ): ViralCaptionLayout {
+  if (options.layoutMode === "editorial-nestled") {
+    return computeEditorialLockupLayout(text, currentTime, style, templateFontSize, options);
+  }
   const data = raw as any;
   const frameWidth = Math.max(120, options.frameWidth ?? (Number(data?.w) || 545));
   const frameHeight = Math.max(120, options.frameHeight ?? (Number(data?.h) || 959));
@@ -458,7 +729,8 @@ export function drawViralCaptionToCanvas(
   currentTime: number,
   style: CaptionStyle,
   templateFontSize: number,
-  templateFontFamily: string
+  templateFontFamily: string,
+  layoutMode?: string
 ) {
   const frameWidth = ctx.canvas.width;
   const frameHeight = ctx.canvas.height;
@@ -488,7 +760,7 @@ export function drawViralCaptionToCanvas(
     style,
     templateFontSize,
     templateFontFamily,
-    { frameWidth, frameHeight, measureText: measureWithCtx }
+    { frameWidth, frameHeight, measureText: measureWithCtx, layoutMode }
   );
 
   ctx.save();

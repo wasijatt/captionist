@@ -18,6 +18,7 @@ interface LottieTemplatePreviewProps {
   fixedText?: boolean;
   templateFontFamily?: string;
   thumbnail?: boolean;
+  layoutMode?: string;
 }
 
 export default function LottieTemplatePreview({
@@ -31,6 +32,7 @@ export default function LottieTemplatePreview({
   fixedText = false,
   templateFontFamily = "Poppins",
   thumbnail = false,
+  layoutMode,
 }: LottieTemplatePreviewProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<any>(null);
@@ -122,11 +124,11 @@ export default function LottieTemplatePreview({
     const layout = computeViralCaptionLayout(
       raw,
       text ?? "",
-      frameSeconds ?? 1.6,
+      frameSeconds ?? (thumbnail ? 0 : 1.6),
       styleForLayout,
       templateFontSize,
       templateFontFamily,
-      { frameWidth: fw, frameHeight: fh }
+      { frameWidth: fw, frameHeight: fh, layoutMode }
     );
 
     return (
