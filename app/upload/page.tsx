@@ -7,6 +7,7 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  ChevronDown,
   Download,
   FileAudio,
   Film,
@@ -85,9 +86,9 @@ import CaptionLinesPanel, {
   saveCaptionLineSettings,
 } from "@/components/CaptionLinesPanel";
 import Toggle from "@/components/Toggle";
+import WraithSelect from "@/components/WraithSelect";
 import CaptionTimeline from "@/components/CaptionTimeline";
 import MyDictionaryModal, { loadUserDictionary, saveUserDictionary } from "@/components/MyDictionaryModal";
-import UnreviewedWordsPanel, { loadIgnoredWords, saveIgnoredWords } from "@/components/UnreviewedWordsPanel";
 import {
   applyCanonicalLexicon,
   collectUnreviewedWords,
@@ -169,7 +170,17 @@ export default function UploadPage() {
   const [openTemplatePopoverId, setOpenTemplatePopoverId] = useState<string | null>(null);
   const [selectedLineIds, setSelectedLineIds] = useState<string[]>([]);
   const [recentTemplateIds, setRecentTemplateIds] = useState<string[]>([]);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const exportMenuRef = useRef<HTMLDivElement | null>(null);
   const lastSelectedIndexRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (!exportMenuRef.current?.contains(e.target as Node)) setExportMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, []);
 
   const allTemplates = useMemo(
     () => [...BUILTIN_TEMPLATES, ...customTemplates],
@@ -192,44 +203,12 @@ export default function UploadPage() {
       setFavoriteIds(loadFavoriteTemplateIds());
       setFeaturedIds(loadFeaturedOverrideIds());
       setUserDictionary(loadUserDictionary());
-      setIgnoredWords(loadIgnoredWords());
       setSavedCorrections(loadCorrections());
     });
     return () => cancelAnimationFrame(id);
   }, []);
 
-  const unreviewedWordSet = useMemo(() => {
-    const items = collectUnreviewedWords(captions, userDictionary, ignoredWords);
-    return new Set(items.map((item) => item.word.toLowerCase()));
-  }, [captions, userDictionary, ignoredWords]);
-
-  const handleCorrectUnreviewedWord = (wrong: string, right: string) => {
-    const filtered = userDictionary.filter((e) => e.wrong.toLowerCase() !== wrong.toLowerCase());
-    const nextDict: UserDictionaryEntry[] = [
-      { id: `${wrong.toLowerCase()}-${right}`, wrong, right },
-      ...filtered,
-    ];
-    setUserDictionary(nextDict);
-    saveUserDictionary(nextDict);
-    const lexicon = getLexiconForScript(outputScript);
-    const updatedCaptions = captions.map((c) => {
-      const pakistaniRoman = outputScript === "roman" || outputScript === "roman-urdu";
-      const fixed = applyCanonicalLexicon(c.text, lexicon, nextDict, false, pakistaniRoman);
-      return fixed === c.text
-        ? c
-        : { ...c, text: fixed, words: alignWordsToText(fixed, c.start, c.end, c.words) };
-    });
-    setCaptions(updatedCaptions);
-    pushHistory(updatedCaptions);
-  };
-
-  const handleIgnoreUnreviewedWord = (word: string) => {
-    const clean = word.trim().toLowerCase();
-    if (!clean || ignoredWords.includes(clean)) return;
-    const next = [...ignoredWords, clean];
-    setIgnoredWords(next);
-    saveIgnoredWords(next);
-  };
+  const unreviewedWordSet = useMemo(() => new Set<string>(), []);
 
   const activeTemplate = useMemo(
     () => getTemplateById(activeTemplateId, customTemplates),
@@ -1169,20 +1148,24 @@ export default function UploadPage() {
   };
 
   return (
-    <main className="flex h-dvh min-h-0 flex-col overflow-hidden bg-slate-50 ">
-      <header className="h-[64px] shrink-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur  ">
-        <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Link href="/" data-captionist-logo className="text-base font-black tracking-tight">
+    <main className="flex h-dvh min-h-0 flex-col overflow-hidden bg-[var(--bg)] text-[var(--text)]">
+      <header
+        className="sticky top-0 z-30 h-[64px] shrink-0 border-b border-[var(--border)] px-4 backdrop-blur-xl"
+        style={{ background: "rgba(247, 246, 246, 0.86)" }}
+      >
+        <div className="mx-auto flex h-full max-w-[1920px] items-center justify-between gap-3">
+          {/* Left: Logo + File Picker */}
+          <div className="flex min-w-0 items-center gap-3">
+            <Link href="/" data-captionist-logo className="shrink-0 text-base font-black tracking-tight text-[var(--text)]">
               <span className="text-[var(--primary)]">Caption</span>ist
             </Link>
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold hover:border-emerald-500 "
+              className="wraith-secondary-btn inline-flex items-center gap-2 rounded-[12px] px-3 py-1.5 text-xs font-semibold"
             >
-              <FileAudio size={14} className="text-emerald-500" />
-              <span className="max-w-[170px] truncate">{file?.name ?? "Choose video / audio"}</span>
+              <FileAudio size={14} className="shrink-0 text-[var(--primary)]" />
+              <span className="max-w-[150px] truncate">{file?.name ?? "Choose file"}</span>
             </button>
             <input
               ref={fileRef}
@@ -1196,192 +1179,207 @@ export default function UploadPage() {
                 setVerification(null);
               }}
             />
-            {coverageSummary && (
-              <span className="hidden rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700  md:inline-block">
-                {coverageSummary}
-              </span>
-            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <select
-              aria-label="Export resolution"
-              value={exportResolution}
-              onChange={(e) => setExportResolution(e.target.value as ExportResolution)}
-              className="rounded-lg border border-slate-200 bg-transparent px-2 py-1 text-xs font-semibold "
-            >
-              <option value="original">Original Res</option>
-              <option value="1080p">1080p</option>
-              <option value="720p">720p</option>
-            </select>
-            <button type="button" onClick={() => download("srt")} disabled={!captions.length} className="export-button disabled:opacity-40">
-              SRT
-            </button>
-            <button type="button" onClick={() => download("vtt")} disabled={!captions.length} className="export-button disabled:opacity-40">
-              VTT
-            </button>
-            <button type="button" onClick={() => download("ass")} disabled={!captions.length} className="export-button disabled:opacity-40">
-              ASS
-            </button>
-            <button type="button" onClick={() => download("txt")} disabled={!captions.length} className="export-button disabled:opacity-40">
-              TXT
-            </button>
+          {/* Center: Simple Language & Output Dropdowns + Generate */}
+          <div className="flex items-center gap-2">
+            <WraithSelect
+              compact
+              ariaLabel="Source language"
+              className="w-[140px]"
+              value={inputLanguage}
+              onChange={(val) => handleLanguageChange(val as InputLanguage)}
+              options={SOURCE_LANGUAGE_IDS.map((id) => ({
+                value: id,
+                label: SOURCE_LANGUAGE_CONFIG[id].label,
+              }))}
+            />
+            <WraithSelect
+              compact
+              ariaLabel="Output script"
+              className="w-[160px]"
+              value={outputScript}
+              onChange={(val) => setOutputScript(val as OutputScript)}
+              options={OUTPUT_FORMAT_IDS.map((id) => ({
+                value: id,
+                label: OUTPUT_FORMAT_CONFIG[id].label,
+              }))}
+            />
             <button
               type="button"
-              onClick={() => exportVideo(true)}
-              disabled={!captions.length || processing}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold hover:border-emerald-500 disabled:opacity-40 "
-              title="Export transparent WebM captions overlay"
+              onClick={runPipeline}
+              disabled={processing || !file}
+              className="wraith-primary-btn inline-flex items-center gap-1.5 rounded-[12px] px-4 py-1.5 text-xs font-bold disabled:opacity-45"
             >
-              <Film size={13} /> Alpha Overlay
+              {processing ? <LoaderCircle className="animate-spin" size={14} /> : <Sparkles size={14} />}
+              {processing ? `${progress}%` : "Generate"}
             </button>
+          </div>
+
+          {/* Right: Dictionary + Export Menu */}
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => exportVideo(false)}
-              disabled={!captions.length || processing}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-40"
+              onClick={() => setDictOpen(true)}
+              className="wraith-secondary-btn inline-flex items-center gap-1.5 rounded-[12px] px-2.5 py-1.5 text-xs font-semibold"
+              title="My dictionary"
+              aria-label="Open My dictionary"
             >
-              <Download size={14} /> Export MP4
+              <BookOpen size={14} className="text-[var(--primary)]" />
+              <span className="hidden xl:inline">Dictionary</span>
             </button>
-            <button type="button" onClick={saveGoldenSample} disabled={!captions.length} className="export-button disabled:opacity-40">
-              Save golden
-            </button>
-            <button type="button" onClick={exportTrainingData} disabled={!savedCorrections.length} className="export-button disabled:opacity-40">
-              Export training
-            </button>
+
+            <div ref={exportMenuRef} className="relative">
+              <button
+                type="button"
+                disabled={!captions.length || processing}
+                onClick={() => setExportMenuOpen((prev) => !prev)}
+                className="wraith-primary-btn inline-flex items-center gap-1.5 rounded-[12px] px-3.5 py-1.5 text-xs font-bold disabled:opacity-45"
+                aria-haspopup="menu"
+                aria-expanded={exportMenuOpen}
+              >
+                <Download size={14} />
+                <span>Export</span>
+                <ChevronDown
+                  size={13}
+                  style={{
+                    transform: exportMenuOpen ? "rotate(180deg)" : "rotate(0deg)",
+                    transition: "transform var(--dur-ui) var(--ease-premium)",
+                  }}
+                />
+              </button>
+
+              <div
+                role="menu"
+                aria-hidden={!exportMenuOpen}
+                className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-1.5"
+                style={{
+                  boxShadow: "var(--shadow-soft)",
+                  opacity: exportMenuOpen ? 1 : 0,
+                  transform: exportMenuOpen ? "translateY(0) scale(1)" : "translateY(-6px) scale(0.98)",
+                  pointerEvents: exportMenuOpen ? "auto" : "none",
+                  transformOrigin: "top right",
+                  transition:
+                    "opacity var(--dur-ui) var(--ease-premium), transform var(--dur-ui) var(--ease-premium)",
+                }}
+              >
+                <div className="mb-1 px-2 pt-1">
+                  <WraithSelect
+                    compact
+                    label="Resolution"
+                    ariaLabel="Export resolution"
+                    value={exportResolution}
+                    onChange={(v) => setExportResolution(v as ExportResolution)}
+                    options={[
+                      { value: "original", label: "Original" },
+                      { value: "1080p", label: "1080p" },
+                      { value: "720p", label: "720p" },
+                    ]}
+                  />
+                </div>
+                <div className="my-1 border-t border-[var(--border)]" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setExportMenuOpen(false);
+                    void exportVideo(false);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-xs font-semibold text-[var(--text)] hover:bg-[var(--accent-soft)] hover:text-[var(--primary)]"
+                >
+                  <Download size={13} className="text-[var(--primary)]" /> Export MP4
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setExportMenuOpen(false);
+                    void exportVideo(true);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--accent-soft)]"
+                >
+                  <Film size={13} className="text-[var(--olive)]" /> Transparent overlay
+                </button>
+                <div className="my-1 border-t border-[var(--border)]" />
+                <div className="grid grid-cols-2 gap-1 px-1 pb-1">
+                  {(["srt", "vtt", "ass", "txt"] as const).map((fmt) => (
+                    <button
+                      key={fmt}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setExportMenuOpen(false);
+                        download(fmt);
+                      }}
+                      className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-2 py-1 text-[11px] font-semibold uppercase text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                    >
+                      {fmt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto grid min-h-0 w-full max-w-[1680px] flex-1 gap-3 p-3 xl:grid-cols-[minmax(320px,1fr)_minmax(420px,1.4fr)_360px]">
-        <div className="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto">
-          <div className="panel space-y-2 p-3 text-xs">
-            <div className="flex flex-wrap items-end gap-2">
-              <label className="min-w-[130px] flex-1">
-                <span className="text-[10px] font-bold uppercase text-slate-500">Language</span>
-                <select
-                  value={inputLanguage}
-                  onChange={(event) => handleLanguageChange(event.target.value as InputLanguage)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-1.5 "
-                >
-                  {SOURCE_LANGUAGE_IDS.map((id) => <option key={id} value={id}>{SOURCE_LANGUAGE_CONFIG[id].label}</option>)}
-                </select>
-              </label>
-
-              <label className="min-w-[130px] flex-1">
-                <span className="text-[10px] font-bold uppercase text-slate-500">Output Script</span>
-                <select
-                  value={outputScript}
-                  onChange={(event) => setOutputScript(event.target.value as OutputScript)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent p-1.5 "
-                >
-                  {OUTPUT_FORMAT_IDS.map((id) => <option key={id} value={id}>{OUTPUT_FORMAT_CONFIG[id].label}</option>)}
-                </select>
-              </label>
-
-              <label className="min-w-[140px] flex-[1.2]">
-                <span className="text-[10px] font-bold uppercase text-slate-500">Glossary</span>
-                <input
-                  value={glossary}
-                  onChange={(event) => setGlossary(event.target.value)}
-                  placeholder="Names, brands..."
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-transparent px-2 py-1.5 "
-                />
-              </label>
-
-              <button
-                type="button"
-                onClick={runPipeline}
-                disabled={processing || !file}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-2 font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
-              >
-                {processing ? <LoaderCircle className="animate-spin" size={14} /> : <Sparkles size={14} />}
-                {processing ? `${progress}%` : "Generate"}
-              </button>
-            </div>
+      {/* Main Studio Body: Upper 3 columns + Full-width bottom Timeline */}
+      <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-3 overflow-hidden p-3">
+        <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(320px,1.05fr)_minmax(380px,1.35fr)_360px]">
+          {/* Left-Top: Generated Caption Lines */}
+          <div className="flex min-h-0 min-w-0 flex-col gap-2.5 overflow-hidden">
+            {processing && (
+              <div className="panel shrink-0 px-3 py-2">
+                <div className="mb-1 flex justify-between text-[11px] font-medium text-[var(--text-secondary)]">
+                  <span>{step}</span>
+                  <span className="font-mono text-[var(--primary)]">{progress}%</span>
+                </div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg)]">
+                  <div
+                    className="h-full rounded-full bg-[var(--primary)]"
+                    style={{
+                      width: `${progress}%`,
+                      transition: "width var(--dur-ui) var(--ease-premium)",
+                    }}
+                  />
+                </div>
+              </div>
+            )}
 
             {outputScript === "english" && inputLanguage !== "english" && (
-              <p className="text-[11px] font-semibold text-amber-600 ">
+              <p className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)]">
                 Output Script is &quot;English translation&quot;: captions will be translated to English.
               </p>
             )}
 
-            <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-600 ">
-              <Toggle
-                checked={autoCompare}
-                onChange={setAutoCompare}
-                label="Auto-compare ur/hi"
-              />
-              <Toggle
-                checked={suggestEmojis}
-                onChange={setSuggestEmojis}
-                label="LLM emoji accents"
-              />
-              <Toggle
-                checked={saveLearningConsent}
-                onChange={setSaveLearningConsent}
-                label="Save corrections for learning"
-              />
-            </div>
-          </div>
+            {error && (
+              <button
+                type="button"
+                onClick={runPipeline}
+                className="w-full shrink-0 rounded-[12px] border border-[var(--danger)]/40 bg-[var(--surface)] p-2.5 text-left text-xs text-[var(--danger)]"
+              >
+                {error} <span className="ml-2 font-bold underline">Retry</span>
+              </button>
+            )}
 
-          {processing && (
-            <div className="panel px-3 py-2">
-              <div className="mb-1 flex justify-between text-[11px] font-medium">
-                <span>{step}</span>
-                <span>{progress}%</span>
+            {verification && (
+              <div className="panel flex shrink-0 items-center justify-between gap-3 p-2.5 text-xs">
+                <div>
+                  <p className="inline-flex items-center gap-1.5 font-bold text-[var(--primary)]">
+                    <CheckCircle2 size={14} /> Export verified ({verification.diffPercent}% delta)
+                  </p>
+                  <p className="text-[11px] text-[var(--muted)]">
+                    {verification.verified ? "Captions confirmed visible." : "Minimal difference detected."}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <img src={verification.beforeUrl} alt="Before captions" className="h-10 w-16 rounded-[6px] border border-[var(--border)] object-cover" />
+                  <img src={verification.afterUrl} alt="After captions" className="h-10 w-16 rounded-[6px] border border-[var(--primary)] object-cover" />
+                </div>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-slate-200 ">
-                <div className="h-full bg-emerald-500 transition-all" style={{ width: `${progress}%` }} />
-              </div>
-            </div>
-          )}
+            )}
 
-          {transcriptionInfo && <p className="px-1 text-[11px] text-slate-500">{transcriptionInfo}</p>}
-
-          {error && (
-            <button
-              type="button"
-              onClick={runPipeline}
-              className="w-full rounded-xl border border-red-400/60 bg-red-500/10 p-3 text-left text-xs text-red-600 "
-            >
-              {error} <span className="ml-2 font-bold underline">Retry</span>
-            </button>
-          )}
-
-          {verification && (
-            <div className="panel flex items-center justify-between gap-3 p-3 text-xs">
-              <div>
-                <p className="inline-flex items-center gap-1.5 font-bold text-emerald-600 ">
-                  <CheckCircle2 size={14} /> Export Verification ({verification.diffPercent}% frame delta)
-                </p>
-                <p className="text-[11px] text-slate-500">
-                  {verification.verified ? "Captions confirmed visible in exported video." : "Minimal visual difference detected."}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <img src={verification.beforeUrl} alt="Before captions" className="h-12 w-20 rounded border object-cover" />
-                <img src={verification.afterUrl} alt="After captions" className="h-12 w-20 rounded border border-emerald-500 object-cover" />
-              </div>
-            </div>
-          )}
-
-          <UnreviewedWordsPanel
-            captions={captions}
-            userDictionary={userDictionary}
-            ignoredWords={ignoredWords}
-            onCorrectWord={handleCorrectUnreviewedWord}
-            onIgnoreWord={handleIgnoreUnreviewedWord}
-            onJumpToSegment={(segId) => {
-              const target = captions.find((c) => c.id === segId);
-              if (target) {
-                setSelectedId(target.id);
-                seekToTime(target.start);
-              }
-            }}
-          />
-
-          <div className="panel flex min-h-0 flex-1 flex-col p-3">
+            <div className="panel flex min-h-0 flex-1 flex-col p-3">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-bold">Captions</h2>
@@ -1730,22 +1728,10 @@ export default function UploadPage() {
               )}
             </div>
           </div>
-
-          <CaptionTimeline
-            captions={captions}
-            currentTime={currentTime}
-            duration={duration}
-            selectedId={selectedId}
-            pcmSamples={pcmSamples}
-            onSeek={seekToTime}
-            onSelectCaption={setSelectedId}
-            onAddSegment={handleAddLine}
-            onSplitSelected={() => selectedId && handleSplitById(selectedId)}
-            onMergeSelected={() => selectedId && handleMergeWithNext(selectedId)}
-          />
         </div>
 
-        <div className="panel flex min-h-0 flex-col p-3">
+        {/* Middle: Live Video Preview */}
+        <div className="panel flex min-h-0 flex-col p-3" style={{ background: "var(--surface)" }}>
           <CaptionVideoPlayer
             key={file ? `${file.name}-${file.size}-${file.lastModified}` : "empty"}
             file={file}
@@ -1761,6 +1747,7 @@ export default function UploadPage() {
           />
         </div>
 
+        {/* Right: Templates & Customizer */}
         <CaptionDesignPanel
           activeTemplate={activeTemplate}
           outputScript={outputScript}
@@ -1788,6 +1775,23 @@ export default function UploadPage() {
           videoWidth={videoDims.width}
           videoHeight={videoDims.height}
         />
+        </div>
+
+        {/* Full-Width Bottom Timeline */}
+        <div className="shrink-0">
+          <CaptionTimeline
+            captions={captions}
+            currentTime={currentTime}
+            duration={duration}
+            selectedId={selectedId}
+            pcmSamples={pcmSamples}
+            onSeek={seekToTime}
+            onSelectCaption={setSelectedId}
+            onAddSegment={handleAddLine}
+            onSplitSelected={() => selectedId && handleSplitById(selectedId)}
+            onMergeSelected={() => selectedId && handleMergeWithNext(selectedId)}
+          />
+        </div>
       </div>
       <MyDictionaryModal
         open={dictOpen}
