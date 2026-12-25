@@ -313,6 +313,68 @@ export default function CaptionDesignPanel({
                           loop
                           className="h-full w-full"
                         />
+                      ) : tpl.wordLayout === "kathmandu-stack" ? (
+                        <div className="flex flex-col items-center justify-center leading-[0.88] tracking-tight">
+                          <div className="flex items-baseline gap-1">
+                            <span
+                              style={{
+                                fontFamily: `"Poppins", sans-serif`,
+                                fontWeight: 800,
+                                fontSize: "12px",
+                                color: isSelected ? style.color : tpl.colors.text,
+                                textShadow: `0 0 8px ${(isSelected ? style.color : tpl.colors.text)}66`,
+                              }}
+                            >
+                              hello
+                            </span>
+                            <span
+                              style={{
+                                fontFamily: `"Poppins", sans-serif`,
+                                fontWeight: 800,
+                                fontSize: "16px",
+                                color: isSelected ? style.activeWordColor : tpl.colors.highlight,
+                                textShadow: `0 0 12px ${isSelected ? style.activeWordColor : tpl.colors.highlight}`,
+                              }}
+                            >
+                              and
+                            </span>
+                          </div>
+                          <div className="-mt-0.5 flex items-baseline gap-1">
+                            <span
+                              style={{
+                                fontFamily: `"Poppins", sans-serif`,
+                                fontWeight: 800,
+                                fontSize: "16px",
+                                color: isSelected ? style.activeWordColor : tpl.colors.highlight,
+                                textShadow: `0 0 12px ${isSelected ? style.activeWordColor : tpl.colors.highlight}`,
+                              }}
+                            >
+                              welcome
+                            </span>
+                            <span
+                              style={{
+                                fontFamily: `"Poppins", sans-serif`,
+                                fontWeight: 800,
+                                fontSize: "9px",
+                                color: isSelected ? style.color : tpl.colors.text,
+                              }}
+                            >
+                              to
+                            </span>
+                          </div>
+                          <span
+                            className="-mt-0.5"
+                            style={{
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: 800,
+                              fontSize: "13px",
+                              color: isSelected ? style.color : tpl.colors.text,
+                              textShadow: `0 0 8px ${(isSelected ? style.color : tpl.colors.text)}55`,
+                            }}
+                          >
+                            captionist.
+                          </span>
+                        </div>
                       ) : tpl.wordLayout === "bottom-scatter" ? (
                         <div className="relative h-full w-full overflow-hidden">
                           {previewSnippet.split(/\s+/).slice(0, 5).map((word, index) => (

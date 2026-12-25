@@ -95,7 +95,7 @@ export const captionTemplateSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   kind: z.enum(["standard", "lockup"]).optional(),
-  wordLayout: z.enum(["standard", "bottom-scatter"]).optional(),
+  wordLayout: z.enum(["standard", "bottom-scatter", "kathmandu-stack"]).optional(),
   scatter: z.object({
     horizontalSpread: z.number().min(50).max(90),
     verticalSpread: z.number().min(18).max(40),

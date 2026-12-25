@@ -8,6 +8,7 @@ import { toVtt } from "@/lib/captions/formats";
 import type { CaptionTemplate } from "@/lib/templates/schema";
 import { computePreviewFrameState } from "@/lib/templates/renderer";
 import { computeScatteredCaptionLayout } from "@/lib/templates/scatterRenderer";
+import { computeKathmanduRows } from "@/lib/templates/kathmanduRenderer";
 import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "@/lib/templates/perLine";
 import { computeResponsiveFontSize } from "@/lib/templates/sizing";
 import LottieTemplatePreview from "./LottieTemplatePreview";
@@ -503,7 +504,69 @@ export default function CaptionVideoPlayer({
               </div>
             )}
 
-            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && (
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout === "kathmandu-stack" && (
+              <div
+                data-testid="kathmandu-caption-overlay"
+                aria-label="Kathmandu stacked kinetic caption overlay"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{
+                  width: `${stageWidth}px`,
+                  height: `${stageHeight}px`,
+                  transform: "translate(-50%, -50%)",
+                }}
+              >
+                <div
+                  className="pointer-events-none absolute flex w-[92%] flex-col items-center justify-center"
+                  style={{
+                    left: `${effectiveStyle.positionX}%`,
+                    top: `${effectiveStyle.positionY}%`,
+                    transform: "translate(-50%, -50%)",
+                    lineHeight: 0.92,
+                  }}
+                >
+                  {activeCaptions.flatMap((segment) => {
+                    const rows = computeKathmanduRows(
+                      segment,
+                      currentTime,
+                      effectiveTemplate,
+                      effectiveStyle
+                    );
+                    const basePx = Math.max(16, Math.round(scaledFontPx * 1.15));
+                    return rows.map((rowWords, rIdx) => (
+                      <div
+                        key={`${segment.id}-r${rIdx}`}
+                        className="flex flex-wrap items-baseline justify-center gap-x-[0.22em]"
+                        style={{ marginTop: rIdx > 0 ? "-0.06em" : undefined }}
+                      >
+                        {rowWords.map((word, wIdx) => (
+                          <span
+                            key={`${segment.id}-${rIdx}-${wIdx}`}
+                            style={{
+                              display: "inline-block",
+                              fontFamily: `"${effectiveStyle.fontFamily || "Poppins"}", "Poppins", sans-serif`,
+                              fontWeight: 800,
+                              fontSize: `${Math.round(basePx * word.sizeMultiplier)}px`,
+                              color: word.color,
+                              opacity: word.opacity,
+                              letterSpacing: "-0.03em",
+                              transform: `translate3d(0, ${word.translateY * scaleFactor}px, 0)`,
+                              textShadow: word.isHighlight
+                                ? `0 0 18px ${word.color}, 0 0 36px ${word.color}66`
+                                : `0 0 12px ${word.color}55, 0 2px 6px rgba(0,0,0,0.45)`,
+                              willChange: "transform, opacity",
+                            }}
+                          >
+                            {word.text}
+                          </span>
+                        ))}
+                      </div>
+                    ));
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && effectiveTemplate.wordLayout !== "kathmandu-stack" && (
               <div
                 className="pointer-events-none absolute left-1/2 top-1/2 z-10"
                 style={{

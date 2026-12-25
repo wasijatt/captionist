@@ -1,0 +1,33 @@
+{
+  "id": "kathmandu",
+  "name": "Kathmandu",
+  "category": "Kinetic",
+  "wordLayout": "kathmandu-stack",
+  "supportedScripts": ["latin", "english"],
+  "fontFamily": "Poppins",
+  "fontWeight": 800,
+  "fontSize": 52,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#E9F83B",
+    "outline": "#000000",
+    "shadow": "#E9F83B",
+    "background": "#1E1702"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0,
+  "outlineWidth": 0,
+  "shadow": 4,
+  "boxPadding": 0,
+  "boxRadius": 0,
+  "position": { "x": 50, "y": 54, "alignment": "center" },
+  "maxWordsPerLine": 5,
+  "uppercase": false,
+  "animation": { "type": "slide-up", "speed": 0.65, "intensity": 1.2, "fallback": "canvas" },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": true,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 0
+}

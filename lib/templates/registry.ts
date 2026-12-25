@@ -10,6 +10,7 @@ import dualColor from "../../templates/dual-color.json";
 import emojiAccent from "../../templates/emoji-accent.json";
 import gradientPop from "../../templates/gradient-pop.json";
 import karaokeFill from "../../templates/karaoke-fill.json";
+import kathmandu from "../../templates/kathmandu.json";
 import minimalClean from "../../templates/minimal-clean.json";
 import neonGlow from "../../templates/neon-glow.json";
 import newsTicker from "../../templates/news-ticker.json";
@@ -34,6 +35,7 @@ const RAW_TEMPLATES: unknown[] = [
   pixelatedWord,
   popWord,
   karaokeFill,
+  kathmandu,
   boxHighlight,
   minimalClean,
   cinematic,

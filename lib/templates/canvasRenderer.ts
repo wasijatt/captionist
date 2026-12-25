@@ -4,6 +4,7 @@ import { computePreviewFrameState } from "./renderer";
 import { cloneLottieWithCaption } from "./lottieText";
 import { drawViralCaptionToCanvas } from "./viralCaptionRenderer";
 import { computeScatteredCaptionLayout } from "./scatterRenderer";
+import { computeKathmanduRows } from "./kathmanduRenderer";
 import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "./perLine";
 import { computeResponsiveFontSize } from "./sizing";
 
@@ -174,6 +175,60 @@ export function renderCaptionFrameToCanvas(
       ctx.fillText(word.text, 0, 0);
       ctx.restore();
     }
+
+    ctx.restore();
+    return;
+  }
+
+  if (effectiveTemplate.wordLayout === "kathmandu-stack" && activeSegment) {
+    const scale = height / 1080;
+    const basePx = Math.max(
+      24,
+      Math.round(
+        computeResponsiveFontSize({
+          frameWidth: width,
+          frameHeight: height,
+          textSizePercent: effectiveStyle.textSizePercent ?? 100,
+        }) * 1.18
+      )
+    );
+    const rows = computeKathmanduRows(activeSegment, currentTime, effectiveTemplate, effectiveStyle);
+    const centerX = (effectiveStyle.positionX / 100) * width;
+    const centerY = (effectiveStyle.positionY / 100) * height;
+    const lineStep = basePx * 0.92;
+    const startY = centerY - ((rows.length - 1) * lineStep) / 2;
+
+    ctx.save();
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+
+    rows.forEach((rowWords, rIdx) => {
+      const yBase = startY + rIdx * lineStep + basePx * 0.35;
+      const measured = rowWords.map((w) => {
+        const px = Math.round(basePx * w.sizeMultiplier);
+        ctx.font = `800 ${px}px "${effectiveStyle.fontFamily || "Poppins"}", "Poppins", sans-serif`;
+        return { w, px, width: ctx.measureText(w.text).width };
+      });
+      const gap = basePx * 0.22;
+      const totalRowW =
+        measured.reduce((sum, item) => sum + item.width, 0) +
+        Math.max(0, measured.length - 1) * gap;
+      let cursorX = centerX - totalRowW / 2;
+
+      for (const item of measured) {
+        if (item.w.opacity > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = item.w.opacity;
+          ctx.font = `800 ${item.px}px "${effectiveStyle.fontFamily || "Poppins"}", "Poppins", sans-serif`;
+          ctx.shadowColor = item.w.isHighlight ? item.w.color : "rgba(255,255,255,0.4)";
+          ctx.shadowBlur = Math.max(6, (item.w.isHighlight ? 24 : 10) * scale);
+          ctx.fillStyle = item.w.color;
+          ctx.fillText(item.w.text, cursorX, yBase + item.w.translateY * scale);
+          ctx.restore();
+        }
+        cursorX += item.width + gap;
+      }
+    });
 
     ctx.restore();
     return;

@@ -218,12 +218,15 @@ export default function UploadPage() {
 
   const effectiveStyle = useMemo<CaptionStyle>(() => {
     const outputConfig = OUTPUT_FORMAT_CONFIG[outputScript];
+    const forceScriptFont = outputConfig.rtl || outputScript === "devanagari";
     return {
       ...captionStyle,
-      fontFamily: outputConfig.fontFamily,
+      fontFamily: forceScriptFont
+        ? outputConfig.fontFamily
+        : captionStyle.fontFamily || activeTemplate.fontFamily || outputConfig.fontFamily,
       rtl: outputConfig.rtl || activeTemplate.rtl,
     };
-  }, [captionStyle, outputScript, activeTemplate.rtl]);
+  }, [captionStyle, outputScript, activeTemplate.rtl, activeTemplate.fontFamily]);
 
   const handlePlayerTime = useCallback((t: number, d: number) => {
     setCurrentTime(t);
