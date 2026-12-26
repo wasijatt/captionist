@@ -105,6 +105,12 @@ export const captionTemplateSchema = z.object({
       "black-punch-slam",
       "tabahi-slam",
       "wasi-editorial",
+      "goa-swirl",
+      "karachi-glow",
+      "liquid-glass-pill",
+      "dynamic-editorial",
+      "devin-jatho-duo",
+      "editorial-nestled-red",
     ])
     .optional(),
   scatter: z.object({

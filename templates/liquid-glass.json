@@ -1,0 +1,33 @@
+{
+  "id": "liquid-glass",
+  "name": "Liquid Glass",
+  "category": "Minimal",
+  "wordLayout": "liquid-glass-pill",
+  "supportedScripts": ["latin", "english"],
+  "fontFamily": "Poppins",
+  "fontWeight": 600,
+  "fontSize": 46,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#FFFFFF",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#FFFFFF"
+  },
+  "backgroundEnabled": true,
+  "backgroundOpacity": 0.16,
+  "outlineWidth": 0,
+  "shadow": 2,
+  "boxPadding": 14,
+  "boxRadius": 18,
+  "position": { "x": 50, "y": 60, "alignment": "center" },
+  "maxWordsPerLine": 5,
+  "uppercase": false,
+  "animation": { "type": "karaoke-fill", "speed": 0.9, "intensity": 1.0, "fallback": "canvas" },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": true,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 0
+}

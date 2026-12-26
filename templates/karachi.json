@@ -1,0 +1,33 @@
+{
+  "id": "karachi",
+  "name": "Karachi",
+  "category": "Creator",
+  "wordLayout": "karachi-glow",
+  "supportedScripts": ["latin", "english"],
+  "fontFamily": "Libre Bodoni",
+  "fontWeight": 700,
+  "fontSize": 54,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#FF1E2D",
+    "outline": "#000000",
+    "shadow": "#FF1E2D",
+    "background": "#1E1702"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0,
+  "outlineWidth": 0,
+  "shadow": 4,
+  "boxPadding": 0,
+  "boxRadius": 0,
+  "position": { "x": 50, "y": 54, "alignment": "center" },
+  "maxWordsPerLine": 5,
+  "uppercase": true,
+  "animation": { "type": "fade", "speed": 0.8, "intensity": 1.1, "fallback": "canvas" },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": true,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 1
+}

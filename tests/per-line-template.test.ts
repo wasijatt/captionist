@@ -14,7 +14,7 @@ describe("Part 2: Per-line templates and mixed-template rendering", () => {
   const defaultTpl = getTemplateById("minimal-clean");
   const defaultStyle = templateToCaptionStyle(defaultTpl);
   const boldTpl = getTemplateById("bold-highlight");
-  const redLockupTpl = getTemplateById("red-lockup");
+  const redLockupTpl = getTemplateById("goa");
 
   it("persists per-line templateId and styleOverrides on locked segments across re-segmentation", () => {
     const segs: CaptionSegment[] = [

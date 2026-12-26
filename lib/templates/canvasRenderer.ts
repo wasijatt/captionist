@@ -9,6 +9,13 @@ import { computeMuzaffargarhState } from "./muzaffargarhRenderer";
 import { computeMrBeastWords } from "./mrBeastRenderer";
 import { computeBlackPunchWords, computeTabahiWords } from "./punchTabahiRenderer";
 import { computeWasiState } from "./wasiRenderer";
+import {
+  computeDynamicState,
+  computeEditorialLockupState,
+  computeGoaState,
+  computeLiquidGlassState,
+  computeTwoTierGlowState,
+} from "./creatorPackRenderer";
 import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "./perLine";
 import { computeResponsiveFontSize } from "./sizing";
 
@@ -565,6 +572,271 @@ export function renderCaptionFrameToCanvas(
         wasi.tail.text,
         rightEdge + wasi.tail.translateX * scale,
         centerY + heroPx * 0.58 + wasi.tail.translateY * scale
+      );
+      ctx.restore();
+    }
+
+    ctx.restore();
+    return;
+  }
+
+  if (effectiveTemplate.wordLayout === "goa-swirl" && activeSegment) {
+    const scale = height / 1080;
+    const basePx = Math.max(24, Math.round(computeResponsiveFontSize({ frameWidth: width, frameHeight: height, textSizePercent: effectiveStyle.textSizePercent ?? 100 }) * 1.12));
+    const goa = computeGoaState(activeSegment, currentTime, effectiveTemplate, effectiveStyle);
+    const centerX = (effectiveStyle.positionX / 100) * width;
+    const centerY = (effectiveStyle.positionY / 100) * height;
+    ctx.save();
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    const gap = basePx * 0.22;
+    const measured = goa.words.map((w) => {
+      const px = Math.round(basePx * (w.isAccent ? 1.16 : 1));
+      ctx.font = w.isAccent ? `400 ${px}px "Kaushan Script", cursive` : `800 ${px}px "Poppins", sans-serif`;
+      return { w, px, width: ctx.measureText(w.text).width };
+    });
+    const totalW = measured.reduce((s, m) => s + m.width, 0) + Math.max(0, measured.length - 1) * gap;
+    let cursorX = centerX - totalW / 2;
+    for (const m of measured) {
+      if (m.w.opacity > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = m.w.opacity;
+        ctx.font = m.w.isAccent ? `400 ${m.px}px "Kaushan Script", cursive` : `800 ${m.px}px "Poppins", sans-serif`;
+        ctx.translate(cursorX + m.width / 2, centerY + m.w.translateY * scale);
+        ctx.scale(m.w.scale, m.w.scale);
+        ctx.shadowColor = m.w.isAccent ? goa.accentColor : "rgba(0,0,0,0.65)";
+        ctx.shadowBlur = Math.max(4, (m.w.isAccent ? 18 : 8) * scale);
+        ctx.fillStyle = m.w.color;
+        ctx.fillText(m.w.text, -m.width / 2, 0);
+        ctx.restore();
+      }
+      cursorX += m.width + gap;
+    }
+    if (goa.swirlProgress > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, goa.swirlProgress * 1.1);
+      ctx.strokeStyle = goa.accentColor;
+      ctx.shadowColor = goa.accentColor;
+      ctx.shadowBlur = Math.max(4, 10 * scale);
+      ctx.lineWidth = Math.max(2, 4 * scale);
+      ctx.setLineDash([Math.max(2, 3 * scale), Math.max(6, 9 * scale)]);
+      ctx.beginPath();
+      const sw = Math.min(totalW * 0.9, width * 0.6);
+      const startX = centerX - sw / 2;
+      const baseY = centerY + basePx * 0.85;
+      const steps = Math.max(2, Math.floor(60 * goa.swirlProgress));
+      for (let i = 0; i <= steps; i++) {
+        const t = i / 60;
+        const px = startX + t * sw;
+        const py = baseY + Math.sin(t * Math.PI * 6) * (10 * scale);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+    return;
+  }
+
+  if ((effectiveTemplate.wordLayout === "karachi-glow" || effectiveTemplate.wordLayout === "devin-jatho-duo") && activeSegment) {
+    const scale = height / 1080;
+    const isKarachi = effectiveTemplate.wordLayout === "karachi-glow";
+    const basePx = computeResponsiveFontSize({ frameWidth: width, frameHeight: height, textSizePercent: effectiveStyle.textSizePercent ?? 100 });
+    const st = computeTwoTierGlowState(activeSegment, currentTime, effectiveTemplate, effectiveStyle);
+    const centerX = (effectiveStyle.positionX / 100) * width;
+    const centerY = (effectiveStyle.positionY / 100) * height;
+    const topPx = Math.max(18, Math.round(basePx * (isKarachi ? 0.56 : 0.88)));
+    const botPx = Math.max(24, Math.round(basePx * (isKarachi ? 1.12 : 1.02)));
+    const drawRow = (list: typeof st.topWords, font: string, px: number, y: number, glowColor: string, blurBase: number) => {
+      if (!list.length) return;
+      ctx.font = font;
+      const gap = px * 0.22;
+      const widths = list.map((w) => ctx.measureText(w.text).width);
+      const totalW = widths.reduce((a, b) => a + b, 0) + Math.max(0, widths.length - 1) * gap;
+      let cx = centerX - totalW / 2;
+      list.forEach((w, i) => {
+        if (w.opacity > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = w.opacity;
+          ctx.translate(cx + widths[i] / 2, y + w.translateY * scale);
+          ctx.scale(w.scale, w.scale);
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = Math.max(6, blurBase * st.glowPulse * scale);
+          ctx.fillStyle = w.color;
+          ctx.fillText(w.text, -widths[i] / 2, 0);
+          ctx.restore();
+        }
+        cx += widths[i] + gap;
+      });
+    };
+    ctx.save();
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    drawRow(st.topWords, `${isKarachi ? 600 : 800} ${topPx}px "Poppins", sans-serif`, topPx, centerY - botPx * 0.55, st.topColor, 16);
+    drawRow(st.bottomWords, isKarachi ? `700 ${botPx}px "Libre Bodoni", Georgia, serif` : `800 ${botPx}px "Poppins", sans-serif`, botPx, centerY + botPx * 0.35, st.bottomColor, 26);
+    ctx.restore();
+    return;
+  }
+
+  if (effectiveTemplate.wordLayout === "liquid-glass-pill" && activeSegment) {
+    const scale = height / 1080;
+    const fontPx = Math.max(20, Math.round(computeResponsiveFontSize({ frameWidth: width, frameHeight: height, textSizePercent: effectiveStyle.textSizePercent ?? 100 }) * 0.92));
+    const lg = computeLiquidGlassState(activeSegment, currentTime, effectiveTemplate, effectiveStyle);
+    const centerX = (effectiveStyle.positionX / 100) * width;
+    const centerY = (effectiveStyle.positionY / 100) * height;
+    ctx.save();
+    ctx.font = `500 ${fontPx}px "Poppins", sans-serif`;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    const gap = fontPx * 0.26;
+    const widths = lg.words.map((w) => ctx.measureText(w.text).width);
+    const totalW = widths.reduce((a, b) => a + b, 0) + Math.max(0, widths.length - 1) * gap;
+    const padX = Math.round(28 * scale);
+    const padY = Math.round(16 * scale);
+    ctx.translate(centerX, centerY);
+    ctx.scale(lg.pillScale, lg.pillScale);
+    ctx.globalAlpha = lg.pillOpacity;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+    ctx.lineWidth = Math.max(1, 1.5 * scale);
+    ctx.beginPath();
+    ctx.roundRect(-totalW / 2 - padX, -fontPx * 0.65 - padY, totalW + padX * 2, fontPx * 1.3 + padY * 2, Math.round(18 * scale));
+    ctx.fill();
+    ctx.stroke();
+    let cx = -totalW / 2;
+    lg.words.forEach((w, i) => {
+      ctx.globalAlpha = lg.pillOpacity * w.brightness;
+      ctx.fillStyle = lg.textColor;
+      ctx.fillText(w.text, cx, 0);
+      cx += widths[i] + gap;
+    });
+    ctx.restore();
+    return;
+  }
+
+  if (effectiveTemplate.wordLayout === "dynamic-editorial" && activeSegment) {
+    const scale = height / 1080;
+    const basePx = computeResponsiveFontSize({ frameWidth: width, frameHeight: height, textSizePercent: effectiveStyle.textSizePercent ?? 100 });
+    const dy = computeDynamicState(activeSegment, currentTime, effectiveTemplate, effectiveStyle);
+    const heroPx = Math.max(28, Math.round(basePx * 1.28));
+    const serifPx = Math.max(20, Math.round(heroPx * 0.72));
+    const leadPx = Math.max(14, Math.round(heroPx * 0.42));
+    const centerX = (effectiveStyle.positionX / 100) * width;
+    const centerY = (effectiveStyle.positionY / 100) * height;
+    ctx.save();
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    if (dy.topItalic && dy.topItalic.opacity > 0.01) {
+      ctx.globalAlpha = dy.topItalic.opacity;
+      ctx.font = `italic 700 ${serifPx}px "Libre Bodoni", Georgia, serif`;
+      ctx.fillStyle = dy.topItalic.color;
+      ctx.fillText(dy.topItalic.text, centerX, centerY - heroPx * 0.8 + dy.topItalic.translateY * scale);
+    }
+    if (dy.midHero.opacity > 0.01) {
+      ctx.globalAlpha = dy.midHero.opacity;
+      ctx.font = `800 ${heroPx}px "Poppins", sans-serif`;
+      ctx.fillStyle = dy.midHero.color;
+      const hw = ctx.measureText(dy.midHero.text).width;
+      ctx.fillText(dy.midHero.text, centerX + (dy.midLead ? leadPx * 0.6 : 0), centerY + dy.midHero.translateY * scale);
+      if (dy.midLead && dy.midLead.opacity > 0.01) {
+        ctx.globalAlpha = dy.midLead.opacity;
+        ctx.font = `700 ${leadPx}px "Poppins", sans-serif`;
+        ctx.textAlign = "right";
+        ctx.fillStyle = dy.midLead.color;
+        ctx.fillText(dy.midLead.text, centerX - hw / 2 + (dy.midLead ? leadPx * 0.45 : 0), centerY + leadPx * 0.15 + dy.midLead.translateY * scale);
+      }
+    }
+    if (dy.botItalic && dy.botItalic.opacity > 0.01) {
+      ctx.globalAlpha = dy.botItalic.opacity;
+      ctx.textAlign = "center";
+      const line = dy.botLead ? `${dy.botLead.text} ${dy.botItalic.text}` : dy.botItalic.text;
+      ctx.font = `italic 700 ${serifPx}px "Libre Bodoni", Georgia, serif`;
+      ctx.fillStyle = dy.botItalic.color;
+      ctx.fillText(line, centerX, centerY + heroPx * 0.68 + dy.botItalic.translateY * scale);
+    }
+    ctx.restore();
+    return;
+  }
+
+  if (effectiveTemplate.wordLayout === "editorial-nestled-red" && activeSegment) {
+    const scale = height / 1080;
+    const basePx = computeResponsiveFontSize({
+      frameWidth: width,
+      frameHeight: height,
+      textSizePercent: effectiveStyle.textSizePercent ?? 100,
+    });
+    const ed = computeEditorialLockupState(activeSegment, currentTime, effectiveTemplate, effectiveStyle);
+    let heroPx = Math.max(36, Math.round(basePx * 1.6));
+    const maxW = width * 0.88;
+
+    ctx.save();
+    ctx.font = `700 ${heroPx}px "Libre Bodoni", Georgia, serif`;
+    const rawW = ctx.measureText(ed.hero.text).width;
+    if (rawW > maxW && rawW > 0) {
+      heroPx = Math.max(24, Math.round(heroPx * (maxW / rawW)));
+      ctx.font = `700 ${heroPx}px "Libre Bodoni", Georgia, serif`;
+    }
+    const heroW = ctx.measureText(ed.hero.text).width;
+    const sidePx = Math.max(16, Math.round(heroPx * 0.31));
+    const centerX = (effectiveStyle.positionX / 100) * width;
+    const centerY = (effectiveStyle.positionY / 100) * height;
+    const heroLeft = centerX - heroW / 2;
+    const heroRight = centerX + heroW / 2;
+    ctx.textBaseline = "middle";
+
+    // Draw hero word with dark crimson shadow + soft red glow
+    if (ed.hero.opacity > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = ed.hero.opacity;
+      ctx.font = `700 ${heroPx}px "Libre Bodoni", Georgia, serif`;
+      ctx.textAlign = "center";
+      ctx.translate(centerX, centerY + ed.hero.translateY * scale);
+      ctx.scale(ed.hero.scale, ed.hero.scale);
+      ctx.shadowColor = "#510606";
+      ctx.shadowOffsetX = 2 * scale;
+      ctx.shadowOffsetY = 2 * scale;
+      ctx.shadowBlur = Math.max(3, 6 * scale);
+      ctx.fillStyle = ed.heroColor;
+      ctx.fillText(ed.hero.text, 0, 0);
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.shadowColor = ed.heroColor;
+      ctx.shadowBlur = Math.max(6, 16 * ed.glowPulse * scale);
+      ctx.fillText(ed.hero.text, 0, 0);
+      ctx.restore();
+    }
+
+    // Kicker nestled in the notch right after the hero's first capital letter
+    if (ed.kicker && ed.kicker.opacity > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = ed.kicker.opacity;
+      ctx.font = `500 ${sidePx}px "Poppins", sans-serif`;
+      ctx.textAlign = "left";
+      ctx.shadowColor = "rgba(0,0,0,0.8)";
+      ctx.shadowBlur = Math.max(2, 5 * scale);
+      ctx.fillStyle = ed.textColor;
+      ctx.fillText(
+        ed.kicker.text,
+        heroLeft + heroW * 0.2 + ed.kicker.translateX * scale,
+        centerY - heroPx * 0.34 + ed.kicker.translateY * scale
+      );
+      ctx.restore();
+    }
+
+    // Tail right-aligned directly under hero's right edge
+    if (ed.tail && ed.tail.opacity > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = ed.tail.opacity;
+      ctx.font = `400 ${sidePx}px "Poppins", sans-serif`;
+      ctx.textAlign = "right";
+      ctx.shadowColor = "rgba(0,0,0,0.8)";
+      ctx.shadowBlur = Math.max(2, 5 * scale);
+      ctx.fillStyle = ed.textColor;
+      ctx.fillText(
+        ed.tail.text,
+        heroRight - heroW * 0.02 + ed.tail.translateX * scale,
+        centerY + heroPx * 0.48 + ed.tail.translateY * scale
       );
       ctx.restore();
     }

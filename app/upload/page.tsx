@@ -1086,6 +1086,7 @@ export default function UploadPage() {
           captions,
           template: activeTemplate,
           style: effectiveStyle,
+          allTemplates,
           targetHeight,
           durationSeconds: duration || undefined,
           onProgress: (p) => setProgress(p),

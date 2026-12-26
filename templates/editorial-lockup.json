@@ -1,0 +1,33 @@
+{
+  "id": "editorial-lockup",
+  "name": "Editorial Lockup",
+  "category": "Creator",
+  "wordLayout": "editorial-nestled-red",
+  "supportedScripts": ["latin", "english"],
+  "fontFamily": "Libre Bodoni",
+  "fontWeight": 700,
+  "fontSize": 56,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#E10002",
+    "outline": "#000000",
+    "shadow": "#510606",
+    "background": "#000000"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0,
+  "outlineWidth": 0,
+  "shadow": 3,
+  "boxPadding": 0,
+  "boxRadius": 0,
+  "position": { "x": 50, "y": 54, "alignment": "center" },
+  "maxWordsPerLine": 5,
+  "uppercase": false,
+  "animation": { "type": "slide-up", "speed": 0.85, "intensity": 1.0, "fallback": "canvas" },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": true,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 0
+}

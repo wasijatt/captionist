@@ -13,6 +13,13 @@ import { computeMuzaffargarhState } from "@/lib/templates/muzaffargarhRenderer";
 import { computeMrBeastWords } from "@/lib/templates/mrBeastRenderer";
 import { computeBlackPunchWords, computeTabahiWords } from "@/lib/templates/punchTabahiRenderer";
 import { computeWasiState } from "@/lib/templates/wasiRenderer";
+import {
+  computeDynamicState,
+  computeEditorialLockupState,
+  computeGoaState,
+  computeLiquidGlassState,
+  computeTwoTierGlowState,
+} from "@/lib/templates/creatorPackRenderer";
 import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "@/lib/templates/perLine";
 import { computeResponsiveFontSize } from "@/lib/templates/sizing";
 import LottieTemplatePreview from "./LottieTemplatePreview";
@@ -858,7 +865,377 @@ export default function CaptionVideoPlayer({
               </div>
             )}
 
-            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && effectiveTemplate.wordLayout !== "kathmandu-stack" && effectiveTemplate.wordLayout !== "muzaffargarh-duo" && effectiveTemplate.wordLayout !== "mr-beast-pop" && effectiveTemplate.wordLayout !== "black-punch-slam" && effectiveTemplate.wordLayout !== "tabahi-slam" && effectiveTemplate.wordLayout !== "wasi-editorial" && (
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout === "goa-swirl" && (
+              <div
+                data-testid="goa-caption-overlay"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{ width: `${stageWidth}px`, height: `${stageHeight}px`, transform: "translate(-50%, -50%)" }}
+              >
+                <div
+                  className="pointer-events-none absolute flex w-[92%] flex-col items-center justify-center text-center"
+                  style={{ left: `${effectiveStyle.positionX}%`, top: `${effectiveStyle.positionY}%`, transform: "translate(-50%, -50%)" }}
+                >
+                  {activeCaptions.map((segment) => {
+                    const goa = computeGoaState(segment, currentTime, effectiveTemplate, effectiveStyle);
+                    const basePx = Math.max(18, Math.round(scaledFontPx * 1.12));
+                    const dashLen = 420;
+                    return (
+                      <div key={segment.id} className="flex flex-col items-center">
+                        <div className="flex flex-wrap items-baseline justify-center gap-x-[0.22em] leading-tight">
+                          {goa.words.map((w, idx) => (
+                            <span
+                              key={`goa-${idx}`}
+                              style={{
+                                display: "inline-block",
+                                fontFamily: w.isAccent ? `"Kaushan Script", cursive` : `"Poppins", sans-serif`,
+                                fontWeight: w.isAccent ? 400 : 800,
+                                fontSize: `${Math.round(basePx * (w.isAccent ? 1.16 : 1))}px`,
+                                color: w.color,
+                                opacity: w.opacity,
+                                transform: `translate3d(0, ${w.translateY * scaleFactor}px, 0) scale(${w.scale})`,
+                                textShadow: w.isAccent
+                                  ? `0 0 14px ${goa.accentColor}, 0 0 26px ${goa.accentColor}77`
+                                  : "0 2px 8px rgba(0,0,0,0.65)",
+                                willChange: "transform, opacity",
+                              }}
+                            >
+                              {w.text}
+                            </span>
+                          ))}
+                        </div>
+                        <svg
+                          viewBox="0 0 320 48"
+                          className="mt-0.5 h-auto w-[72%] max-w-[280px]"
+                          fill="none"
+                          style={{ filter: `drop-shadow(0 0 6px ${goa.accentColor})` }}
+                        >
+                          <path
+                            d="M8 30 C48 2, 108 4, 118 24 C126 42, 82 44, 78 24 C74 4, 152 2, 174 24 C194 42, 148 44, 146 24 C144 4, 226 4, 246 24 C264 42, 218 44, 220 22 C222 4, 286 8, 312 22"
+                            stroke={goa.accentColor}
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                            strokeDasharray={`2 7`}
+                            opacity={Math.min(1, goa.swirlProgress * 1.2)}
+                            style={{
+                              clipPath: `inset(0 ${Math.round((1 - goa.swirlProgress) * 100)}% 0 0)`,
+                            }}
+                          />
+                          <path
+                            d="M8 30 C48 2, 108 4, 118 24 C126 42, 82 44, 78 24 C74 4, 152 2, 174 24 C194 42, 148 44, 146 24 C144 4, 226 4, 246 24 C264 42, 218 44, 220 22 C222 4, 286 8, 312 22"
+                            stroke={goa.accentColor}
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeDasharray={dashLen}
+                            strokeDashoffset={dashLen * (1 - goa.swirlProgress)}
+                            opacity={0.3}
+                          />
+                        </svg>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && (effectiveTemplate.wordLayout === "karachi-glow" || effectiveTemplate.wordLayout === "devin-jatho-duo") && (
+              <div
+                data-testid={effectiveTemplate.wordLayout === "karachi-glow" ? "karachi-caption-overlay" : "devin-jatho-caption-overlay"}
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{ width: `${stageWidth}px`, height: `${stageHeight}px`, transform: "translate(-50%, -50%)" }}
+              >
+                <div
+                  className="pointer-events-none absolute flex w-[92%] flex-col items-center justify-center text-center"
+                  style={{ left: `${effectiveStyle.positionX}%`, top: `${effectiveStyle.positionY}%`, transform: "translate(-50%, -50%)" }}
+                >
+                  {activeCaptions.map((segment) => {
+                    const isKarachi = effectiveTemplate.wordLayout === "karachi-glow";
+                    const st = computeTwoTierGlowState(segment, currentTime, effectiveTemplate, effectiveStyle);
+                    const topPx = Math.max(13, Math.round(scaledFontPx * (isKarachi ? 0.56 : 0.88)));
+                    const botPx = Math.max(18, Math.round(scaledFontPx * (isKarachi ? 1.12 : 1.02)));
+                    return (
+                      <div key={segment.id} className="flex flex-col items-center leading-tight">
+                        {st.topWords.length > 0 && (
+                          <div className="flex flex-wrap items-center justify-center gap-x-[0.22em]">
+                            {st.topWords.map((w, idx) => (
+                              <span
+                                key={`top-${idx}`}
+                                style={{
+                                  display: "inline-block",
+                                  fontFamily: `"Poppins", sans-serif`,
+                                  fontWeight: isKarachi ? 600 : 800,
+                                  fontSize: `${topPx}px`,
+                                  letterSpacing: isKarachi ? "0.06em" : "0.01em",
+                                  color: st.topColor,
+                                  opacity: w.opacity,
+                                  transform: `translate3d(0, ${w.translateY * scaleFactor}px, 0) scale(${w.scale})`,
+                                  textShadow: `0 0 ${Math.round(14 * st.glowPulse)}px ${st.topColor}aa, 0 2px 6px rgba(0,0,0,0.6)`,
+                                  willChange: "transform, opacity",
+                                }}
+                              >
+                                {w.text}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        {st.bottomWords.length > 0 && (
+                          <div className="flex flex-wrap items-center justify-center gap-x-[0.22em]">
+                            {st.bottomWords.map((w, idx) => (
+                              <span
+                                key={`bot-${idx}`}
+                                style={{
+                                  display: "inline-block",
+                                  fontFamily: isKarachi ? `"Libre Bodoni", Georgia, serif` : `"Poppins", sans-serif`,
+                                  fontWeight: isKarachi ? 700 : 800,
+                                  fontSize: `${botPx}px`,
+                                  letterSpacing: isKarachi ? "0.03em" : "0.01em",
+                                  color: st.bottomColor,
+                                  opacity: w.opacity,
+                                  transform: `translate3d(0, ${w.translateY * scaleFactor}px, 0) scale(${w.scale})`,
+                                  textShadow: `0 0 ${Math.round(18 * st.glowPulse)}px ${st.bottomColor}, 0 0 ${Math.round(34 * st.glowPulse)}px ${st.bottomColor}66`,
+                                  willChange: "transform, opacity",
+                                }}
+                              >
+                                {w.text}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout === "liquid-glass-pill" && (
+              <div
+                data-testid="liquid-glass-caption-overlay"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{ width: `${stageWidth}px`, height: `${stageHeight}px`, transform: "translate(-50%, -50%)" }}
+              >
+                <div
+                  className="pointer-events-none absolute flex w-[92%] justify-center"
+                  style={{ left: `${effectiveStyle.positionX}%`, top: `${effectiveStyle.positionY}%`, transform: "translate(-50%, -50%)" }}
+                >
+                  {activeCaptions.map((segment) => {
+                    const lg = computeLiquidGlassState(segment, currentTime, effectiveTemplate, effectiveStyle);
+                    const fontPx = Math.max(16, Math.round(scaledFontPx * 0.92));
+                    return (
+                      <div
+                        key={segment.id}
+                        className="flex max-w-full flex-wrap items-center justify-center gap-x-[0.26em] rounded-[18px] border border-white/25 bg-white/15 px-5 py-2.5 backdrop-blur-md"
+                        style={{
+                          opacity: lg.pillOpacity,
+                          transform: `scale(${lg.pillScale})`,
+                          boxShadow: "0 8px 32px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.28)",
+                          willChange: "transform, opacity",
+                        }}
+                      >
+                        {lg.words.map((w, idx) => (
+                          <span
+                            key={`lg-${idx}`}
+                            style={{
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: 500,
+                              fontSize: `${fontPx}px`,
+                              color: lg.textColor,
+                              opacity: w.brightness,
+                              textShadow: w.isActive ? "0 1px 8px rgba(255,255,255,0.25)" : "none",
+                              transition: "opacity 140ms ease-out",
+                            }}
+                          >
+                            {w.text}
+                          </span>
+                        ))}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout === "dynamic-editorial" && (
+              <div
+                data-testid="dynamic-caption-overlay"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{ width: `${stageWidth}px`, height: `${stageHeight}px`, transform: "translate(-50%, -50%)" }}
+              >
+                <div
+                  className="pointer-events-none absolute flex w-[92%] flex-col items-center justify-center text-center"
+                  style={{ left: `${effectiveStyle.positionX}%`, top: `${effectiveStyle.positionY}%`, transform: "translate(-50%, -50%)" }}
+                >
+                  {activeCaptions.map((segment) => {
+                    const dy = computeDynamicState(segment, currentTime, effectiveTemplate, effectiveStyle);
+                    const heroPx = Math.max(22, Math.round(scaledFontPx * 1.28));
+                    const serifPx = Math.max(16, Math.round(heroPx * 0.72));
+                    const leadPx = Math.max(12, Math.round(heroPx * 0.42));
+                    return (
+                      <div key={segment.id} className="flex flex-col items-center leading-[0.95]">
+                        {dy.topItalic && (
+                          <span
+                            style={{
+                              fontFamily: `"Libre Bodoni", Georgia, serif`,
+                              fontStyle: "italic",
+                              fontWeight: 700,
+                              fontSize: `${serifPx}px`,
+                              color: dy.topItalic.color,
+                              opacity: dy.topItalic.opacity,
+                              transform: `translate3d(0, ${dy.topItalic.translateY * scaleFactor}px, 0)`,
+                              textShadow: "0 2px 8px rgba(0,0,0,0.65)",
+                            }}
+                          >
+                            {dy.topItalic.text}
+                          </span>
+                        )}
+                        <div className="flex items-baseline justify-center gap-x-[0.2em]">
+                          {dy.midLead && (
+                            <span
+                              style={{
+                                fontFamily: `"Poppins", sans-serif`,
+                                fontWeight: 700,
+                                fontSize: `${leadPx}px`,
+                                color: dy.midLead.color,
+                                opacity: dy.midLead.opacity,
+                                transform: `translate3d(0, ${dy.midLead.translateY * scaleFactor}px, 0)`,
+                                textShadow: "0 2px 6px rgba(0,0,0,0.65)",
+                              }}
+                            >
+                              {dy.midLead.text}
+                            </span>
+                          )}
+                          <span
+                            style={{
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: 800,
+                              fontSize: `${heroPx}px`,
+                              color: dy.midHero.color,
+                              opacity: dy.midHero.opacity,
+                              transform: `translate3d(0, ${dy.midHero.translateY * scaleFactor}px, 0) scale(${dy.midHero.scale})`,
+                              textShadow: `0 0 14px ${dy.heroColor}55, 0 2px 8px rgba(0,0,0,0.55)`,
+                            }}
+                          >
+                            {dy.midHero.text}
+                          </span>
+                        </div>
+                        {(dy.botLead || dy.botItalic) && (
+                          <div className="-mt-0.5 flex items-baseline justify-center gap-x-[0.18em]">
+                            {dy.botLead && (
+                              <span
+                                style={{
+                                  fontFamily: `"Poppins", sans-serif`,
+                                  fontWeight: 700,
+                                  fontSize: `${leadPx}px`,
+                                  color: dy.botLead.color,
+                                  opacity: dy.botLead.opacity,
+                                  transform: `translate3d(0, ${dy.botLead.translateY * scaleFactor}px, 0)`,
+                                  textShadow: "0 2px 6px rgba(0,0,0,0.65)",
+                                }}
+                              >
+                                {dy.botLead.text}
+                              </span>
+                            )}
+                            {dy.botItalic && (
+                              <span
+                                style={{
+                                  fontFamily: `"Libre Bodoni", Georgia, serif`,
+                                  fontStyle: "italic",
+                                  fontWeight: 700,
+                                  fontSize: `${serifPx}px`,
+                                  color: dy.botItalic.color,
+                                  opacity: dy.botItalic.opacity,
+                                  transform: `translate3d(0, ${dy.botItalic.translateY * scaleFactor}px, 0)`,
+                                  textShadow: "0 2px 8px rgba(0,0,0,0.65)",
+                                }}
+                              >
+                                {dy.botItalic.text}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout === "editorial-nestled-red" && (
+              <div
+                data-testid="editorial-nestled-red-overlay"
+                aria-label="Editorial Lockup caption overlay"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{ width: `${stageWidth}px`, height: `${stageHeight}px`, transform: "translate(-50%, -50%)" }}
+              >
+                <div
+                  className="pointer-events-none absolute flex max-w-[92%] flex-col items-stretch"
+                  style={{ left: `${effectiveStyle.positionX}%`, top: `${effectiveStyle.positionY}%`, transform: "translate(-50%, -50%)" }}
+                >
+                  {activeCaptions.map((segment) => {
+                    const ed = computeEditorialLockupState(segment, currentTime, effectiveTemplate, effectiveStyle);
+                    const heroPx = Math.max(28, Math.round(scaledFontPx * 1.55));
+                    const sidePx = Math.max(12, Math.round(heroPx * 0.31));
+                    return (
+                      <div key={segment.id} className="relative inline-flex flex-col items-stretch leading-none">
+                        {ed.kicker && (
+                          <span
+                            className="self-start text-left"
+                            style={{
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: 500,
+                              fontSize: `${sidePx}px`,
+                              color: ed.textColor,
+                              opacity: ed.kicker.opacity,
+                              marginLeft: "20%",
+                              marginBottom: "-0.35em",
+                              zIndex: 2,
+                              transform: `translate3d(${ed.kicker.translateX * scaleFactor}px, ${ed.kicker.translateY * scaleFactor}px, 0)`,
+                              textShadow: "0 1px 4px rgba(0,0,0,0.8)",
+                            }}
+                          >
+                            {ed.kicker.text}
+                          </span>
+                        )}
+                        <span
+                          className="text-center"
+                          style={{
+                            fontFamily: `"Libre Bodoni", Georgia, serif`,
+                            fontWeight: 700,
+                            fontSize: `${heroPx}px`,
+                            lineHeight: 0.9,
+                            color: ed.heroColor,
+                            opacity: ed.hero.opacity,
+                            transform: `translate3d(0, ${ed.hero.translateY * scaleFactor}px, 0) scale(${ed.hero.scale})`,
+                            textShadow: `2px 2px 6px #510606, 0 0 ${Math.round(16 * ed.glowPulse)}px ${ed.heroColor}aa`,
+                          }}
+                        >
+                          {ed.hero.text}
+                        </span>
+                        {ed.tail && (
+                          <span
+                            className="self-end text-right"
+                            style={{
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: 400,
+                              fontSize: `${sidePx}px`,
+                              color: ed.textColor,
+                              opacity: ed.tail.opacity,
+                              marginTop: "0.08em",
+                              marginRight: "2%",
+                              transform: `translate3d(${ed.tail.translateX * scaleFactor}px, ${ed.tail.translateY * scaleFactor}px, 0)`,
+                              textShadow: "0 1px 4px rgba(0,0,0,0.8)",
+                            }}
+                          >
+                            {ed.tail.text}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && effectiveTemplate.wordLayout !== "kathmandu-stack" && effectiveTemplate.wordLayout !== "muzaffargarh-duo" && effectiveTemplate.wordLayout !== "mr-beast-pop" && effectiveTemplate.wordLayout !== "black-punch-slam" && effectiveTemplate.wordLayout !== "tabahi-slam" && effectiveTemplate.wordLayout !== "wasi-editorial" && effectiveTemplate.wordLayout !== "goa-swirl" && effectiveTemplate.wordLayout !== "karachi-glow" && effectiveTemplate.wordLayout !== "liquid-glass-pill" && effectiveTemplate.wordLayout !== "dynamic-editorial" && effectiveTemplate.wordLayout !== "devin-jatho-duo" && effectiveTemplate.wordLayout !== "editorial-nestled-red" && (
               <div
                 className="pointer-events-none absolute left-1/2 top-1/2 z-10"
                 style={{

@@ -8,6 +8,12 @@ import cinematic from "../../templates/cinematic.json";
 import classicSubtitle from "../../templates/classic-subtitle.json";
 import comicMeme from "../../templates/comic-meme.json";
 import dualColor from "../../templates/dual-color.json";
+import dynamicTemplate from "../../templates/dynamic.json";
+import editorialLockup from "../../templates/editorial-lockup.json";
+import devinJatho2 from "../../templates/devin-jatho-2.json";
+import goa from "../../templates/goa.json";
+import karachi from "../../templates/karachi.json";
+import liquidGlass from "../../templates/liquid-glass.json";
 import emojiAccent from "../../templates/emoji-accent.json";
 import gradientPop from "../../templates/gradient-pop.json";
 import karaokeFill from "../../templates/karaoke-fill.json";
@@ -46,6 +52,12 @@ const RAW_TEMPLATES: unknown[] = [
   blackPunch,
   tabahi,
   wasi,
+  goa,
+  karachi,
+  liquidGlass,
+  dynamicTemplate,
+  devinJatho2,
+  editorialLockup,
   boxHighlight,
   minimalClean,
   cinematic,

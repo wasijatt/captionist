@@ -1,0 +1,33 @@
+{
+  "id": "devin-jatho-2",
+  "name": "Devin Jatho 2.0",
+  "category": "Bold",
+  "wordLayout": "devin-jatho-duo",
+  "supportedScripts": ["latin", "english"],
+  "fontFamily": "Poppins",
+  "fontWeight": 800,
+  "fontSize": 54,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#FF3B30",
+    "outline": "#000000",
+    "shadow": "#FF3B30",
+    "background": "#1E1702"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0,
+  "outlineWidth": 0,
+  "shadow": 4,
+  "boxPadding": 0,
+  "boxRadius": 0,
+  "position": { "x": 50, "y": 54, "alignment": "center" },
+  "maxWordsPerLine": 5,
+  "uppercase": true,
+  "animation": { "type": "slide-up", "speed": 0.85, "intensity": 1.15, "fallback": "canvas" },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": true,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 0
+}

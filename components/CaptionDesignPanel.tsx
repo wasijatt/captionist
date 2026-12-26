@@ -316,6 +316,83 @@ export default function CaptionDesignPanel({
                           loop
                           className="h-full w-full"
                         />
+                      ) : tpl.wordLayout === "editorial-nestled-red" ? (
+                        <div className="inline-flex flex-col items-stretch leading-none">
+                          <span
+                            className="self-start text-left"
+                            style={{
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: 500,
+                              fontSize: "8px",
+                              color: isSelected ? style.color : tpl.colors.text,
+                              marginLeft: "22%",
+                              marginBottom: "-0.35em",
+                            }}
+                          >
+                            Creat
+                          </span>
+                          <span
+                            className="text-center"
+                            style={{
+                              fontFamily: `"Libre Bodoni", Georgia, serif`,
+                              fontWeight: 700,
+                              fontSize: "21px",
+                              lineHeight: 0.9,
+                              color: isSelected ? style.activeWordColor : tpl.colors.highlight,
+                              textShadow: `1px 1px 4px #510606, 0 0 8px ${isSelected ? style.activeWordColor : tpl.colors.highlight}88`,
+                            }}
+                          >
+                            Content
+                          </span>
+                          <span
+                            className="self-end text-right"
+                            style={{
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: 400,
+                              fontSize: "8px",
+                              color: isSelected ? style.color : tpl.colors.text,
+                              marginTop: "0.1em",
+                            }}
+                          >
+                            for viral reels
+                          </span>
+                        </div>
+                      ) : tpl.wordLayout === "goa-swirl" ? (
+                        <div className="flex flex-col items-center justify-center leading-tight">
+                          <div className="flex items-baseline gap-1">
+                            <span style={{ fontFamily: `"Poppins", sans-serif`, fontWeight: 800, fontSize: "12px", color: isSelected ? style.color : tpl.colors.text }}>Welcome</span>
+                            <span style={{ fontFamily: `"Kaushan Script", cursive`, fontSize: "14px", color: isSelected ? style.activeWordColor : tpl.colors.highlight, textShadow: `0 0 8px ${isSelected ? style.activeWordColor : tpl.colors.highlight}` }}>to</span>
+                            <span style={{ fontFamily: `"Poppins", sans-serif`, fontWeight: 800, fontSize: "12px", color: isSelected ? style.color : tpl.colors.text }}>Captionist.</span>
+                          </div>
+                          <svg viewBox="0 0 180 24" className="h-3.5 w-32" fill="none">
+                            <path d="M4 16 C28 1, 60 2, 66 12 C71 21, 46 22, 44 12 C42 2, 86 1, 98 12 C110 21, 84 22, 83 12 C82 2, 128 2, 140 12 C150 21, 125 22, 126 11 C128 2, 162 4, 176 12" stroke={isSelected ? style.activeWordColor : tpl.colors.highlight} strokeWidth="2.4" strokeLinecap="round" strokeDasharray="1.5 5" />
+                          </svg>
+                        </div>
+                      ) : tpl.wordLayout === "karachi-glow" ? (
+                        <div className="flex flex-col items-center justify-center leading-tight">
+                          <span style={{ fontFamily: `"Poppins", sans-serif`, fontWeight: 600, fontSize: "8px", letterSpacing: "0.08em", color: isSelected ? style.color : tpl.colors.text, textShadow: "0 0 6px rgba(255,255,255,0.6)" }}>HELLO AND</span>
+                          <span style={{ fontFamily: `"Libre Bodoni", Georgia, serif`, fontWeight: 700, fontSize: "13px", color: isSelected ? style.activeWordColor : tpl.colors.highlight, textShadow: `0 0 12px ${isSelected ? style.activeWordColor : tpl.colors.highlight}` }}>WELCOME TO CAPTIONIST.</span>
+                        </div>
+                      ) : tpl.wordLayout === "liquid-glass-pill" ? (
+                        <div className="rounded-[10px] border border-white/25 bg-white/15 px-3 py-1.5 backdrop-blur-md">
+                          <span style={{ fontFamily: `"Poppins", sans-serif`, fontWeight: 500, fontSize: "12px", color: isSelected ? style.color : tpl.colors.text }}>
+                            Welcome to <span style={{ opacity: 0.35 }}>Captionist.</span>
+                          </span>
+                        </div>
+                      ) : tpl.wordLayout === "dynamic-editorial" ? (
+                        <div className="flex flex-col items-center justify-center leading-[0.9]">
+                          <span style={{ fontFamily: `"Libre Bodoni", Georgia, serif`, fontStyle: "italic", fontWeight: 700, fontSize: "11px", color: isSelected ? style.color : tpl.colors.text }}>Hello</span>
+                          <div className="flex items-baseline gap-1">
+                            <span style={{ fontFamily: `"Poppins", sans-serif`, fontWeight: 700, fontSize: "8px", color: isSelected ? style.color : tpl.colors.text }}>and</span>
+                            <span style={{ fontFamily: `"Poppins", sans-serif`, fontWeight: 800, fontSize: "16px", color: isSelected ? style.activeWordColor : tpl.colors.highlight }}>WELCOME</span>
+                          </div>
+                          <span style={{ fontFamily: `"Libre Bodoni", Georgia, serif`, fontStyle: "italic", fontWeight: 700, fontSize: "11px", color: isSelected ? style.color : tpl.colors.text }}>to Captionist.</span>
+                        </div>
+                      ) : tpl.wordLayout === "devin-jatho-duo" ? (
+                        <div className="flex flex-col items-center justify-center leading-tight">
+                          <span style={{ fontFamily: `"Poppins", sans-serif`, fontWeight: 800, fontSize: "12px", color: isSelected ? style.color : tpl.colors.text, textShadow: "0 0 8px rgba(255,255,255,0.65)" }}>HELLO AND</span>
+                          <span style={{ fontFamily: `"Poppins", sans-serif`, fontWeight: 800, fontSize: "13px", color: isSelected ? style.activeWordColor : tpl.colors.highlight, textShadow: `0 0 12px ${isSelected ? style.activeWordColor : tpl.colors.highlight}` }}>WELCOME TO CAPTIONIST.</span>
+                        </div>
                       ) : tpl.wordLayout === "wasi-editorial" ? (
                         <div className="inline-flex flex-col items-stretch leading-none">
                           <span
