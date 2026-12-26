@@ -12,6 +12,7 @@ import gradientPop from "../../templates/gradient-pop.json";
 import karaokeFill from "../../templates/karaoke-fill.json";
 import kathmandu from "../../templates/kathmandu.json";
 import minimalClean from "../../templates/minimal-clean.json";
+import mrBeastStyle1 from "../../templates/mr-beast-style-1.json";
 import muzaffargarh from "../../templates/muzaffargarh.json";
 import neonGlow from "../../templates/neon-glow.json";
 import newsTicker from "../../templates/news-ticker.json";
@@ -38,6 +39,7 @@ const RAW_TEMPLATES: unknown[] = [
   karaokeFill,
   kathmandu,
   muzaffargarh,
+  mrBeastStyle1,
   boxHighlight,
   minimalClean,
   cinematic,

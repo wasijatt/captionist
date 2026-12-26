@@ -49,6 +49,7 @@ const FONT_OPTIONS = [
   { value: "Bebas Neue", label: "Bebas Neue (Reels Bold)" },
   { value: "VT323", label: "VT323 (Pixelated Retro)" },
   { value: "Kaushan Script", label: "Kaushan Script (Brush)" },
+  { value: "Luckiest Guy", label: "Luckiest Guy (Mr Beast Bold)" },
   { value: "Noto Sans Arabic", label: "Noto Sans Arabic (Urdu)" },
   { value: "Noto Sans Devanagari", label: "Noto Sans Devanagari (Hindi)" },
 ];
@@ -314,6 +315,21 @@ export default function CaptionDesignPanel({
                           loop
                           className="h-full w-full"
                         />
+                      ) : tpl.wordLayout === "mr-beast-pop" ? (
+                        <span
+                          className="line-clamp-1 tracking-wide"
+                          style={{
+                            fontFamily: `"Luckiest Guy", "Bebas Neue", sans-serif`,
+                            fontWeight: 400,
+                            fontSize: "15px",
+                            color: isSelected ? style.color : tpl.colors.text,
+                            WebkitTextStroke: "3px #000000",
+                            paintOrder: "stroke fill",
+                            textShadow: "0 2px 0 #000000, 0 3px 8px rgba(0,0,0,0.75)",
+                          }}
+                        >
+                          WELCOME TO CAPTIONIST.
+                        </span>
                       ) : tpl.wordLayout === "muzaffargarh-duo" ? (
                         <div className="flex flex-col items-center justify-center leading-none">
                           <span

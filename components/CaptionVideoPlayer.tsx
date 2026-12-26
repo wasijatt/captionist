@@ -10,6 +10,7 @@ import { computePreviewFrameState } from "@/lib/templates/renderer";
 import { computeScatteredCaptionLayout } from "@/lib/templates/scatterRenderer";
 import { computeKathmanduRows } from "@/lib/templates/kathmanduRenderer";
 import { computeMuzaffargarhState } from "@/lib/templates/muzaffargarhRenderer";
+import { computeMrBeastWords } from "@/lib/templates/mrBeastRenderer";
 import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "@/lib/templates/perLine";
 import { computeResponsiveFontSize } from "@/lib/templates/sizing";
 import LottieTemplatePreview from "./LottieTemplatePreview";
@@ -652,7 +653,62 @@ export default function CaptionVideoPlayer({
               </div>
             )}
 
-            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && effectiveTemplate.wordLayout !== "kathmandu-stack" && effectiveTemplate.wordLayout !== "muzaffargarh-duo" && (
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout === "mr-beast-pop" && (
+              <div
+                data-testid="mr-beast-caption-overlay"
+                aria-label="Mr Beast Style 1 caption overlay"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{
+                  width: `${stageWidth}px`,
+                  height: `${stageHeight}px`,
+                  transform: "translate(-50%, -50%)",
+                }}
+              >
+                <div
+                  className="pointer-events-none absolute flex w-[92%] flex-wrap items-center justify-center gap-x-[0.26em] gap-y-[0.06em] text-center"
+                  style={{
+                    left: `${effectiveStyle.positionX}%`,
+                    top: `${effectiveStyle.positionY}%`,
+                    transform: "translate(-50%, -50%)",
+                  }}
+                >
+                  {activeCaptions.flatMap((segment) => {
+                    const beastWords = computeMrBeastWords(
+                      segment,
+                      currentTime,
+                      effectiveTemplate,
+                      effectiveStyle
+                    );
+                    const fontPx = Math.max(20, Math.round(scaledFontPx * 1.18));
+                    const strokePx = Math.max(2, Math.round(fontPx * 0.14));
+                    return beastWords.map((w, idx) => (
+                      <span
+                        key={`${segment.id}-mb-${idx}`}
+                        style={{
+                          display: "inline-block",
+                          fontFamily: `"Luckiest Guy", "Bebas Neue", sans-serif`,
+                          fontWeight: 400,
+                          fontSize: `${fontPx}px`,
+                          lineHeight: 1.05,
+                          letterSpacing: "0.03em",
+                          color: w.color,
+                          opacity: w.opacity,
+                          transform: `translate3d(0, ${w.translateY * scaleFactor}px, 0) scale(${w.scale}) rotate(${w.rotateDeg}deg)`,
+                          WebkitTextStroke: `${strokePx}px ${effectiveTemplate.colors.outline || "#000000"}`,
+                          paintOrder: "stroke fill",
+                          textShadow: `0 ${Math.max(2, Math.round(fontPx * 0.08))}px 0 #000000, 0 ${Math.max(4, Math.round(fontPx * 0.14))}px ${Math.max(6, Math.round(fontPx * 0.22))}px rgba(0,0,0,0.65)`,
+                          willChange: "transform, opacity",
+                        }}
+                      >
+                        {w.text}
+                      </span>
+                    ));
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && effectiveTemplate.wordLayout !== "kathmandu-stack" && effectiveTemplate.wordLayout !== "muzaffargarh-duo" && effectiveTemplate.wordLayout !== "mr-beast-pop" && (
               <div
                 className="pointer-events-none absolute left-1/2 top-1/2 z-10"
                 style={{
