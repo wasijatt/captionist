@@ -38,15 +38,18 @@ export async function exportViaCanvasRecorder(options: {
 
   await ensureLockupFontsLoaded();
 
+  // Prefer VP9/VP8 WebM over Chromium's experimental H.264 Baseline (avc1.42E01E)
+  // MediaRecorder, which causes severe lag and gray/green macroblock smearing on canvas captures.
   const mimeCandidates = transparentOnly
     ? ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]
     : [
-        "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
-        "video/mp4;codecs=avc1",
         "video/webm;codecs=vp9,opus",
         "video/webm;codecs=vp8,opus",
+        "video/webm;codecs=vp9",
         "video/webm;codecs=vp8",
         "video/webm",
+        "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+        "video/mp4;codecs=avc1",
       ];
 
   const mimeType = mimeCandidates.find(
@@ -82,13 +85,14 @@ export async function exportViaCanvasRecorder(options: {
       video.onerror = () => reject(new Error("Could not load source video for canvas export"));
     });
 
-    // Ensure the first frame is actually decoded before recording begins (prevents black start frames)
-    if (video.readyState < 2) {
+    // Ensure enough data is buffered before recording begins (prevents black/laggy start frames)
+    if (video.readyState < 3) {
       await new Promise<void>((resolve) => {
         if (!video) return resolve();
         const done = () => resolve();
+        video.addEventListener("canplaythrough", done, { once: true });
         video.addEventListener("canplay", done, { once: true });
-        setTimeout(done, 2500);
+        setTimeout(done, 4000);
       });
     }
 
@@ -126,7 +130,15 @@ export async function exportViaCanvasRecorder(options: {
     ctx.fillRect(0, 0, width, height);
   }
 
-  const canvasStream = canvas.captureStream(30);
+  const canvasStream = canvas.captureStream(0);
+  const videoTrack = canvasStream.getVideoTracks()[0] as MediaStreamTrack & {
+    requestFrame?: () => void;
+  };
+  const pushFrame = () => {
+    if (typeof videoTrack?.requestFrame === "function") {
+      videoTrack.requestFrame();
+    }
+  };
   const combinedTracks: MediaStreamTrack[] = [...canvasStream.getVideoTracks()];
 
   // Capture source audio track without playing loudly through the user's speakers
@@ -154,10 +166,10 @@ export async function exportViaCanvasRecorder(options: {
   }
 
   const stream = new MediaStream(combinedTracks);
-  // High bitrate prevents macroblocking / pixelation in dark areas and around glowing text
+  // Balanced bitrate keeps the browser encoder smooth with crisp captions and no buffer stalls
   const pixels = width * height;
   const videoBitsPerSecond =
-    pixels >= 1920 * 1080 ? 12_000_000 : pixels >= 1280 * 720 ? 8_500_000 : 7_000_000;
+    pixels >= 1920 * 1080 ? 6_000_000 : pixels >= 1280 * 720 ? 4_500_000 : 3_500_000;
 
   const recorder = new MediaRecorder(stream, {
     mimeType,
@@ -174,11 +186,14 @@ export async function exportViaCanvasRecorder(options: {
     const finished = new Promise<Blob>((resolve) => {
       recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
     });
-    recorder.start(500);
+    recorder.start(1000);
+    // Emit the initial painted frame immediately
+    pushFrame();
 
     if (video) {
       video.muted = false;
       video.volume = 1;
+      video.playbackRate = 1;
       await video.play();
 
       const videoWithRvfc = video as HTMLVideoElement & {
@@ -198,6 +213,7 @@ export async function exportViaCanvasRecorder(options: {
           if (rvfcId && videoWithRvfc.cancelVideoFrameCallback) {
             videoWithRvfc.cancelVideoFrameCallback(rvfcId);
           }
+          video?.pause();
           resolve();
         };
 
@@ -207,8 +223,10 @@ export async function exportViaCanvasRecorder(options: {
             finish();
             return;
           }
-          // Only overwrite canvas when a real decoded frame is ready (avoids black flashes)
+          // Only push a frame when a real decoded frame is ready (avoids black flashes & smearing)
           if (video.readyState >= 2) {
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(0, 0, width, height);
             ctx.drawImage(video, 0, 0, width, height);
             renderCaptionFrameToCanvas(
               ctx,
@@ -220,6 +238,7 @@ export async function exportViaCanvasRecorder(options: {
               style,
               allTemplates
             );
+            pushFrame();
           }
           onProgress?.(Math.min(99, Math.round((video.currentTime / totalDuration) * 100)));
         };
@@ -251,8 +270,9 @@ export async function exportViaCanvasRecorder(options: {
       for (let t = 0; t <= totalDuration; t += step) {
         ctx.clearRect(0, 0, width, height);
         renderCaptionFrameToCanvas(ctx, width, height, captions, t, template, style, allTemplates);
+        pushFrame();
         onProgress?.(Math.min(99, Math.round((t / totalDuration) * 100)));
-        await new Promise((r) => setTimeout(r, 16));
+        await new Promise((r) => setTimeout(r, 33));
       }
     }
 

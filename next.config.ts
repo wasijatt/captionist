@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 import path from "node:path";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/api/postprocess": ["./prompts/**/*"],
+    "/api/transcribe": ["./prompts/**/*"],
+  },
   webpack(config, { isServer }) {
     if (!isServer) {
       config.module.rules.push({
