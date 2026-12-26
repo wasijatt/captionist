@@ -12,6 +12,7 @@ import { computeKathmanduRows } from "@/lib/templates/kathmanduRenderer";
 import { computeMuzaffargarhState } from "@/lib/templates/muzaffargarhRenderer";
 import { computeMrBeastWords } from "@/lib/templates/mrBeastRenderer";
 import { computeBlackPunchWords, computeTabahiWords } from "@/lib/templates/punchTabahiRenderer";
+import { computeWasiState } from "@/lib/templates/wasiRenderer";
 import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "@/lib/templates/perLine";
 import { computeResponsiveFontSize } from "@/lib/templates/sizing";
 import LottieTemplatePreview from "./LottieTemplatePreview";
@@ -768,7 +769,96 @@ export default function CaptionVideoPlayer({
               </div>
             )}
 
-            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && effectiveTemplate.wordLayout !== "kathmandu-stack" && effectiveTemplate.wordLayout !== "muzaffargarh-duo" && effectiveTemplate.wordLayout !== "mr-beast-pop" && effectiveTemplate.wordLayout !== "black-punch-slam" && effectiveTemplate.wordLayout !== "tabahi-slam" && (
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout === "wasi-editorial" && (
+              <div
+                data-testid="wasi-caption-overlay"
+                aria-label="Wasi editorial caption overlay"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{
+                  width: `${stageWidth}px`,
+                  height: `${stageHeight}px`,
+                  transform: "translate(-50%, -50%)",
+                }}
+              >
+                <div
+                  className="pointer-events-none absolute flex max-w-[90%] flex-col items-stretch"
+                  style={{
+                    left: `${effectiveStyle.positionX}%`,
+                    top: `${effectiveStyle.positionY}%`,
+                    transform: "translate(-50%, -50%)",
+                  }}
+                >
+                  {activeCaptions.map((segment) => {
+                    const wasi = computeWasiState(
+                      segment,
+                      currentTime,
+                      effectiveTemplate,
+                      effectiveStyle
+                    );
+                    const heroPx = Math.max(24, Math.round(scaledFontPx * 1.45));
+                    const sidePx = Math.max(12, Math.round(heroPx * 0.34));
+                    return (
+                      <div key={segment.id} className="inline-flex flex-col items-stretch leading-none">
+                        {wasi.kicker && (
+                          <span
+                            className="self-start text-left"
+                            style={{
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: 700,
+                              fontSize: `${sidePx}px`,
+                              color: wasi.textColor,
+                              opacity: wasi.kicker.opacity,
+                              marginBottom: "0.08em",
+                              transform: `translate3d(${wasi.kicker.translateX * scaleFactor}px, ${wasi.kicker.translateY * scaleFactor}px, 0)`,
+                              textShadow: "0 2px 6px rgba(0,0,0,0.65)",
+                              willChange: "transform, opacity",
+                            }}
+                          >
+                            {wasi.kicker.text}
+                          </span>
+                        )}
+                        <span
+                          className="text-center tracking-tight"
+                          style={{
+                            fontFamily: `"Poppins", sans-serif`,
+                            fontWeight: 800,
+                            fontSize: `${heroPx}px`,
+                            lineHeight: 0.92,
+                            color: wasi.heroColor,
+                            opacity: wasi.hero.opacity,
+                            transform: `translate3d(0, ${wasi.hero.translateY * scaleFactor}px, 0) scale(${wasi.hero.scale})`,
+                            textShadow: `0 0 ${Math.round(16 * wasi.glowStrength)}px ${wasi.heroColor}88, 0 3px 10px rgba(0,0,0,0.55)`,
+                            willChange: "transform, opacity",
+                          }}
+                        >
+                          {wasi.hero.text}
+                        </span>
+                        {wasi.tail && (
+                          <span
+                            className="self-end text-right"
+                            style={{
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: 700,
+                              fontSize: `${sidePx}px`,
+                              color: wasi.textColor,
+                              opacity: wasi.tail.opacity,
+                              marginTop: "0.14em",
+                              transform: `translate3d(${wasi.tail.translateX * scaleFactor}px, ${wasi.tail.translateY * scaleFactor}px, 0)`,
+                              textShadow: "0 2px 6px rgba(0,0,0,0.65)",
+                              willChange: "transform, opacity",
+                            }}
+                          >
+                            {wasi.tail.text}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && effectiveTemplate.wordLayout !== "kathmandu-stack" && effectiveTemplate.wordLayout !== "muzaffargarh-duo" && effectiveTemplate.wordLayout !== "mr-beast-pop" && effectiveTemplate.wordLayout !== "black-punch-slam" && effectiveTemplate.wordLayout !== "tabahi-slam" && effectiveTemplate.wordLayout !== "wasi-editorial" && (
               <div
                 className="pointer-events-none absolute left-1/2 top-1/2 z-10"
                 style={{

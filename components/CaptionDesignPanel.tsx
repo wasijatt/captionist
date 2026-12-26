@@ -316,6 +316,44 @@ export default function CaptionDesignPanel({
                           loop
                           className="h-full w-full"
                         />
+                      ) : tpl.wordLayout === "wasi-editorial" ? (
+                        <div className="inline-flex flex-col items-stretch leading-none">
+                          <span
+                            className="self-start text-left"
+                            style={{
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: 700,
+                              fontSize: "9px",
+                              color: isSelected ? style.color : tpl.colors.text,
+                            }}
+                          >
+                            Hello and
+                          </span>
+                          <span
+                            className="text-center tracking-tight"
+                            style={{
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: 800,
+                              fontSize: "20px",
+                              lineHeight: 0.92,
+                              color: isSelected ? style.activeWordColor : tpl.colors.highlight,
+                              textShadow: `0 0 10px ${isSelected ? style.activeWordColor : tpl.colors.highlight}66`,
+                            }}
+                          >
+                            WELCOME
+                          </span>
+                          <span
+                            className="self-end text-right"
+                            style={{
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: 700,
+                              fontSize: "9px",
+                              color: isSelected ? style.color : tpl.colors.text,
+                            }}
+                          >
+                            to Captionist.
+                          </span>
+                        </div>
                       ) : tpl.wordLayout === "black-punch-slam" ? (
                         <span
                           className="line-clamp-1 tracking-wider"

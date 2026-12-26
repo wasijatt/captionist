@@ -8,6 +8,7 @@ import { computeKathmanduRows } from "./kathmanduRenderer";
 import { computeMuzaffargarhState } from "./muzaffargarhRenderer";
 import { computeMrBeastWords } from "./mrBeastRenderer";
 import { computeBlackPunchWords, computeTabahiWords } from "./punchTabahiRenderer";
+import { computeWasiState } from "./wasiRenderer";
 import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "./perLine";
 import { computeResponsiveFontSize } from "./sizing";
 
@@ -487,6 +488,86 @@ export function renderCaptionFrameToCanvas(
         cursorX += widths[i] + spaceW;
       });
     });
+
+    ctx.restore();
+    return;
+  }
+
+  if (effectiveTemplate.wordLayout === "wasi-editorial" && activeSegment) {
+    const scale = height / 1080;
+    const basePx = computeResponsiveFontSize({
+      frameWidth: width,
+      frameHeight: height,
+      textSizePercent: effectiveStyle.textSizePercent ?? 100,
+    });
+    const wasi = computeWasiState(activeSegment, currentTime, effectiveTemplate, effectiveStyle);
+    let heroPx = Math.max(32, Math.round(basePx * 1.48));
+    const maxW = width * 0.88;
+
+    ctx.save();
+    ctx.font = `800 ${heroPx}px "Poppins", sans-serif`;
+    const rawHeroW = ctx.measureText(wasi.hero.text).width;
+    if (rawHeroW > maxW && rawHeroW > 0) {
+      heroPx = Math.max(24, Math.round(heroPx * (maxW / rawHeroW)));
+      ctx.font = `800 ${heroPx}px "Poppins", sans-serif`;
+    }
+    const heroW = ctx.measureText(wasi.hero.text).width;
+    const sidePx = Math.max(16, Math.round(heroPx * 0.34));
+    const centerX = (effectiveStyle.positionX / 100) * width;
+    const centerY = (effectiveStyle.positionY / 100) * height;
+    const leftEdge = centerX - heroW / 2;
+    const rightEdge = centerX + heroW / 2;
+
+    ctx.textBaseline = "middle";
+
+    // Kicker flush-left above hero
+    if (wasi.kicker && wasi.kicker.opacity > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = wasi.kicker.opacity;
+      ctx.font = `700 ${sidePx}px "Poppins", sans-serif`;
+      ctx.textAlign = "left";
+      ctx.shadowColor = "rgba(0,0,0,0.65)";
+      ctx.shadowBlur = Math.max(3, 6 * scale);
+      ctx.fillStyle = wasi.textColor;
+      ctx.fillText(
+        wasi.kicker.text,
+        leftEdge + wasi.kicker.translateX * scale,
+        centerY - heroPx * 0.56 + wasi.kicker.translateY * scale
+      );
+      ctx.restore();
+    }
+
+    // Center bold neon-lime hero
+    if (wasi.hero.opacity > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = wasi.hero.opacity;
+      ctx.font = `800 ${heroPx}px "Poppins", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.translate(centerX, centerY + wasi.hero.translateY * scale);
+      ctx.scale(wasi.hero.scale, wasi.hero.scale);
+      ctx.shadowColor = wasi.heroColor;
+      ctx.shadowBlur = Math.max(6, 18 * wasi.glowStrength * scale);
+      ctx.fillStyle = wasi.heroColor;
+      ctx.fillText(wasi.hero.text, 0, 0);
+      ctx.restore();
+    }
+
+    // Tail flush-right below hero
+    if (wasi.tail && wasi.tail.opacity > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = wasi.tail.opacity;
+      ctx.font = `700 ${sidePx}px "Poppins", sans-serif`;
+      ctx.textAlign = "right";
+      ctx.shadowColor = "rgba(0,0,0,0.65)";
+      ctx.shadowBlur = Math.max(3, 6 * scale);
+      ctx.fillStyle = wasi.textColor;
+      ctx.fillText(
+        wasi.tail.text,
+        rightEdge + wasi.tail.translateX * scale,
+        centerY + heroPx * 0.58 + wasi.tail.translateY * scale
+      );
+      ctx.restore();
+    }
 
     ctx.restore();
     return;

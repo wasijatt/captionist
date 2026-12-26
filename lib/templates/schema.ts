@@ -104,6 +104,7 @@ export const captionTemplateSchema = z.object({
       "mr-beast-pop",
       "black-punch-slam",
       "tabahi-slam",
+      "wasi-editorial",
     ])
     .optional(),
   scatter: z.object({

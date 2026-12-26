@@ -32,6 +32,7 @@ import neonPulse from "../../templates/neon-pulse.json";
 import viralPunch from "../../templates/viral-punch.json";
 import urduGoldHighlight from "../../templates/urdu-gold-highlight.json";
 import urduNastaliqClassic from "../../templates/urdu-nastaliq-classic.json";
+import wasi from "../../templates/wasi.json";
 import { EXTRAORDINARY_TEMPLATES } from "./extraordinary.generated";
 
 const RAW_TEMPLATES: unknown[] = [
@@ -44,6 +45,7 @@ const RAW_TEMPLATES: unknown[] = [
   mrBeastStyle1,
   blackPunch,
   tabahi,
+  wasi,
   boxHighlight,
   minimalClean,
   cinematic,
