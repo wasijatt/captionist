@@ -113,8 +113,12 @@ export const captionTemplateSchema = z.object({
       "editorial-nestled-red",
       "islamabad-circle",
       "spotlight-punch",
+      "gfxm-orange",
+      "ij-cream",
+      "usman-script",
     ])
     .optional(),
+  thumbnailImage: z.string().optional(),
   scatter: z.object({
     horizontalSpread: z.number().min(50).max(90),
     verticalSpread: z.number().min(18).max(40),

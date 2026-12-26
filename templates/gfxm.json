@@ -1,0 +1,33 @@
+{
+  "id": "gfxm",
+  "name": "GFXM",
+  "category": "Creator",
+  "wordLayout": "gfxm-orange",
+  "supportedScripts": ["latin", "english"],
+  "fontFamily": "Bebas Neue",
+  "fontWeight": 700,
+  "fontSize": 56,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#F97316",
+    "outline": "#000000",
+    "shadow": "#C2410C",
+    "background": "#1E1702"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0,
+  "outlineWidth": 0,
+  "shadow": 4,
+  "boxPadding": 0,
+  "boxRadius": 0,
+  "position": { "x": 50, "y": 54, "alignment": "center" },
+  "maxWordsPerLine": 5,
+  "uppercase": true,
+  "animation": { "type": "slide-up", "speed": 0.85, "intensity": 1.1, "fallback": "canvas" },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": true,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 1
+}

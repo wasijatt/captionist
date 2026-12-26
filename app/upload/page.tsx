@@ -97,6 +97,7 @@ import {
 } from "@/lib/captions/lexicon";
 import { isHinglishMode, isRealEnglishWord } from "@/lib/captions/englishHighlight";
 import { exportJsonlCorrections, loadCorrections, saveCorrection, type SavedCorrection } from "@/lib/learning";
+import { takePendingUploadFile } from "@/lib/pendingUpload";
 import type { FFmpeg } from "@ffmpeg/ffmpeg";
 import { getDefaultOutputScript, OUTPUT_FORMAT_CONFIG, OUTPUT_FORMAT_IDS, SOURCE_LANGUAGE_CONFIG, SOURCE_LANGUAGE_IDS } from "@/lib/languages";
 
@@ -108,6 +109,8 @@ const FONT_FILES = [
   { memfsPath: "/fonts/KaushanScript-Regular.ttf", url: "/fonts/KaushanScript-Regular.ttf" },
   { memfsPath: "/fonts/LuckiestGuy-Regular.ttf", url: "/fonts/LuckiestGuy-Regular.ttf" },
   { memfsPath: "/fonts/Bangers-Regular.ttf", url: "/fonts/Bangers-Regular.ttf" },
+  { memfsPath: "/fonts/Caveat.ttf", url: "/fonts/Caveat.ttf" },
+  { memfsPath: "/fonts/LibreBodoni-Bold.ttf", url: "/fonts/LibreBodoni-Bold.ttf" },
   { memfsPath: "/fonts/NotoSans-Regular.ttf", url: "/fonts/NotoSans-Regular.ttf" },
   { memfsPath: "/fonts/NotoSansDevanagari-Regular.ttf", url: "/fonts/NotoSansDevanagari-Regular.ttf" },
   { memfsPath: "/fonts/NotoSansArabic-Regular.ttf", url: "/fonts/NotoSansArabic-Regular.ttf" },
@@ -175,8 +178,77 @@ export default function UploadPage() {
   const [selectedLineIds, setSelectedLineIds] = useState<string[]>([]);
   const [recentTemplateIds, setRecentTemplateIds] = useState<string[]>([]);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const [leftWidth, setLeftWidth] = useState(370);
+  const [rightWidth, setRightWidth] = useState(360);
+  const [timelineHeight, setTimelineHeight] = useState(192);
   const exportMenuRef = useRef<HTMLDivElement | null>(null);
   const lastSelectedIndexRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    void takePendingUploadFile().then((pending) => {
+      if (pending) {
+        setFile(pending);
+        setSeekRequest(null);
+        setPcmSamples(undefined);
+        setVerification(null);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("captionist_panel_sizes_v1");
+      if (!saved) return;
+      const parsed = JSON.parse(saved) as { l?: number; r?: number; t?: number };
+      if (typeof parsed.l === "number") setLeftWidth(Math.max(260, Math.min(620, parsed.l)));
+      if (typeof parsed.r === "number") setRightWidth(Math.max(280, Math.min(560, parsed.r)));
+      if (typeof parsed.t === "number") setTimelineHeight(Math.max(120, Math.min(360, parsed.t)));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const persistPanelSizes = (l: number, r: number, t: number) => {
+    try {
+      window.localStorage.setItem("captionist_panel_sizes_v1", JSON.stringify({ l, r, t }));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const startResize = (
+    kind: "left" | "right" | "timeline",
+    event: React.PointerEvent<HTMLDivElement>
+  ) => {
+    event.preventDefault();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const initL = leftWidth;
+    const initR = rightWidth;
+    const initT = timelineHeight;
+
+    const onMove = (moveEvent: PointerEvent) => {
+      if (kind === "left") {
+        const nextL = Math.max(260, Math.min(620, initL + (moveEvent.clientX - startX)));
+        setLeftWidth(nextL);
+        persistPanelSizes(nextL, initR, initT);
+      } else if (kind === "right") {
+        const nextR = Math.max(280, Math.min(560, initR - (moveEvent.clientX - startX)));
+        setRightWidth(nextR);
+        persistPanelSizes(initL, nextR, initT);
+      } else {
+        const nextT = Math.max(120, Math.min(360, initT - (moveEvent.clientY - startY)));
+        setTimelineHeight(nextT);
+        persistPanelSizes(initL, initR, nextT);
+      }
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
 
   useEffect(() => {
     const onOutside = (e: MouseEvent) => {
@@ -1331,9 +1403,17 @@ export default function UploadPage() {
         </div>
       </header>
 
-      {/* Main Studio Body: Upper 3 columns + Full-width bottom Timeline */}
-      <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-3 overflow-hidden p-3">
-        <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(320px,1.05fr)_minmax(380px,1.35fr)_360px]">
+      {/* Main Studio Body: Upper 3 resizable columns + Full-width resizable bottom Timeline */}
+      <div className="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-0 overflow-hidden p-3">
+        <div
+          className="grid min-h-0 flex-1 grid-cols-1 gap-2 lg:grid-cols-[var(--left-col)_8px_minmax(320px,1fr)_8px_var(--right-col)] lg:gap-0"
+          style={
+            {
+              "--left-col": `${leftWidth}px`,
+              "--right-col": `${rightWidth}px`,
+            } as React.CSSProperties
+          }
+        >
           {/* Left-Top: Generated Caption Lines */}
           <div className="flex min-h-0 min-w-0 flex-col gap-2.5 overflow-hidden">
             {processing && (
@@ -1738,6 +1818,17 @@ export default function UploadPage() {
           </div>
         </div>
 
+        {/* Drag handle: Left <-> Middle */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize captions panel width"
+          onPointerDown={(e) => startResize("left", e)}
+          className="hidden cursor-col-resize items-center justify-center lg:flex"
+        >
+          <span className="h-12 w-1 rounded-full bg-[var(--border-strong)] hover:bg-[var(--primary)]" />
+        </div>
+
         {/* Middle: Live Video Preview */}
         <div className="panel flex min-h-0 flex-col p-3" style={{ background: "var(--surface)" }}>
           <CaptionVideoPlayer
@@ -1753,6 +1844,17 @@ export default function UploadPage() {
             onReplaceFile={() => fileRef.current?.click()}
             onCaptionStyleChange={setCaptionStyle}
           />
+        </div>
+
+        {/* Drag handle: Middle <-> Right */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize templates panel width"
+          onPointerDown={(e) => startResize("right", e)}
+          className="hidden cursor-col-resize items-center justify-center lg:flex"
+        >
+          <span className="h-12 w-1 rounded-full bg-[var(--border-strong)] hover:bg-[var(--primary)]" />
         </div>
 
         {/* Right: Templates & Customizer */}
@@ -1785,8 +1887,22 @@ export default function UploadPage() {
         />
         </div>
 
+        {/* Drag handle: Upper studio <-> Bottom Timeline */}
+        <div
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="Resize timeline height"
+          onPointerDown={(e) => startResize("timeline", e)}
+          className="flex h-3 shrink-0 cursor-row-resize items-center justify-center"
+        >
+          <span className="h-1 w-16 rounded-full bg-[var(--border-strong)] hover:bg-[var(--primary)]" />
+        </div>
+
         {/* Full-Width Bottom Timeline */}
-        <div className="shrink-0">
+        <div
+          className="shrink-0 overflow-hidden"
+          style={{ height: `${timelineHeight}px` }}
+        >
           <CaptionTimeline
             captions={captions}
             currentTime={currentTime}

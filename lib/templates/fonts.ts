@@ -2,6 +2,8 @@ let loadPromise: Promise<void> | null = null;
 
 const LOCKUP_FONTS = [
   { family: "Libre Bodoni", url: "/fonts/LibreBodoni-Bold.ttf", weight: "700", style: "normal" },
+  { family: "Caveat", url: "/fonts/Caveat.ttf", weight: "700", style: "normal" },
+  { family: "Kaushan Script", url: "/fonts/KaushanScript-Regular.ttf", weight: "400", style: "normal" },
   { family: "Poppins", url: "/fonts/Poppins-Medium.ttf", weight: "500", style: "normal" },
   { family: "Poppins", url: "/fonts/Poppins-Regular.ttf", weight: "400", style: "normal" },
   { family: "Poppins", url: "/fonts/Poppins-Bold.ttf", weight: "700", style: "normal" },

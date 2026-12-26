@@ -478,19 +478,24 @@ export function computeSpotlightRows(
   const rawRows = [timed.slice(0, splitAt), timed.slice(splitAt)].filter((r) => r.length > 0);
 
   let globalIdx = 0;
-  return rawRows.map((row) => {
-    // Pick the longest meaningful word in each row as the big spotlight hero word
-    let heroLocalIdx = 0;
-    let bestLen = -1;
-    row.forEach((w, idx) => {
-      const clean = w.text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
-      const isStop = EDITORIAL_STOP.has(clean.toLowerCase());
-      const score = isStop ? clean.length * 0.2 : clean.length;
-      if (score > bestLen) {
-        bestLen = score;
-        heroLocalIdx = idx;
-      }
-    });
+  // Deterministic per-segment hash so both lines pick a varied prominent word without frame jitter
+  let hash = 0;
+  for (let i = 0; i < segment.id.length; i++) {
+    hash = (hash * 31 + segment.id.charCodeAt(i)) >>> 0;
+  }
+
+  return rawRows.map((row, rowIdx) => {
+    // Pick a varied large hero word on BOTH lines (preferring meaningful words >= 3 chars)
+    let heroLocalIdx = (hash + rowIdx * 7) % row.length;
+    const candidates = row
+      .map((w, idx) => {
+        const clean = w.text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+        return { idx, len: clean.length, isStop: EDITORIAL_STOP.has(clean.toLowerCase()) };
+      })
+      .filter((c) => !c.isStop && c.len >= 3);
+    if (candidates.length > 0) {
+      heroLocalIdx = candidates[(hash + rowIdx * 3) % candidates.length].idx;
+    }
 
     return row.map((w, localIdx) => {
       const idx = globalIdx++;

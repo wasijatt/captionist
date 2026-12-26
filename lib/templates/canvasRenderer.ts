@@ -952,6 +952,189 @@ export function renderCaptionFrameToCanvas(
     return;
   }
 
+  if ((effectiveTemplate.wordLayout === "gfxm-orange" || effectiveTemplate.wordLayout === "ij-cream" || effectiveTemplate.wordLayout === "usman-script") && activeSegment) {
+    const scale = height / 1080;
+    const basePx = computeResponsiveFontSize({ frameWidth: width, frameHeight: height, textSizePercent: effectiveStyle.textSizePercent ?? 100 });
+    const centerX = (effectiveStyle.positionX / 100) * width;
+    const centerY = (effectiveStyle.positionY / 100) * height;
+    const words = activeSegment.text.trim().split(/\s+/).filter(Boolean);
+    const elapsed = Math.max(0, currentTime - activeSegment.start);
+    const p = Math.min(1, elapsed / 0.55);
+    const eased = 1 - Math.pow(1 - p, 3);
+
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.globalAlpha = p;
+
+    if (effectiveTemplate.wordLayout === "gfxm-orange") {
+      let midText = "";
+      let bgWords: string[] = [];
+      if (words.length <= 2) {
+        bgWords = words.map((w) => w.toUpperCase());
+      } else if (words.length === 3) {
+        midText = words[0];
+        bgWords = words.slice(1).map((w) => w.toUpperCase());
+      } else {
+        midText = words.slice(0, words.length - 2).join(" ");
+        bgWords = words.slice(words.length - 2).map((w) => w.toUpperCase());
+      }
+      const heroPx = Math.max(38, Math.round(basePx * 1.65));
+      const midPx = Math.max(18, Math.round(heroPx * 0.3));
+      const orangeColor = effectiveStyle.activeWordColor || "#F97316";
+      const smallFade = Math.min(1, elapsed / 0.45);
+      const grad = ctx.createLinearGradient(0, centerY - heroPx * 0.5, 0, centerY + heroPx * 0.5);
+      grad.addColorStop(0, "#FFB703");
+      grad.addColorStop(0.58, orangeColor);
+      grad.addColorStop(1, "#C2410C");
+
+      // Draw 2 big orange words rising UP behind the small white serif text
+      ctx.font = `700 ${heroPx}px "Bebas Neue", sans-serif`;
+      const gap = heroPx * 0.16;
+      const bwWidths = bgWords.map((bw) => ctx.measureText(bw).width);
+      const totalBgW = bwWidths.reduce((a, b) => a + b, 0) + Math.max(0, bgWords.length - 1) * gap;
+      let cx = centerX - totalBgW / 2;
+      ctx.textAlign = "left";
+      ctx.shadowColor = "rgba(0,0,0,0.6)";
+      ctx.shadowBlur = Math.max(4, 12 * scale);
+      ctx.fillStyle = grad;
+      bgWords.forEach((bw, idx) => {
+        const delay = idx === 0 ? 0.25 : 0.4;
+        const wp = Math.min(1, Math.max(0, (elapsed - delay) / 0.52));
+        const we = 1 - Math.pow(1 - wp, 3);
+        if (wp > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = wp;
+          ctx.fillText(bw, cx, centerY + (1 - we) * 32 * scale);
+          ctx.restore();
+        }
+        cx += bwWidths[idx] + gap;
+      });
+
+      // Draw small white serif text FIRST in front with pure fade
+      if (midText && smallFade > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = smallFade;
+        ctx.textAlign = "center";
+        ctx.font = `italic 700 ${midPx}px "Libre Bodoni", Georgia, serif`;
+        ctx.shadowColor = "rgba(0,0,0,0.95)";
+        ctx.shadowBlur = Math.max(4, 10 * scale);
+        ctx.fillStyle = effectiveStyle.color || "#FFFFFF";
+        ctx.fillText(midText, centerX, centerY);
+        ctx.restore();
+      }
+    } else if (effectiveTemplate.wordLayout === "ij-cream") {
+      const topCount = words.length <= 2 ? 1 : Math.min(3, Math.ceil(words.length / 2));
+      const topWords = words.slice(0, topCount).map((w) => w.toUpperCase());
+      const botWords = words.slice(topCount).map((w) => w.toUpperCase());
+      const topPx = Math.max(16, Math.round(basePx * 0.56));
+      const botPx = Math.max(26, Math.round(basePx * 1.15));
+      const cream = effectiveStyle.color || "#EAE3CA";
+      const segDur = Math.max(0.6, activeSegment.end - activeSegment.start);
+      const perWordStep = Math.min(0.28, (segDur * 0.65) / Math.max(1, words.length));
+      const wordFade = (globalIdx: number) =>
+        Math.min(1, Math.max(0, (elapsed - globalIdx * perWordStep) / 0.36));
+
+      ctx.fillStyle = cream;
+      ctx.shadowColor = "rgba(0,0,0,0.48)";
+      ctx.shadowBlur = Math.max(1, 3 * scale);
+
+      // Measure bottom line width for justifying top line
+      ctx.font = `800 ${botPx}px "Poppins", sans-serif`;
+      const botGap = botPx * 0.22;
+      const bwWidths = botWords.map((bw) => ctx.measureText(bw).width);
+      const botW = botWords.length
+        ? bwWidths.reduce((a, b) => a + b, 0) + Math.max(0, botWords.length - 1) * botGap
+        : width * 0.4;
+
+      if (botWords.length > 0) {
+        let bx = centerX - botW / 2;
+        ctx.textAlign = "left";
+        botWords.forEach((bw, idx) => {
+          const op = wordFade(topCount + idx);
+          if (op > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = op;
+            ctx.fillText(bw, bx, centerY + botPx * 0.25);
+            ctx.restore();
+          }
+          bx += bwWidths[idx] + botGap;
+        });
+      }
+
+      // Justify topWords word-by-word fade across the exact width of the bottom line
+      ctx.font = `500 ${topPx}px "Poppins", sans-serif`;
+      const twWidths = topWords.map((tw) => ctx.measureText(tw).width);
+      const totalTwW = twWidths.reduce((a, b) => a + b, 0);
+      const gap =
+        topWords.length > 1
+          ? Math.max(8 * scale, (botW - totalTwW) / (topWords.length - 1))
+          : 0;
+      let cx =
+        topWords.length > 1
+          ? centerX - (totalTwW + gap * (topWords.length - 1)) / 2
+          : centerX - twWidths[0] / 2;
+      ctx.textAlign = "left";
+      topWords.forEach((tw, i) => {
+        const op = wordFade(i);
+        if (op > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = op;
+          ctx.fillText(tw, cx, centerY - botPx * 0.55);
+          ctx.restore();
+        }
+        cx += twWidths[i] + gap;
+      });
+    } else {
+      const topCount = words.length <= 2 ? 0 : Math.min(3, Math.ceil(words.length / 2));
+      const topLine = topCount > 0 ? words.slice(0, topCount).join(" ") : "";
+      const mainLine = words.slice(topCount).join(" ");
+      const mainPx = Math.max(34, Math.round(basePx * 1.42));
+      const topPx = Math.max(22, Math.round(mainPx * 0.56));
+      const ink = effectiveStyle.color || "#234E52";
+
+      ctx.font = `700 ${mainPx}px "Caveat", "Kaushan Script", cursive`;
+      const mainW = ctx.measureText(mainLine).width;
+      ctx.font = `700 ${topPx}px "Caveat", "Kaushan Script", cursive`;
+      const topW = topLine ? ctx.measureText(topLine).width : 0;
+      const boxW = Math.max(mainW, topW) + 48 * scale;
+      const boxH = mainPx * (topLine ? 2.05 : 1.45);
+
+      if (effectiveStyle.background) {
+        ctx.save();
+        ctx.fillStyle = "rgba(250, 246, 240, 0.94)";
+        ctx.shadowColor = "rgba(0,0,0,0.28)";
+        ctx.shadowBlur = Math.max(8, 22 * scale);
+        ctx.beginPath();
+        ctx.roundRect(centerX - boxW / 2, centerY - boxH / 2, boxW, boxH, Math.round(14 * scale));
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.fillStyle = ink;
+      ctx.shadowColor = "transparent";
+      if (topLine) {
+        ctx.font = `700 ${topPx}px "Caveat", "Kaushan Script", cursive`;
+        ctx.fillText(topLine, centerX, centerY - mainPx * 0.42);
+      }
+      ctx.font = `700 ${mainPx}px "Caveat", "Kaushan Script", cursive`;
+      ctx.fillText(mainLine, centerX, centerY + (topLine ? mainPx * 0.14 : 0) + (1 - eased) * 14 * scale);
+
+      const sw = Math.min(boxW * 0.78, mainW * 0.95);
+      const uy = centerY + (topLine ? mainPx * 0.68 : mainPx * 0.52);
+      ctx.strokeStyle = effectiveStyle.activeWordColor || "#FF5A36";
+      ctx.lineWidth = Math.max(3, 5 * scale);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(centerX - sw / 2, uy);
+      ctx.quadraticCurveTo(centerX, uy - 8 * scale, centerX - sw / 2 + sw * eased, uy - 2 * scale);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+    return;
+  }
+
   if (!activeSegment) return;
 
   const scale = height / 1080;

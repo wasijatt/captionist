@@ -12,6 +12,8 @@ import dynamicTemplate from "../../templates/dynamic.json";
 import editorialLockup from "../../templates/editorial-lockup.json";
 import devinJatho2 from "../../templates/devin-jatho-2.json";
 import goa from "../../templates/goa.json";
+import gfxm from "../../templates/gfxm.json";
+import ijTemplate from "../../templates/ij-template.json";
 import karachi from "../../templates/karachi.json";
 import islamabad from "../../templates/islamabad.json";
 import liquidGlass from "../../templates/liquid-glass.json";
@@ -40,6 +42,7 @@ import neonPulse from "../../templates/neon-pulse.json";
 import viralPunch from "../../templates/viral-punch.json";
 import urduGoldHighlight from "../../templates/urdu-gold-highlight.json";
 import urduNastaliqClassic from "../../templates/urdu-nastaliq-classic.json";
+import usman from "../../templates/usman.json";
 import wasi from "../../templates/wasi.json";
 import { EXTRAORDINARY_TEMPLATES } from "./extraordinary.generated";
 
@@ -62,6 +65,9 @@ const RAW_TEMPLATES: unknown[] = [
   editorialLockup,
   islamabad,
   spotlightPunch,
+  gfxm,
+  ijTemplate,
+  usman,
   boxHighlight,
   minimalClean,
   cinematic,

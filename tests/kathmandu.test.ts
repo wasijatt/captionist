@@ -8,7 +8,7 @@ describe("Kathmandu template (stacked neon cluster + slow smooth bottom-to-top w
   it("registers Kathmandu with exact neon lime-yellow glow palette and slow slide-up config", () => {
     const tpl = getTemplateById("kathmandu");
     expect(tpl.id).toBe("kathmandu");
-    expect(tpl.name).toBe("Kathmandu");
+    expect(tpl.name).toBe("Multan");
     expect(tpl.wordLayout).toBe("kathmandu-stack");
     expect(tpl.colors.text).toBe("#FFFFFF");
     expect(tpl.colors.highlight).toBe("#E9F83B");

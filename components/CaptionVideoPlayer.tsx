@@ -298,7 +298,7 @@ export default function CaptionVideoPlayer({
   const dragRef = useRef<{ pointerId: number } | null>(null);
 
   const startLottieDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!lottieRaw || !onCaptionStyleChange) return;
+    if (!onCaptionStyleChange) return;
     dragRef.current = { pointerId: event.pointerId };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -368,6 +368,15 @@ export default function CaptionVideoPlayer({
       <div
         ref={stageRef}
         className="relative flex-1 min-h-[280px] overflow-hidden rounded-xl bg-black"
+        onPointerDown={(e) => {
+          if (e.target === e.currentTarget || (e.target as HTMLElement).tagName === "VIDEO") {
+            return;
+          }
+          startLottieDrag(e);
+        }}
+        onPointerMove={moveLottieDrag}
+        onPointerUp={endLottieDrag}
+        onPointerCancel={endLottieDrag}
       >
         {onReplaceFile && (
           <button
@@ -377,6 +386,44 @@ export default function CaptionVideoPlayer({
           >
             <RefreshCw size={12} /> Replace
           </button>
+        )}
+
+        {onCaptionStyleChange && activeCaptions.length > 0 && (
+          <div
+            className="absolute bottom-3 left-3 z-20 flex items-center gap-1.5 rounded-lg bg-black/65 px-2 py-1 text-[11px] font-semibold text-white backdrop-blur"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="hidden text-white/70 sm:inline">Drag caption •</span>
+            <button
+              type="button"
+              aria-label="Decrease caption scale"
+              onClick={() =>
+                onCaptionStyleChange({
+                  ...captionStyle,
+                  textSizePercent: Math.max(50, (captionStyle.textSizePercent ?? 100) - 10),
+                })
+              }
+              className="rounded bg-white/15 px-1.5 py-0.5 hover:bg-white/30"
+            >
+              −
+            </button>
+            <span className="min-w-[34px] text-center font-mono text-[10px]">
+              {captionStyle.textSizePercent ?? 100}%
+            </span>
+            <button
+              type="button"
+              aria-label="Increase caption scale"
+              onClick={() =>
+                onCaptionStyleChange({
+                  ...captionStyle,
+                  textSizePercent: Math.min(200, (captionStyle.textSizePercent ?? 100) + 10),
+                })
+              }
+              className="rounded bg-white/15 px-1.5 py-0.5 hover:bg-white/30"
+            >
+              +
+            </button>
+          </div>
         )}
 
         <button
@@ -1176,26 +1223,37 @@ export default function CaptionVideoPlayer({
                     const ed = computeEditorialLockupState(segment, currentTime, effectiveTemplate, effectiveStyle);
                     const heroPx = Math.max(28, Math.round(scaledFontPx * 1.55));
                     const sidePx = Math.max(12, Math.round(heroPx * 0.31));
+                    const kickerWords = ed.kicker ? ed.kicker.text.split(/\s+/).filter(Boolean) : [];
+                    const tailWords = ed.tail ? ed.tail.text.split(/\s+/).filter(Boolean) : [];
+                    const totalWords = kickerWords.length + 1 + tailWords.length;
+                    const elapsed = Math.max(0, currentTime - segment.start);
+                    const segDur = Math.max(0.6, segment.end - segment.start);
+                    const step = Math.min(0.26, (segDur * 0.68) / Math.max(1, totalWords));
+                    const fadeDur = 0.36;
+                    const wFade = (idx: number) =>
+                      Math.min(1, Math.max(0, (elapsed - idx * step) / fadeDur));
                     return (
                       <div key={segment.id} className="relative inline-flex flex-col items-stretch leading-none">
-                        {ed.kicker && (
-                          <span
-                            className="self-start text-left"
+                        {kickerWords.length > 0 && (
+                          <div
+                            className="flex flex-wrap items-baseline gap-x-[0.22em] self-start text-left"
                             style={{
                               fontFamily: `"Poppins", sans-serif`,
                               fontWeight: 500,
                               fontSize: `${sidePx}px`,
                               color: ed.textColor,
-                              opacity: ed.kicker.opacity,
                               marginLeft: "20%",
-                              marginBottom: "-0.35em",
+                              marginBottom: "-0.32em",
                               zIndex: 2,
-                              transform: `translate3d(${ed.kicker.translateX * scaleFactor}px, ${ed.kicker.translateY * scaleFactor}px, 0)`,
-                              textShadow: "0 1px 4px rgba(0,0,0,0.8)",
+                              textShadow: "0 1px 3px rgba(0,0,0,0.8)",
                             }}
                           >
-                            {ed.kicker.text}
-                          </span>
+                            {kickerWords.map((kw, idx) => (
+                              <span key={`edk-${idx}`} style={{ opacity: wFade(idx) }}>
+                                {kw}
+                              </span>
+                            ))}
+                          </div>
                         )}
                         <span
                           className="text-center"
@@ -1205,30 +1263,34 @@ export default function CaptionVideoPlayer({
                             fontSize: `${heroPx}px`,
                             lineHeight: 0.9,
                             color: ed.heroColor,
-                            opacity: ed.hero.opacity,
-                            transform: `translate3d(0, ${ed.hero.translateY * scaleFactor}px, 0) scale(${ed.hero.scale})`,
-                            textShadow: `2px 2px 6px #510606, 0 0 ${Math.round(16 * ed.glowPulse)}px ${ed.heroColor}aa`,
+                            opacity: wFade(kickerWords.length),
+                            textShadow: `1px 1px 3px #510606, 0 0 ${Math.round(12 * ed.glowPulse)}px ${ed.heroColor}88`,
                           }}
                         >
                           {ed.hero.text}
                         </span>
-                        {ed.tail && (
-                          <span
-                            className="self-end text-right"
+                        {tailWords.length > 0 && (
+                          <div
+                            className="flex flex-wrap items-baseline justify-end gap-x-[0.22em] self-end text-right"
                             style={{
                               fontFamily: `"Poppins", sans-serif`,
                               fontWeight: 400,
                               fontSize: `${sidePx}px`,
                               color: ed.textColor,
-                              opacity: ed.tail.opacity,
                               marginTop: "0.08em",
                               marginRight: "2%",
-                              transform: `translate3d(${ed.tail.translateX * scaleFactor}px, ${ed.tail.translateY * scaleFactor}px, 0)`,
-                              textShadow: "0 1px 4px rgba(0,0,0,0.8)",
+                              textShadow: "0 1px 3px rgba(0,0,0,0.8)",
                             }}
                           >
-                            {ed.tail.text}
-                          </span>
+                            {tailWords.map((tw, idx) => (
+                              <span
+                                key={`edt-${idx}`}
+                                style={{ opacity: wFade(kickerWords.length + 1 + idx) }}
+                              >
+                                {tw}
+                              </span>
+                            ))}
+                          </div>
                         )}
                       </div>
                     );
@@ -1362,7 +1424,254 @@ export default function CaptionVideoPlayer({
               </div>
             )}
 
-            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && effectiveTemplate.wordLayout !== "kathmandu-stack" && effectiveTemplate.wordLayout !== "muzaffargarh-duo" && effectiveTemplate.wordLayout !== "mr-beast-pop" && effectiveTemplate.wordLayout !== "black-punch-slam" && effectiveTemplate.wordLayout !== "tabahi-slam" && effectiveTemplate.wordLayout !== "wasi-editorial" && effectiveTemplate.wordLayout !== "goa-swirl" && effectiveTemplate.wordLayout !== "karachi-glow" && effectiveTemplate.wordLayout !== "liquid-glass-pill" && effectiveTemplate.wordLayout !== "dynamic-editorial" && effectiveTemplate.wordLayout !== "devin-jatho-duo" && effectiveTemplate.wordLayout !== "editorial-nestled-red" && effectiveTemplate.wordLayout !== "islamabad-circle" && effectiveTemplate.wordLayout !== "spotlight-punch" && (
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout === "gfxm-orange" && (
+              <div
+                data-testid="gfxm-caption-overlay"
+                aria-label="GFXM caption overlay"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{ width: `${stageWidth}px`, height: `${stageHeight}px`, transform: "translate(-50%, -50%)" }}
+              >
+                <div
+                  className="pointer-events-none absolute flex w-[94%] flex-col items-center justify-center text-center"
+                  style={{ left: `${effectiveStyle.positionX}%`, top: `${effectiveStyle.positionY}%`, transform: "translate(-50%, -50%)" }}
+                >
+                  {activeCaptions.map((segment) => {
+                    const words = segment.text.trim().split(/\s+/).filter(Boolean);
+                    // Put the big 2 words BEHIND, and the remaining small white serif text IN FRONT
+                    let midText = "";
+                    let bgWords: string[] = [];
+                    if (words.length <= 2) {
+                      bgWords = words.map((w) => w.toUpperCase());
+                    } else if (words.length === 3) {
+                      midText = words[0];
+                      bgWords = words.slice(1).map((w) => w.toUpperCase());
+                    } else {
+                      midText = words.slice(0, words.length - 2).join(" ");
+                      bgWords = words.slice(words.length - 2).map((w) => w.toUpperCase());
+                    }
+                    const heroPx = Math.max(32, Math.round(scaledFontPx * 1.65));
+                    const midPx = Math.max(14, Math.round(heroPx * 0.3));
+                    const elapsed = Math.max(0, currentTime - segment.start);
+                    // 1. Small white text fades in FIRST
+                    const smallFade = Math.min(1, elapsed / 0.45);
+                    // 2. Behind it, two big orange words rise UP one after another
+                    const bgWord1P = Math.min(1, Math.max(0, (elapsed - 0.25) / 0.52));
+                    const bgWord2P = Math.min(1, Math.max(0, (elapsed - 0.4) / 0.52));
+                    const bgEased1 = 1 - Math.pow(1 - bgWord1P, 3);
+                    const bgEased2 = 1 - Math.pow(1 - bgWord2P, 3);
+                    const orangeColor = effectiveStyle.activeWordColor || "#F97316";
+                    return (
+                      <div key={segment.id} className="relative inline-flex items-center justify-center px-2">
+                        <div className="relative z-0 flex items-center justify-center gap-x-[0.16em]">
+                          {bgWords.map((bw, idx) => {
+                            const wp = idx === 0 ? bgWord1P : bgWord2P;
+                            const we = idx === 0 ? bgEased1 : bgEased2;
+                            return (
+                              <span
+                                key={`gfxm-bg-${idx}`}
+                                style={{
+                                  display: "inline-block",
+                                  fontFamily: `"Bebas Neue", sans-serif`,
+                                  fontWeight: 700,
+                                  fontSize: `${heroPx}px`,
+                                  lineHeight: 0.88,
+                                  letterSpacing: "0.015em",
+                                  background: `linear-gradient(180deg, #FFB703 0%, ${orangeColor} 58%, #C2410C 100%)`,
+                                  WebkitBackgroundClip: "text",
+                                  backgroundClip: "text",
+                                  color: "transparent",
+                                  opacity: wp,
+                                  transform: `translate3d(0, ${(1 - we) * 32 * scaleFactor}px, 0)`,
+                                  filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.6))",
+                                  whiteSpace: "nowrap",
+                                  willChange: "transform, opacity",
+                                }}
+                              >
+                                {bw}
+                              </span>
+                            );
+                          })}
+                        </div>
+                        {midText && (
+                          <span
+                            className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2"
+                            style={{
+                              fontFamily: `"Libre Bodoni", Georgia, serif`,
+                              fontStyle: "italic",
+                              fontWeight: 700,
+                              fontSize: `${midPx}px`,
+                              color: effectiveStyle.color || "#FFFFFF",
+                              opacity: smallFade,
+                              textShadow: "0 2px 10px rgba(0,0,0,0.95), 0 0 14px rgba(0,0,0,0.8)",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {midText}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout === "ij-cream" && (
+              <div
+                data-testid="ij-caption-overlay"
+                aria-label="IJ Template caption overlay"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{ width: `${stageWidth}px`, height: `${stageHeight}px`, transform: "translate(-50%, -50%)" }}
+              >
+                <div
+                  className="pointer-events-none absolute flex w-[92%] flex-col items-center justify-center"
+                  style={{ left: `${effectiveStyle.positionX}%`, top: `${effectiveStyle.positionY}%`, transform: "translate(-50%, -50%)" }}
+                >
+                  {activeCaptions.map((segment) => {
+                    const words = segment.text.trim().split(/\s+/).filter(Boolean);
+                    const topCount = words.length <= 2 ? 1 : Math.min(3, Math.ceil(words.length / 2));
+                    const topWords = words.slice(0, topCount).map((w) => w.toUpperCase());
+                    const botWords = words.slice(topCount).map((w) => w.toUpperCase());
+                    const topPx = Math.max(12, Math.round(scaledFontPx * 0.56));
+                    const botPx = Math.max(20, Math.round(scaledFontPx * 1.15));
+                    const elapsed = Math.max(0, currentTime - segment.start);
+                    const segDur = Math.max(0.6, segment.end - segment.start);
+                    const perWordStep = Math.min(0.28, (segDur * 0.65) / Math.max(1, words.length));
+                    const fadeDur = 0.36;
+                    const cream = effectiveStyle.color || "#EAE3CA";
+                    const wordOpacity = (globalIdx: number) =>
+                      Math.min(1, Math.max(0, (elapsed - globalIdx * perWordStep) / fadeDur));
+                    return (
+                      <div
+                        key={segment.id}
+                        className="inline-flex flex-col items-stretch leading-none"
+                        style={{
+                          WebkitFontSmoothing: "antialiased",
+                          textRendering: "geometricPrecision",
+                        }}
+                      >
+                        <div
+                          className="flex w-full items-center justify-between gap-3"
+                          style={{
+                            fontFamily: `"Poppins", sans-serif`,
+                            fontWeight: 600,
+                            fontSize: `${topPx}px`,
+                            letterSpacing: "0.06em",
+                            color: cream,
+                            marginBottom: "0.16em",
+                            textShadow: "0 1px 2px rgba(0,0,0,0.5)",
+                          }}
+                        >
+                          {topWords.map((tw, idx) => (
+                            <span key={`ijt-${idx}`} style={{ opacity: wordOpacity(idx) }}>
+                              {tw}
+                            </span>
+                          ))}
+                        </div>
+                        {botWords.length > 0 && (
+                          <div
+                            className="flex items-center justify-center gap-x-[0.22em] whitespace-nowrap"
+                            style={{
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: 800,
+                              fontSize: `${botPx}px`,
+                              letterSpacing: "0.01em",
+                              lineHeight: 0.94,
+                              color: cream,
+                              textShadow: "0 1px 2px rgba(0,0,0,0.55)",
+                            }}
+                          >
+                            {botWords.map((bw, idx) => (
+                              <span key={`ijb-${idx}`} style={{ opacity: wordOpacity(topCount + idx) }}>
+                                {bw}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout === "usman-script" && (
+              <div
+                data-testid="usman-caption-overlay"
+                aria-label="Usman caption overlay"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{ width: `${stageWidth}px`, height: `${stageHeight}px`, transform: "translate(-50%, -50%)" }}
+              >
+                <div
+                  className="pointer-events-none absolute flex w-[92%] flex-col items-center justify-center text-center"
+                  style={{ left: `${effectiveStyle.positionX}%`, top: `${effectiveStyle.positionY}%`, transform: "translate(-50%, -50%)" }}
+                >
+                  {activeCaptions.map((segment) => {
+                    const words = segment.text.trim().split(/\s+/).filter(Boolean);
+                    const topCount = words.length <= 2 ? 0 : Math.min(3, Math.ceil(words.length / 2));
+                    const topLine = topCount > 0 ? words.slice(0, topCount).join(" ") : "";
+                    const mainLine = words.slice(topCount).join(" ");
+                    const mainPx = Math.max(22, Math.round(scaledFontPx * 1.18));
+                    const topPx = Math.max(13, Math.round(mainPx * 0.56));
+                    const elapsed = Math.max(0, currentTime - segment.start);
+                    const p = Math.min(1, elapsed / 0.55);
+                    const eased = 1 - Math.pow(1 - p, 3);
+                    const accent = effectiveStyle.activeWordColor || "#FF5A36";
+                    const ink = effectiveStyle.color || "#234E52";
+                    return (
+                      <div
+                        key={segment.id}
+                        className="inline-flex flex-col items-center rounded-[12px] px-5 py-2.5 leading-tight"
+                        style={{
+                          background: effectiveStyle.background ? "rgba(250, 246, 240, 0.94)" : "transparent",
+                          boxShadow: effectiveStyle.background ? "0 8px 24px rgba(0,0,0,0.28)" : "none",
+                        }}
+                      >
+                        {topLine && (
+                          <span
+                            style={{
+                              fontFamily: `"Caveat", "Kaushan Script", cursive`,
+                              fontWeight: 700,
+                              fontSize: `${Math.round(topPx * 1.18)}px`,
+                              color: ink,
+                              opacity: p,
+                              transform: `translate3d(0, ${(1 - eased) * -8 * scaleFactor}px, 0)`,
+                            }}
+                          >
+                            {topLine}
+                          </span>
+                        )}
+                        <span
+                          style={{
+                            fontFamily: `"Caveat", "Kaushan Script", cursive`,
+                            fontWeight: 700,
+                            fontSize: `${Math.round(mainPx * 1.24)}px`,
+                            lineHeight: 0.9,
+                            color: ink,
+                            opacity: p,
+                            transform: `translate3d(0, ${(1 - eased) * 14 * scaleFactor}px, 0)`,
+                          }}
+                        >
+                          {mainLine}
+                        </span>
+                        <svg viewBox="0 0 240 16" className="mt-0.5 h-3 w-[82%] max-w-[260px]" fill="none">
+                          <path
+                            d="M4 11 C72 2, 168 2, 236 9"
+                            stroke={accent}
+                            strokeWidth="4.5"
+                            strokeLinecap="round"
+                            strokeDasharray={240}
+                            strokeDashoffset={240 * (1 - eased)}
+                          />
+                        </svg>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && effectiveTemplate.wordLayout !== "kathmandu-stack" && effectiveTemplate.wordLayout !== "muzaffargarh-duo" && effectiveTemplate.wordLayout !== "mr-beast-pop" && effectiveTemplate.wordLayout !== "black-punch-slam" && effectiveTemplate.wordLayout !== "tabahi-slam" && effectiveTemplate.wordLayout !== "wasi-editorial" && effectiveTemplate.wordLayout !== "goa-swirl" && effectiveTemplate.wordLayout !== "karachi-glow" && effectiveTemplate.wordLayout !== "liquid-glass-pill" && effectiveTemplate.wordLayout !== "dynamic-editorial" && effectiveTemplate.wordLayout !== "devin-jatho-duo" && effectiveTemplate.wordLayout !== "editorial-nestled-red" && effectiveTemplate.wordLayout !== "islamabad-circle" && effectiveTemplate.wordLayout !== "spotlight-punch" && effectiveTemplate.wordLayout !== "gfxm-orange" && effectiveTemplate.wordLayout !== "ij-cream" && effectiveTemplate.wordLayout !== "usman-script" && (
               <div
                 className="pointer-events-none absolute left-1/2 top-1/2 z-10"
                 style={{

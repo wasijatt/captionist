@@ -1,11 +1,19 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { UploadCloud, WandSparkles, Languages, ShieldCheck } from "lucide-react";
+import { savePendingUploadFile } from "@/lib/pendingUpload";
 
 export default function Home() {
+  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+
+  const openEditorWithFile = async (file: File) => {
+    await savePendingUploadFile(file);
+    router.push(`/upload?name=${encodeURIComponent(file.name)}&size=${file.size}`);
+  };
 
   return (
     <main className="min-h-screen">
@@ -46,10 +54,7 @@ export default function Home() {
             event.preventDefault();
             setDragging(false);
             const file = event.dataTransfer.files[0];
-            if (file)
-              window.location.href = `/upload?name=${encodeURIComponent(
-                file.name
-              )}&size=${file.size}`;
+            if (file) void openEditorWithFile(file);
           }}
           onClick={() => inputRef.current?.click()}
           className={`upload-card ${dragging ? "upload-card-active" : ""}`}
@@ -61,10 +66,7 @@ export default function Home() {
             className="hidden"
             onChange={(event) => {
               const file = event.target.files?.[0];
-              if (file)
-                window.location.href = `/upload?name=${encodeURIComponent(
-                  file.name
-                )}&size=${file.size}`;
+              if (file) void openEditorWithFile(file);
             }}
           />
           <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-violet-600 text-white shadow-lg shadow-violet-600/25">

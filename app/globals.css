@@ -65,6 +65,14 @@
 }
 
 @font-face {
+  font-family: "Caveat";
+  src: url("/fonts/Caveat.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Bebas Neue";
   src: url("/fonts/BebasNeue-Regular.ttf") format("truetype");
   font-weight: 400 700;

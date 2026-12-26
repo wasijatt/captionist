@@ -51,11 +51,13 @@ const FONT_OPTIONS = [
   { value: "Kaushan Script", label: "Kaushan Script (Brush)" },
   { value: "Luckiest Guy", label: "Luckiest Guy (Mr Beast Bold)" },
   { value: "Bangers", label: "Bangers (Tabahi Comic)" },
+  { value: "Caveat", label: "Caveat (Usman Handwritten)" },
+  { value: "Libre Bodoni", label: "Libre Bodoni (Editorial Serif)" },
   { value: "Noto Sans Arabic", label: "Noto Sans Arabic (Urdu)" },
   { value: "Noto Sans Devanagari", label: "Noto Sans Devanagari (Hindi)" },
 ];
 
-const CATEGORIES = ["All", "Extraordinary", "Featured", "Favorites", "Bold", "Creator", "Minimal", "Kinetic", "Social", "Urdu & Roman"] as const;
+const CATEGORIES = ["All", "Animated", "Minimal & Urdu"] as const;
 const COLOR_SWATCHES = ["#FFFFFF", "#FACC15", "#4ADE80", "#22D3EE", "#FB7185", "#000000"];
 const LOCKUP_TIERS = [
   {
@@ -137,12 +139,15 @@ export default function CaptionDesignPanel({
       if (q && !t.name.toLowerCase().includes(q) && !t.category.toLowerCase().includes(q)) {
         return false;
       }
-      if (category === "Favorites") return favoriteIds.includes(t.id);
-      if (category === "Featured") return t.featured || featuredIds.includes(t.id);
-      if (category !== "All") return t.category === category;
+      if (category === "Animated") {
+        return t.category === "Bold" || t.category === "Creator" || t.category === "Kinetic" || t.category === "Extraordinary";
+      }
+      if (category === "Minimal & Urdu") {
+        return t.category === "Minimal" || t.category === "Social" || t.category === "Urdu & Roman" || t.urduFriendly || t.rtl;
+      }
       return true;
     });
-  }, [allTemplates, search, category, favoriteIds, featuredIds]);
+  }, [allTemplates, search, category]);
 
   const setPresetPosition = (position: CaptionPosition) => {
     const y = position === "top" ? 14 : position === "middle" ? 50 : 82;
@@ -234,12 +239,10 @@ export default function CaptionDesignPanel({
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
-                  className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                  className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
                     category === cat
-                      ? cat === "Extraordinary"
-                        ? "border-[#F5C26B] bg-[#F5C26B] text-[#241606]"
-                        : "border-emerald-500 bg-emerald-500 text-slate-950"
-                      : "border-slate-200 text-slate-600  "
+                      ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--surface)]"
+                      : "border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--primary)]"
                   }`}
                 >
                   {cat}
@@ -297,9 +300,113 @@ export default function CaptionDesignPanel({
                       </button>
                     </div>
 
-                    {/* Dark preview box (updates live when editing color) */}
-                    <div className="mb-2 grid h-16 place-items-center overflow-hidden rounded-[10px] bg-[var(--stage-bg)] px-2 text-center">
-                      {tpl.raw ? (
+                    {/* Attractive studio slate preview canvas (always live typography) */}
+                    <div
+                      className="mb-2 grid h-16 place-items-center overflow-hidden rounded-[10px] border border-white/10 px-2 text-center"
+                      style={{
+                        background:
+                          "radial-gradient(circle at 22% 18%, rgba(4,124,88,0.22), transparent 55%), radial-gradient(circle at 82% 85%, rgba(140,136,107,0.16), transparent 50%), linear-gradient(145deg, #161A22 0%, #1F2530 55%, #101319 100%)",
+                      }}
+                    >
+                      {tpl.wordLayout === "gfxm-orange" ? (
+                        <div className="relative inline-flex items-center justify-center">
+                          <span
+                            style={{
+                              fontFamily: `"Bebas Neue", sans-serif`,
+                              fontWeight: 700,
+                              fontSize: "28px",
+                              lineHeight: 0.9,
+                              letterSpacing: "0.02em",
+                              background: `linear-gradient(180deg, #FFB703 0%, ${isSelected ? style.activeWordColor : tpl.colors.highlight} 58%, #C2410C 100%)`,
+                              WebkitBackgroundClip: "text",
+                              backgroundClip: "text",
+                              color: "transparent",
+                              filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.65))",
+                            }}
+                          >
+                            GFXMENTOR
+                          </span>
+                          <span
+                            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap"
+                            style={{
+                              fontFamily: `"Libre Bodoni", Georgia, serif`,
+                              fontStyle: "italic",
+                              fontWeight: 700,
+                              fontSize: "9px",
+                              color: isSelected ? style.color : tpl.colors.text,
+                              textShadow: "0 1px 6px rgba(0,0,0,0.95)",
+                            }}
+                          >
+                            Welcome to
+                          </span>
+                        </div>
+                      ) : tpl.wordLayout === "ij-cream" ? (
+                        <div className="inline-flex flex-col items-stretch leading-none">
+                          <div
+                            className="flex w-full items-center justify-between gap-2"
+                            style={{
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: 500,
+                              fontSize: "8px",
+                              letterSpacing: "0.08em",
+                              color: isSelected ? style.color : tpl.colors.text,
+                              marginBottom: "2px",
+                            }}
+                          >
+                            <span>HELLO</span>
+                            <span>JEE</span>
+                            <span>I&apos;M</span>
+                          </div>
+                          <span
+                            className="whitespace-nowrap"
+                            style={{
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: 700,
+                              fontSize: "16px",
+                              lineHeight: 0.95,
+                              color: isSelected ? style.color : tpl.colors.text,
+                              textShadow: "0 2px 6px rgba(0,0,0,0.65)",
+                            }}
+                          >
+                            IRFAN JUNEJO
+                          </span>
+                        </div>
+                      ) : tpl.wordLayout === "usman-script" ? (
+                        <div
+                          className="inline-flex flex-col items-center rounded-[8px] px-3 py-1 leading-none"
+                          style={{ background: "rgba(250, 246, 240, 0.96)" }}
+                        >
+                          <span
+                            style={{
+                              fontFamily: `"Caveat", cursive`,
+                              fontWeight: 700,
+                              fontSize: "10px",
+                              color: isSelected ? style.color : tpl.colors.text,
+                            }}
+                          >
+                            Arey Maalik, mein houn
+                          </span>
+                          <span
+                            style={{
+                              fontFamily: `"Caveat", cursive`,
+                              fontWeight: 700,
+                              fontSize: "18px",
+                              lineHeight: 0.85,
+                              color: isSelected ? style.color : tpl.colors.text,
+                            }}
+                          >
+                            Usman
+                          </span>
+                          <svg viewBox="0 0 120 8" className="mt-0.5 h-2 w-20" fill="none">
+                            <path
+                              d="M2 6 C36 1, 84 1, 118 5"
+                              stroke={isSelected ? style.activeWordColor : tpl.colors.highlight}
+                              strokeWidth="2.5"
+                              strokeLinecap="round"
+                            />
+                          </svg>
+                        </div>
+                      ) : tpl.raw ? (
                         <LottieTemplatePreview
                           raw={tpl.raw}
                           text={
@@ -667,6 +774,43 @@ export default function CaptionDesignPanel({
                               </button>
                             </div>
                           </div>
+
+                          {tpl.colors.highlight.toLowerCase() !== tpl.colors.text.toLowerCase() && (
+                            <div className="mt-1.5 flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-medium text-[var(--text-secondary)]">Accent</span>
+                              <div className="flex items-center gap-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5">
+                                <input
+                                  type="color"
+                                  value={/^#[0-9a-fA-F]{6}$/.test(style.activeWordColor) ? style.activeWordColor : "#FACC15"}
+                                  onChange={(e) => patch({ activeWordColor: e.target.value.toUpperCase() })}
+                                  aria-label={`${tpl.name} accent color`}
+                                  className="h-5 w-5 cursor-pointer rounded border-0 bg-transparent p-0"
+                                />
+                                <span className="text-[10px] text-[var(--olive)]">#</span>
+                                <input
+                                  type="text"
+                                  maxLength={6}
+                                  value={style.activeWordColor.replace(/^#/, "").toUpperCase()}
+                                  onChange={(e) => {
+                                    const cleaned = e.target.value.replace(/[^0-9a-fA-F]/g, "").slice(0, 6);
+                                    if (cleaned.length === 6) {
+                                      patch({ activeWordColor: `#${cleaned.toUpperCase()}` });
+                                    }
+                                  }}
+                                  aria-label={`${tpl.name} accent hex`}
+                                  className="w-14 bg-transparent font-mono text-[11px] font-semibold text-[var(--text)] focus:outline-none"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => patch({ activeWordColor: tpl.colors.highlight })}
+                                  title="Reset accent color"
+                                  className="rounded p-0.5 text-[var(--olive)] hover:text-[var(--primary)]"
+                                >
+                                  <RotateCcw size={11} />
+                                </button>
+                              </div>
+                            </div>
+                          )}
                         </div>
 
                         <button
