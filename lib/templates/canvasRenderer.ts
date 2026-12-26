@@ -13,7 +13,9 @@ import {
   computeDynamicState,
   computeEditorialLockupState,
   computeGoaState,
+  computeIslamabadState,
   computeLiquidGlassState,
+  computeSpotlightRows,
   computeTwoTierGlowState,
 } from "./creatorPackRenderer";
 import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "./perLine";
@@ -841,6 +843,111 @@ export function renderCaptionFrameToCanvas(
       ctx.restore();
     }
 
+    ctx.restore();
+    return;
+  }
+
+  if (effectiveTemplate.wordLayout === "islamabad-circle" && activeSegment) {
+    const scale = height / 1080;
+    const basePx = computeResponsiveFontSize({ frameWidth: width, frameHeight: height, textSizePercent: effectiveStyle.textSizePercent ?? 100 });
+    const isb = computeIslamabadState(activeSegment, currentTime, effectiveTemplate, effectiveStyle);
+    const rowPx = Math.max(28, Math.round(basePx * 1.18));
+    const scriptPx = Math.max(16, Math.round(rowPx * 0.48));
+    const lineStep = rowPx * 0.92;
+    const startX = (effectiveStyle.positionX / 100) * width - width * 0.18;
+    const startY = (effectiveStyle.positionY / 100) * height - ((isb.upperRows.length - 1) * lineStep) / 2;
+
+    ctx.save();
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    isb.upperRows.forEach((row, idx) => {
+      if (row.opacity <= 0.01) return;
+      const y = startY + idx * lineStep;
+      ctx.save();
+      ctx.globalAlpha = row.opacity;
+      ctx.font = `700 ${rowPx}px "Bebas Neue", sans-serif`;
+      const rw = ctx.measureText(row.text).width;
+      ctx.translate(startX + row.translateX * scale, y + row.translateY * scale);
+      ctx.transform(row.scale, 0, -0.17, row.scale, 0, 0);
+      ctx.shadowColor = "rgba(0,0,0,0.7)";
+      ctx.shadowBlur = Math.max(4, 10 * scale);
+      ctx.fillStyle = row.color;
+      ctx.fillText(row.text, 0, 0);
+      ctx.restore();
+
+      if (idx === 0 && isb.circleProgress > 0.02) {
+        ctx.save();
+        ctx.strokeStyle = isb.circleColor;
+        ctx.shadowColor = isb.circleColor;
+        ctx.shadowBlur = Math.max(3, 8 * scale);
+        ctx.lineWidth = Math.max(2, 4 * scale);
+        ctx.beginPath();
+        ctx.ellipse(
+          startX + rw / 2,
+          y,
+          rw * 0.62,
+          rowPx * 0.56,
+          -0.06,
+          -Math.PI * 0.15,
+          -Math.PI * 0.15 + Math.PI * 2.08 * isb.circleProgress
+        );
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+    if (isb.scriptTail && isb.scriptTail.opacity > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = isb.scriptTail.opacity;
+      ctx.font = `400 ${scriptPx}px "Kaushan Script", cursive`;
+      ctx.fillStyle = isb.scriptTail.color;
+      ctx.shadowColor = "rgba(0,0,0,0.7)";
+      ctx.shadowBlur = Math.max(3, 6 * scale);
+      ctx.fillText(isb.scriptTail.text, startX, startY + isb.upperRows.length * lineStep + scriptPx * 0.35 + isb.scriptTail.translateY * scale);
+      ctx.restore();
+    }
+    ctx.restore();
+    return;
+  }
+
+  if (effectiveTemplate.wordLayout === "spotlight-punch" && activeSegment) {
+    const scale = height / 1080;
+    const basePx = computeResponsiveFontSize({ frameWidth: width, frameHeight: height, textSizePercent: effectiveStyle.textSizePercent ?? 100 });
+    const rows = computeSpotlightRows(activeSegment, currentTime, effectiveTemplate, effectiveStyle);
+    const smallPx = Math.max(18, Math.round(basePx * 0.7));
+    const heroPx = Math.max(30, Math.round(smallPx * 1.88));
+    const lineStep = heroPx * 0.96;
+    const centerX = (effectiveStyle.positionX / 100) * width;
+    const startY = (effectiveStyle.positionY / 100) * height - ((rows.length - 1) * lineStep) / 2;
+
+    ctx.save();
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+    rows.forEach((row, rIdx) => {
+      const y = startY + rIdx * lineStep + heroPx * 0.32;
+      const gap = smallPx * 0.42;
+      const measured = row.map((w) => {
+        const px = w.isHero ? heroPx : smallPx;
+        ctx.font = `${w.isHero ? 800 : 700} ${px}px "Poppins", sans-serif`;
+        return { w, px, width: ctx.measureText(w.text).width };
+      });
+      const totalW = measured.reduce((s, m) => s + m.width, 0) + Math.max(0, measured.length - 1) * gap;
+      let cx = centerX - totalW / 2;
+      for (const m of measured) {
+        if (m.w.opacity > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = m.w.opacity;
+          ctx.font = `${m.w.isHero ? 800 : 700} ${m.px}px "Poppins", sans-serif`;
+          ctx.translate(cx + m.width / 2, y + m.w.translateY * scale);
+          ctx.scale(m.w.scale, m.w.scale);
+          ctx.shadowColor = "rgba(0,0,0,0.68)";
+          ctx.shadowBlur = Math.max(4, (m.w.isHero ? 12 : 6) * scale);
+          ctx.fillStyle = m.w.color;
+          ctx.fillText(m.w.text, -m.width / 2, 0);
+          ctx.restore();
+        }
+        cx += m.width + gap;
+      }
+    });
     ctx.restore();
     return;
   }

@@ -111,6 +111,8 @@ export const captionTemplateSchema = z.object({
       "dynamic-editorial",
       "devin-jatho-duo",
       "editorial-nestled-red",
+      "islamabad-circle",
+      "spotlight-punch",
     ])
     .optional(),
   scatter: z.object({

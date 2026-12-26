@@ -316,6 +316,29 @@ export default function CaptionDesignPanel({
                           loop
                           className="h-full w-full"
                         />
+                      ) : tpl.wordLayout === "islamabad-circle" ? (
+                        <div className="flex flex-col items-start text-left leading-[0.9]">
+                          <div className="relative inline-block">
+                            <svg viewBox="0 0 110 34" className="pointer-events-none absolute -left-[8%] -top-[14%] h-[128%] w-[116%]" fill="none">
+                              <path d="M9 18 C6 5, 99 3, 104 16 C108 28, 15 31, 6 20" stroke={isSelected ? style.activeWordColor : tpl.colors.highlight} strokeWidth="2.2" strokeLinecap="round" />
+                            </svg>
+                            <span style={{ display: "inline-block", fontFamily: `"Bebas Neue", sans-serif`, fontWeight: 700, fontSize: "13px", color: isSelected ? style.color : tpl.colors.text, transform: "skewX(-10deg)" }}>HELLO AND</span>
+                          </div>
+                          <span style={{ display: "inline-block", fontFamily: `"Bebas Neue", sans-serif`, fontWeight: 700, fontSize: "13px", color: isSelected ? style.color : tpl.colors.text, transform: "skewX(-10deg)" }}>WELCOME TO</span>
+                          <span style={{ display: "inline-block", fontFamily: `"Kaushan Script", cursive`, fontSize: "9px", color: isSelected ? style.color : tpl.colors.text }}>let&apos;s make great.</span>
+                        </div>
+                      ) : tpl.wordLayout === "spotlight-punch" ? (
+                        <div className="flex flex-col items-center justify-center leading-[0.95]">
+                          <div className="flex items-baseline gap-1">
+                            <span style={{ fontFamily: `"Poppins", sans-serif`, fontWeight: 700, fontSize: "8px", color: isSelected ? style.color : tpl.colors.text }}>PACHAS</span>
+                            <span style={{ fontFamily: `"Poppins", sans-serif`, fontWeight: 800, fontSize: "15px", color: isSelected ? style.activeWordColor : tpl.colors.highlight }}>RUPAYE</span>
+                            <span style={{ fontFamily: `"Poppins", sans-serif`, fontWeight: 700, fontSize: "8px", color: isSelected ? style.color : tpl.colors.text }}>MEIN</span>
+                          </div>
+                          <div className="flex items-baseline gap-1">
+                            <span style={{ fontFamily: `"Poppins", sans-serif`, fontWeight: 700, fontSize: "8px", color: isSelected ? style.color : tpl.colors.text }}>SAARE</span>
+                            <span style={{ fontFamily: `"Poppins", sans-serif`, fontWeight: 800, fontSize: "14px", color: isSelected ? style.activeWordColor : tpl.colors.highlight }}>PRODUCT</span>
+                          </div>
+                        </div>
                       ) : tpl.wordLayout === "editorial-nestled-red" ? (
                         <div className="inline-flex flex-col items-stretch leading-none">
                           <span

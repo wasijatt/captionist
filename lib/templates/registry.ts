@@ -13,6 +13,7 @@ import editorialLockup from "../../templates/editorial-lockup.json";
 import devinJatho2 from "../../templates/devin-jatho-2.json";
 import goa from "../../templates/goa.json";
 import karachi from "../../templates/karachi.json";
+import islamabad from "../../templates/islamabad.json";
 import liquidGlass from "../../templates/liquid-glass.json";
 import emojiAccent from "../../templates/emoji-accent.json";
 import gradientPop from "../../templates/gradient-pop.json";
@@ -28,6 +29,7 @@ import popWord from "../../templates/pop-word.json";
 import pixelatedWord from "../../templates/pixelated-word.json";
 import shakeEmphasis from "../../templates/shake-emphasis.json";
 import slideUp from "../../templates/slide-up.json";
+import spotlightPunch from "../../templates/spotlight-punch.json";
 import tabahi from "../../templates/tabahi.json";
 import socialStory from "../../templates/social-story.json";
 import bottomScatter from "../../templates/bottom-scatter.json";
@@ -58,6 +60,8 @@ const RAW_TEMPLATES: unknown[] = [
   dynamicTemplate,
   devinJatho2,
   editorialLockup,
+  islamabad,
+  spotlightPunch,
   boxHighlight,
   minimalClean,
   cinematic,

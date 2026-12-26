@@ -17,7 +17,9 @@ import {
   computeDynamicState,
   computeEditorialLockupState,
   computeGoaState,
+  computeIslamabadState,
   computeLiquidGlassState,
+  computeSpotlightRows,
   computeTwoTierGlowState,
 } from "@/lib/templates/creatorPackRenderer";
 import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "@/lib/templates/perLine";
@@ -1235,7 +1237,132 @@ export default function CaptionVideoPlayer({
               </div>
             )}
 
-            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && effectiveTemplate.wordLayout !== "kathmandu-stack" && effectiveTemplate.wordLayout !== "muzaffargarh-duo" && effectiveTemplate.wordLayout !== "mr-beast-pop" && effectiveTemplate.wordLayout !== "black-punch-slam" && effectiveTemplate.wordLayout !== "tabahi-slam" && effectiveTemplate.wordLayout !== "wasi-editorial" && effectiveTemplate.wordLayout !== "goa-swirl" && effectiveTemplate.wordLayout !== "karachi-glow" && effectiveTemplate.wordLayout !== "liquid-glass-pill" && effectiveTemplate.wordLayout !== "dynamic-editorial" && effectiveTemplate.wordLayout !== "devin-jatho-duo" && effectiveTemplate.wordLayout !== "editorial-nestled-red" && (
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout === "islamabad-circle" && (
+              <div
+                data-testid="islamabad-caption-overlay"
+                aria-label="Islamabad caption overlay"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{ width: `${stageWidth}px`, height: `${stageHeight}px`, transform: "translate(-50%, -50%)" }}
+              >
+                <div
+                  className="pointer-events-none absolute flex max-w-[88%] flex-col items-start text-left"
+                  style={{ left: `${effectiveStyle.positionX}%`, top: `${effectiveStyle.positionY}%`, transform: "translate(-50%, -50%)" }}
+                >
+                  {activeCaptions.map((segment) => {
+                    const isb = computeIslamabadState(segment, currentTime, effectiveTemplate, effectiveStyle);
+                    const rowPx = Math.max(20, Math.round(scaledFontPx * 1.18));
+                    const scriptPx = Math.max(12, Math.round(rowPx * 0.48));
+                    const dashLen = 360;
+                    return (
+                      <div key={segment.id} className="flex flex-col items-start leading-[0.94]">
+                        {isb.upperRows.map((row, idx) => (
+                          <div key={`isb-${idx}`} className="relative inline-block">
+                            {idx === 0 && (
+                              <svg
+                                viewBox="0 0 220 68"
+                                preserveAspectRatio="none"
+                                className="pointer-events-none absolute -left-[10%] -top-[14%] h-[128%] w-[120%]"
+                                fill="none"
+                              >
+                                <path
+                                  d="M18 36 C12 10, 198 6, 208 32 C216 56, 30 62, 12 40 C6 28, 70 10, 148 14"
+                                  stroke={isb.circleColor}
+                                  strokeWidth="3.5"
+                                  strokeLinecap="round"
+                                  strokeDasharray={dashLen}
+                                  strokeDashoffset={dashLen * (1 - isb.circleProgress)}
+                                  style={{ filter: `drop-shadow(0 0 6px ${isb.circleColor}88)` }}
+                                />
+                              </svg>
+                            )}
+                            <span
+                              style={{
+                                display: "inline-block",
+                                fontFamily: `"Bebas Neue", sans-serif`,
+                                fontWeight: 700,
+                                fontSize: `${rowPx}px`,
+                                letterSpacing: "0.03em",
+                                color: row.color,
+                                opacity: row.opacity,
+                                transform: `translate3d(${row.translateX * scaleFactor}px, ${row.translateY * scaleFactor}px, 0) scale(${row.scale}) skewX(-10deg)`,
+                                textShadow: "0 2px 10px rgba(0,0,0,0.7)",
+                                willChange: "transform, opacity",
+                              }}
+                            >
+                              {row.text}
+                            </span>
+                          </div>
+                        ))}
+                        {isb.scriptTail && (
+                          <span
+                            style={{
+                              display: "inline-block",
+                              fontFamily: `"Kaushan Script", cursive`,
+                              fontWeight: 400,
+                              fontSize: `${scriptPx}px`,
+                              lineHeight: 1.15,
+                              color: isb.scriptTail.color,
+                              opacity: isb.scriptTail.opacity,
+                              marginTop: "0.22em",
+                              transform: `translate3d(0, ${isb.scriptTail.translateY * scaleFactor}px, 0)`,
+                              textShadow: "0 2px 6px rgba(0,0,0,0.7)",
+                            }}
+                          >
+                            {isb.scriptTail.text}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout === "spotlight-punch" && (
+              <div
+                data-testid="spotlight-punch-overlay"
+                aria-label="Spotlight Punch caption overlay"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{ width: `${stageWidth}px`, height: `${stageHeight}px`, transform: "translate(-50%, -50%)" }}
+              >
+                <div
+                  className="pointer-events-none absolute flex w-[92%] flex-col items-center justify-center text-center"
+                  style={{ left: `${effectiveStyle.positionX}%`, top: `${effectiveStyle.positionY}%`, transform: "translate(-50%, -50%)" }}
+                >
+                  {activeCaptions.flatMap((segment) => {
+                    const rows = computeSpotlightRows(segment, currentTime, effectiveTemplate, effectiveStyle);
+                    const smallPx = Math.max(12, Math.round(scaledFontPx * 0.68));
+                    const heroPx = Math.max(22, Math.round(smallPx * 1.9));
+                    return rows.map((row, rIdx) => (
+                      <div key={`${segment.id}-sp-${rIdx}`} className="flex flex-wrap items-baseline justify-center gap-x-[0.3em] leading-[1.02]">
+                        {row.map((w, wIdx) => (
+                          <span
+                            key={`sp-${rIdx}-${wIdx}`}
+                            style={{
+                              display: "inline-block",
+                              fontFamily: `"Poppins", sans-serif`,
+                              fontWeight: w.isHero ? 800 : 700,
+                              fontSize: `${w.isHero ? heroPx : smallPx}px`,
+                              color: w.color,
+                              opacity: w.opacity,
+                              transform: `translate3d(0, ${w.translateY * scaleFactor}px, 0) scale(${w.scale})`,
+                              textShadow: w.isHero
+                                ? "0 3px 12px rgba(0,0,0,0.65), 0 0 12px rgba(255,255,255,0.28)"
+                                : "0 2px 6px rgba(0,0,0,0.65)",
+                              willChange: "transform, opacity",
+                            }}
+                          >
+                            {w.text}
+                          </span>
+                        ))}
+                      </div>
+                    ));
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && effectiveTemplate.wordLayout !== "kathmandu-stack" && effectiveTemplate.wordLayout !== "muzaffargarh-duo" && effectiveTemplate.wordLayout !== "mr-beast-pop" && effectiveTemplate.wordLayout !== "black-punch-slam" && effectiveTemplate.wordLayout !== "tabahi-slam" && effectiveTemplate.wordLayout !== "wasi-editorial" && effectiveTemplate.wordLayout !== "goa-swirl" && effectiveTemplate.wordLayout !== "karachi-glow" && effectiveTemplate.wordLayout !== "liquid-glass-pill" && effectiveTemplate.wordLayout !== "dynamic-editorial" && effectiveTemplate.wordLayout !== "devin-jatho-duo" && effectiveTemplate.wordLayout !== "editorial-nestled-red" && effectiveTemplate.wordLayout !== "islamabad-circle" && effectiveTemplate.wordLayout !== "spotlight-punch" && (
               <div
                 className="pointer-events-none absolute left-1/2 top-1/2 z-10"
                 style={{

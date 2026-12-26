@@ -1,0 +1,33 @@
+{
+  "id": "islamabad",
+  "name": "Islamabad",
+  "category": "Creator",
+  "wordLayout": "islamabad-circle",
+  "supportedScripts": ["latin", "english"],
+  "fontFamily": "Bebas Neue",
+  "fontWeight": 700,
+  "fontSize": 52,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#E11D48",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#1E1702"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0,
+  "outlineWidth": 0,
+  "shadow": 3,
+  "boxPadding": 0,
+  "boxRadius": 0,
+  "position": { "x": 50, "y": 54, "alignment": "left" },
+  "maxWordsPerLine": 5,
+  "uppercase": true,
+  "animation": { "type": "slide-up", "speed": 0.85, "intensity": 1.1, "fallback": "canvas" },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": true,
+  "featured": true,
+  "italic": true,
+  "letterSpacing": 1
+}

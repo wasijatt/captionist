@@ -366,3 +366,166 @@ export function computeEditorialLockupState(
     glowPulse,
   };
 }
+
+/* ---------- 6. ISLAMABAD: Slanted white stacked uppercase + hand-drawn red circle + script tail ---------- */
+export interface IslamabadState {
+  upperRows: WordAnimState[];
+  scriptTail: WordAnimState | null;
+  circleProgress: number; // 0..1 stroke draw progress
+  textColor: string;
+  circleColor: string;
+}
+
+export function computeIslamabadState(
+  segment: CaptionSegment,
+  currentTime: number,
+  template: CaptionTemplate,
+  style: CaptionStyle,
+  isThumbnail = false
+): IslamabadState {
+  const timed = alignCleanedWordsDP(segment.text, segment.words, segment.start, segment.end);
+  const words = timed.map((w) => w.text);
+  const textColor = style.color || template.colors.text || "#FFFFFF";
+  const circleColor = style.activeWordColor || template.colors.highlight || "#E11D48";
+  if (!words.length) return { upperRows: [], scriptTail: null, circleProgress: 0, textColor, circleColor };
+
+  // Split: upper condensed slanted rows (2 words, 2 words, 1 word) + optional script tail
+  const rowTexts: string[] = [];
+  let scriptText = "";
+  if (words.length <= 2) {
+    rowTexts.push(words.join(" ").toUpperCase());
+  } else if (words.length <= 4) {
+    rowTexts.push(words.slice(0, 2).join(" ").toUpperCase());
+    rowTexts.push(words.slice(2).join(" ").toUpperCase());
+  } else if (words.length <= 6) {
+    rowTexts.push(words.slice(0, 2).join(" ").toUpperCase());
+    rowTexts.push(words.slice(2, 4).join(" ").toUpperCase());
+    scriptText = words.slice(4).join(" ");
+  } else {
+    rowTexts.push(words.slice(0, 2).join(" ").toUpperCase());
+    rowTexts.push(words.slice(2, 4).join(" ").toUpperCase());
+    rowTexts.push(words[4].toUpperCase());
+    scriptText = words.slice(5).join(" ");
+  }
+
+  const speed = Math.max(0.25, style.animationSpeed || template.animation.speed || 0.85);
+  const upperRows: WordAnimState[] = rowTexts.map((txt, idx) => {
+    if (isThumbnail) {
+      return { text: txt, opacity: 1, translateX: 0, translateY: 0, scale: 1, isAccent: idx === 0, color: textColor };
+    }
+    const e = currentTime - (segment.start + (idx * 0.14) / speed);
+    const p = Math.max(0, Math.min(1, e / (0.5 / speed)));
+    const eased = easeOutQuart(p);
+    return {
+      text: txt,
+      opacity: e <= 0 ? 0 : Math.min(1, p / 0.55),
+      translateX: (1 - eased) * -20,
+      translateY: (1 - eased) * 6,
+      scale: 0.94 + eased * 0.06,
+      isAccent: idx === 0,
+      color: textColor,
+    };
+  });
+
+  let scriptTail: WordAnimState | null = null;
+  if (scriptText) {
+    if (isThumbnail) {
+      scriptTail = { text: scriptText, opacity: 1, translateX: 0, translateY: 0, scale: 1, isAccent: false, color: textColor };
+    } else {
+      const se = currentTime - (segment.start + (rowTexts.length * 0.14 + 0.08) / speed);
+      const sp = Math.max(0, Math.min(1, se / (0.52 / speed)));
+      const seased = easeOutCubic(sp);
+      scriptTail = {
+        text: scriptText,
+        opacity: se <= 0 ? 0 : Math.min(1, sp / 0.6),
+        translateX: 0,
+        translateY: (1 - seased) * 12,
+        scale: 1,
+        isAccent: false,
+        color: textColor,
+      };
+    }
+  }
+
+  const circleProgress = isThumbnail
+    ? 1
+    : easeOutCubic(Math.max(0, Math.min(1, (currentTime - (segment.start + 0.2 / speed)) / (0.7 / speed))));
+
+  return { upperRows, scriptTail, circleProgress, textColor, circleColor };
+}
+
+/* ---------- 7. SPOTLIGHT PUNCH: Clean inline uppercase white with one huge hero word per row ---------- */
+export interface SpotlightWordState extends WordAnimState {
+  isHero: boolean;
+}
+
+export function computeSpotlightRows(
+  segment: CaptionSegment,
+  currentTime: number,
+  template: CaptionTemplate,
+  style: CaptionStyle,
+  isThumbnail = false
+): SpotlightWordState[][] {
+  const timed = alignCleanedWordsDP(segment.text, segment.words, segment.start, segment.end);
+  if (!timed.length) return [];
+
+  const textColor = style.color || template.colors.text || "#FFFFFF";
+  const heroColor = style.activeWordColor || template.colors.highlight || textColor;
+  const speed = Math.max(0.25, style.animationSpeed || template.animation.speed || 0.9);
+
+  // Split into 1 or 2 balanced horizontal rows
+  const splitAt = timed.length <= 4 ? timed.length : Math.ceil(timed.length / 2);
+  const rawRows = [timed.slice(0, splitAt), timed.slice(splitAt)].filter((r) => r.length > 0);
+
+  let globalIdx = 0;
+  return rawRows.map((row) => {
+    // Pick the longest meaningful word in each row as the big spotlight hero word
+    let heroLocalIdx = 0;
+    let bestLen = -1;
+    row.forEach((w, idx) => {
+      const clean = w.text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+      const isStop = EDITORIAL_STOP.has(clean.toLowerCase());
+      const score = isStop ? clean.length * 0.2 : clean.length;
+      if (score > bestLen) {
+        bestLen = score;
+        heroLocalIdx = idx;
+      }
+    });
+
+    return row.map((w, localIdx) => {
+      const idx = globalIdx++;
+      const isHero = localIdx === heroLocalIdx;
+      const text = w.text.toUpperCase();
+      if (isThumbnail) {
+        return {
+          text,
+          opacity: 1,
+          translateX: 0,
+          translateY: 0,
+          scale: 1,
+          isAccent: isHero,
+          isHero,
+          color: isHero ? heroColor : textColor,
+        };
+      }
+      const enterStart = Math.max(segment.start + idx * (0.06 / speed), segment.start);
+      const elapsed = currentTime - enterStart;
+      const p = Math.max(0, Math.min(1, elapsed / (0.42 / speed)));
+      const eased = easeOutQuart(p);
+      const isCurrent = currentTime >= w.start && currentTime <= w.end;
+      const pulse = isCurrent
+        ? Math.sin(Math.max(0, Math.min(1, (currentTime - w.start) / Math.max(0.12, w.end - w.start))) * Math.PI)
+        : 0;
+      return {
+        text,
+        opacity: elapsed <= 0 ? 0 : Math.min(1, p / 0.55),
+        translateX: 0,
+        translateY: (1 - eased) * (isHero ? 14 : 9) - pulse * (isHero ? 5 : 2),
+        scale: (isHero ? 0.84 + eased * 0.16 : 0.94 + eased * 0.06) * (1 + pulse * (isHero ? 0.08 : 0.03)),
+        isAccent: isHero,
+        isHero,
+        color: isHero ? heroColor : textColor,
+      };
+    });
+  });
+}
