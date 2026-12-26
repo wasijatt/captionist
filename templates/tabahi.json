@@ -1,0 +1,33 @@
+{
+  "id": "tabahi",
+  "name": "Tabahi",
+  "category": "Kinetic",
+  "wordLayout": "tabahi-slam",
+  "supportedScripts": ["latin", "english"],
+  "fontFamily": "Bangers",
+  "fontWeight": 400,
+  "fontSize": 58,
+  "colors": {
+    "text": "#FFFFFF",
+    "highlight": "#FFFFFF",
+    "outline": "#000000",
+    "shadow": "#000000",
+    "background": "#1E1702"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0,
+  "outlineWidth": 5,
+  "shadow": 4,
+  "boxPadding": 0,
+  "boxRadius": 0,
+  "position": { "x": 50, "y": 54, "alignment": "center" },
+  "maxWordsPerLine": 4,
+  "uppercase": true,
+  "animation": { "type": "slide-up", "speed": 0.85, "intensity": 1.2, "fallback": "canvas" },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": true,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 2
+}

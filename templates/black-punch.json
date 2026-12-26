@@ -1,0 +1,33 @@
+{
+  "id": "black-punch",
+  "name": "Black Punch",
+  "category": "Bold",
+  "wordLayout": "black-punch-slam",
+  "supportedScripts": ["latin", "english"],
+  "fontFamily": "Bebas Neue",
+  "fontWeight": 700,
+  "fontSize": 58,
+  "colors": {
+    "text": "#0A0A0A",
+    "highlight": "#FFFFFF",
+    "outline": "#FFFFFF",
+    "shadow": "#000000",
+    "background": "#1E1702"
+  },
+  "backgroundEnabled": false,
+  "backgroundOpacity": 0,
+  "outlineWidth": 2,
+  "shadow": 4,
+  "boxPadding": 0,
+  "boxRadius": 0,
+  "position": { "x": 50, "y": 54, "alignment": "center" },
+  "maxWordsPerLine": 4,
+  "uppercase": true,
+  "animation": { "type": "pop-word", "speed": 0.85, "intensity": 1.15, "fallback": "canvas" },
+  "rtl": false,
+  "urduFriendly": false,
+  "exportsViaCanvas": true,
+  "featured": true,
+  "italic": false,
+  "letterSpacing": 2
+}

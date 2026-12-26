@@ -7,6 +7,7 @@ import { computeScatteredCaptionLayout } from "./scatterRenderer";
 import { computeKathmanduRows } from "./kathmanduRenderer";
 import { computeMuzaffargarhState } from "./muzaffargarhRenderer";
 import { computeMrBeastWords } from "./mrBeastRenderer";
+import { computeBlackPunchWords, computeTabahiWords } from "./punchTabahiRenderer";
 import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "./perLine";
 import { computeResponsiveFontSize } from "./sizing";
 
@@ -385,6 +386,102 @@ export function renderCaptionFrameToCanvas(
           ctx.shadowColor = "transparent";
           ctx.fillStyle = w.color;
           ctx.fillText(w.text, 0, 0);
+          ctx.restore();
+        }
+        cursorX += widths[i] + spaceW;
+      });
+    });
+
+    ctx.restore();
+    return;
+  }
+
+  if ((effectiveTemplate.wordLayout === "black-punch-slam" || effectiveTemplate.wordLayout === "tabahi-slam") && activeSegment) {
+    const scale = height / 1080;
+    const isBlackPunch = effectiveTemplate.wordLayout === "black-punch-slam";
+    const fontPx = Math.max(
+      28,
+      Math.round(
+        computeResponsiveFontSize({
+          frameWidth: width,
+          frameHeight: height,
+          textSizePercent: effectiveStyle.textSizePercent ?? 100,
+        }) * (isBlackPunch ? 1.24 : 1.22)
+      )
+    );
+    const strokePx = isBlackPunch
+      ? Math.max(2, fontPx * 0.045)
+      : Math.max(4, Math.round(fontPx * 0.14));
+    const words = isBlackPunch
+      ? computeBlackPunchWords(activeSegment, currentTime, effectiveTemplate, effectiveStyle)
+      : computeTabahiWords(activeSegment, currentTime, effectiveTemplate, effectiveStyle);
+    const centerX = (effectiveStyle.positionX / 100) * width;
+    const centerY = (effectiveStyle.positionY / 100) * height;
+    const maxRowWidth = width * 0.9;
+
+    ctx.save();
+    ctx.font = isBlackPunch
+      ? `700 ${fontPx}px "Bebas Neue", sans-serif`
+      : `400 ${fontPx}px "Bangers", "Bebas Neue", sans-serif`;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    ctx.lineJoin = "round";
+    ctx.miterLimit = 2;
+
+    const spaceW = ctx.measureText(" ").width + fontPx * 0.08;
+    const rows: Array<typeof words> = [];
+    let currentRow: typeof words = [];
+    let currentW = 0;
+
+    for (const w of words) {
+      const ww = ctx.measureText(w.text).width;
+      const nextW = currentRow.length ? currentW + spaceW + ww : ww;
+      if (currentRow.length && nextW > maxRowWidth) {
+        rows.push(currentRow);
+        currentRow = [w];
+        currentW = ww;
+      } else {
+        currentRow.push(w);
+        currentW = nextW;
+      }
+    }
+    if (currentRow.length) rows.push(currentRow);
+
+    const rowHeight = fontPx * 1.15;
+    const startY = centerY - ((rows.length - 1) * rowHeight) / 2;
+
+    rows.forEach((row, rIdx) => {
+      const y = startY + rIdx * rowHeight;
+      const widths = row.map((w) => ctx.measureText(w.text).width);
+      const totalW = widths.reduce((a, b) => a + b, 0) + Math.max(0, row.length - 1) * spaceW;
+      let cursorX = centerX - totalW / 2;
+
+      row.forEach((w, i) => {
+        if (w.opacity > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = w.opacity;
+          ctx.translate(cursorX + widths[i] / 2 + w.translateX * scale, y + w.translateY * scale);
+          ctx.rotate((w.rotateDeg * Math.PI) / 180);
+          ctx.scale(w.scale, w.scale);
+          if (isBlackPunch) {
+            ctx.fillStyle = w.fillColor;
+            ctx.fillText(w.text, 0, 0);
+            ctx.shadowColor = `rgba(255,255,255,${(0.45 * w.glowStrength).toFixed(2)})`;
+            ctx.shadowBlur = Math.max(4, 12 * w.glowStrength * scale);
+            ctx.lineWidth = strokePx;
+            ctx.strokeStyle = w.strokeColor;
+            ctx.strokeText(w.text, 0, 0);
+          } else {
+            ctx.shadowColor = "rgba(0,0,0,0.75)";
+            ctx.shadowBlur = Math.max(4, 10 * scale);
+            ctx.shadowOffsetY = Math.max(2, 5 * scale);
+            ctx.lineWidth = strokePx;
+            ctx.strokeStyle = w.strokeColor;
+            ctx.strokeText(w.text, 0, 0);
+            ctx.shadowColor = "transparent";
+            ctx.fillStyle = w.fillColor;
+            ctx.fillText(w.text, 0, 0);
+          }
           ctx.restore();
         }
         cursorX += widths[i] + spaceW;

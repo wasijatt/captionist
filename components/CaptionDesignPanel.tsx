@@ -50,6 +50,7 @@ const FONT_OPTIONS = [
   { value: "VT323", label: "VT323 (Pixelated Retro)" },
   { value: "Kaushan Script", label: "Kaushan Script (Brush)" },
   { value: "Luckiest Guy", label: "Luckiest Guy (Mr Beast Bold)" },
+  { value: "Bangers", label: "Bangers (Tabahi Comic)" },
   { value: "Noto Sans Arabic", label: "Noto Sans Arabic (Urdu)" },
   { value: "Noto Sans Devanagari", label: "Noto Sans Devanagari (Hindi)" },
 ];
@@ -315,6 +316,35 @@ export default function CaptionDesignPanel({
                           loop
                           className="h-full w-full"
                         />
+                      ) : tpl.wordLayout === "black-punch-slam" ? (
+                        <span
+                          className="line-clamp-1 tracking-wider"
+                          style={{
+                            fontFamily: `"Bebas Neue", sans-serif`,
+                            fontWeight: 700,
+                            fontSize: "20px",
+                            color: isSelected ? style.color : tpl.colors.text,
+                            WebkitTextStroke: "1px #FFFFFF",
+                            textShadow: "0 0 8px rgba(255,255,255,0.4), 0 2px 6px rgba(0,0,0,0.85)",
+                          }}
+                        >
+                          WELCOME TO CAPTIONIST.
+                        </span>
+                      ) : tpl.wordLayout === "tabahi-slam" ? (
+                        <span
+                          className="line-clamp-1 tracking-wider"
+                          style={{
+                            fontFamily: `"Bangers", "Bebas Neue", sans-serif`,
+                            fontWeight: 400,
+                            fontSize: "19px",
+                            color: isSelected ? style.color : tpl.colors.text,
+                            WebkitTextStroke: "3px #000000",
+                            paintOrder: "stroke fill",
+                            textShadow: "0 2px 0 #000000, 0 3px 8px rgba(0,0,0,0.75)",
+                          }}
+                        >
+                          WELCOME TO CAPTIONIST.
+                        </span>
                       ) : tpl.wordLayout === "mr-beast-pop" ? (
                         <span
                           className="line-clamp-1 tracking-wide"

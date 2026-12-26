@@ -1,6 +1,7 @@
 import { captionTemplateSchema, type CaptionTemplate } from "./schema";
 
 import boldHighlight from "../../templates/bold-highlight.json";
+import blackPunch from "../../templates/black-punch.json";
 import bounce from "../../templates/bounce.json";
 import boxHighlight from "../../templates/box-highlight.json";
 import cinematic from "../../templates/cinematic.json";
@@ -21,6 +22,7 @@ import popWord from "../../templates/pop-word.json";
 import pixelatedWord from "../../templates/pixelated-word.json";
 import shakeEmphasis from "../../templates/shake-emphasis.json";
 import slideUp from "../../templates/slide-up.json";
+import tabahi from "../../templates/tabahi.json";
 import socialStory from "../../templates/social-story.json";
 import bottomScatter from "../../templates/bottom-scatter.json";
 import typewriter from "../../templates/typewriter.json";
@@ -40,6 +42,8 @@ const RAW_TEMPLATES: unknown[] = [
   kathmandu,
   muzaffargarh,
   mrBeastStyle1,
+  blackPunch,
+  tabahi,
   boxHighlight,
   minimalClean,
   cinematic,

@@ -11,6 +11,7 @@ import { computeScatteredCaptionLayout } from "@/lib/templates/scatterRenderer";
 import { computeKathmanduRows } from "@/lib/templates/kathmanduRenderer";
 import { computeMuzaffargarhState } from "@/lib/templates/muzaffargarhRenderer";
 import { computeMrBeastWords } from "@/lib/templates/mrBeastRenderer";
+import { computeBlackPunchWords, computeTabahiWords } from "@/lib/templates/punchTabahiRenderer";
 import { getActiveSegmentForTime, resolveEffectiveSegmentTemplate } from "@/lib/templates/perLine";
 import { computeResponsiveFontSize } from "@/lib/templates/sizing";
 import LottieTemplatePreview from "./LottieTemplatePreview";
@@ -708,7 +709,66 @@ export default function CaptionVideoPlayer({
               </div>
             )}
 
-            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && effectiveTemplate.wordLayout !== "kathmandu-stack" && effectiveTemplate.wordLayout !== "muzaffargarh-duo" && effectiveTemplate.wordLayout !== "mr-beast-pop" && (
+            {activeCaptions.length > 0 && !lottieRaw && (effectiveTemplate.wordLayout === "black-punch-slam" || effectiveTemplate.wordLayout === "tabahi-slam") && (
+              <div
+                data-testid={effectiveTemplate.wordLayout === "black-punch-slam" ? "black-punch-caption-overlay" : "tabahi-caption-overlay"}
+                aria-label={`${effectiveTemplate.name} caption overlay`}
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 overflow-hidden"
+                style={{
+                  width: `${stageWidth}px`,
+                  height: `${stageHeight}px`,
+                  transform: "translate(-50%, -50%)",
+                }}
+              >
+                <div
+                  className="pointer-events-none absolute flex w-[92%] flex-wrap items-center justify-center gap-x-[0.24em] gap-y-[0.06em] text-center"
+                  style={{
+                    left: `${effectiveStyle.positionX}%`,
+                    top: `${effectiveStyle.positionY}%`,
+                    transform: "translate(-50%, -50%)",
+                  }}
+                >
+                  {activeCaptions.flatMap((segment) => {
+                    const isBlackPunch = effectiveTemplate.wordLayout === "black-punch-slam";
+                    const words = isBlackPunch
+                      ? computeBlackPunchWords(segment, currentTime, effectiveTemplate, effectiveStyle)
+                      : computeTabahiWords(segment, currentTime, effectiveTemplate, effectiveStyle);
+                    const fontPx = Math.max(20, Math.round(scaledFontPx * (isBlackPunch ? 1.24 : 1.22)));
+                    const strokePx = isBlackPunch
+                      ? Math.max(1.5, Number((fontPx * 0.045).toFixed(1)))
+                      : Math.max(2.5, Math.round(fontPx * 0.14));
+                    return words.map((w, idx) => (
+                      <span
+                        key={`${segment.id}-pt-${idx}`}
+                        style={{
+                          display: "inline-block",
+                          fontFamily: isBlackPunch
+                            ? `"Bebas Neue", sans-serif`
+                            : `"Bangers", "Bebas Neue", sans-serif`,
+                          fontWeight: isBlackPunch ? 700 : 400,
+                          fontSize: `${fontPx}px`,
+                          lineHeight: 1.04,
+                          letterSpacing: isBlackPunch ? "0.04em" : "0.05em",
+                          color: w.fillColor,
+                          opacity: w.opacity,
+                          transform: `translate3d(${w.translateX * scaleFactor}px, ${w.translateY * scaleFactor}px, 0) scale(${w.scale}) rotate(${w.rotateDeg}deg)`,
+                          WebkitTextStroke: `${strokePx}px ${w.strokeColor}`,
+                          paintOrder: isBlackPunch ? "fill stroke" : "stroke fill",
+                          textShadow: isBlackPunch
+                            ? `0 0 ${Math.round(12 * w.glowStrength)}px rgba(255,255,255,${(0.45 * w.glowStrength).toFixed(2)}), 0 3px 10px rgba(0,0,0,0.85)`
+                            : `0 ${Math.max(2, Math.round(fontPx * 0.08))}px 0 #000000, 0 ${Math.max(4, Math.round(fontPx * 0.14))}px ${Math.max(6, Math.round(fontPx * 0.2))}px rgba(0,0,0,0.65)`,
+                          willChange: "transform, opacity",
+                        }}
+                      >
+                        {w.text}
+                      </span>
+                    ));
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeCaptions.length > 0 && !lottieRaw && effectiveTemplate.wordLayout !== "bottom-scatter" && effectiveTemplate.wordLayout !== "kathmandu-stack" && effectiveTemplate.wordLayout !== "muzaffargarh-duo" && effectiveTemplate.wordLayout !== "mr-beast-pop" && effectiveTemplate.wordLayout !== "black-punch-slam" && effectiveTemplate.wordLayout !== "tabahi-slam" && (
               <div
                 className="pointer-events-none absolute left-1/2 top-1/2 z-10"
                 style={{

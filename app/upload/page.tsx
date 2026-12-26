@@ -107,6 +107,7 @@ const FONT_FILES = [
   { memfsPath: "/fonts/VT323-Regular.ttf", url: "/fonts/VT323-Regular.ttf" },
   { memfsPath: "/fonts/KaushanScript-Regular.ttf", url: "/fonts/KaushanScript-Regular.ttf" },
   { memfsPath: "/fonts/LuckiestGuy-Regular.ttf", url: "/fonts/LuckiestGuy-Regular.ttf" },
+  { memfsPath: "/fonts/Bangers-Regular.ttf", url: "/fonts/Bangers-Regular.ttf" },
   { memfsPath: "/fonts/NotoSans-Regular.ttf", url: "/fonts/NotoSans-Regular.ttf" },
   { memfsPath: "/fonts/NotoSansDevanagari-Regular.ttf", url: "/fonts/NotoSansDevanagari-Regular.ttf" },
   { memfsPath: "/fonts/NotoSansArabic-Regular.ttf", url: "/fonts/NotoSansArabic-Regular.ttf" },
